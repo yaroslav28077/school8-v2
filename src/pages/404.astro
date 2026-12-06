@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/blocks.css';
+---
+
+<BaseLayout title="Сторінку не знайдено — 404" description="Запитану сторінку не знайдено на сайті гімназії.">
+  <section class="section">
+    <div class="container" style="max-width:620px;text-align:center;">
+      <div class="callout-card callout-card--sage" style="padding:48px 28px;">
+        <p class="tabular" style="font-family:'Manrope',sans-serif;font-weight:800;font-size:3.2rem;color:var(--pine-900);line-height:1;">
+          404
+        </p>
+        <h1 class="blk-heading" style="margin-top:10px;">Сторінку не знайдено</h1>
+        <p class="prose" style="margin:0 auto 24px;">
+          Можливо, сторінка змінила адресу або була видалена. Скористайтеся пошуком або перейдіть на головну.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;">
+          <a href="/" class="btn-pine">На головну</a>
+          <button
+            type="button"
+            class="btn-brass"
+            onclick="document.getElementById('open-search')?.click()"
+          >
+            Пошук по сайту
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

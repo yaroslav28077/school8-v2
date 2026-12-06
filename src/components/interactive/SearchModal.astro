@@ -1,0 +1,153 @@
+---
+import { getAllNavigationLinks } from '../../lib/navigation';
+
+const fallbackItems = getAllNavigationLinks().filter((item) => !item.external);
+---
+
+<div
+  id="search-modal"
+  class="modal-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Пошук по сайту"
+  data-fallback={JSON.stringify(fallbackItems)}
+>
+  <div class="search-modal">
+    <div class="search-input-row">
+      <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <input
+        id="search-input"
+        type="search"
+        placeholder="Шукати сторінку (наприклад: розклад, фінанси, вступ, хакатон)..."
+        autocomplete="off"
+        aria-label="Пошук по сайту"
+      />
+      <button
+        type="button"
+        id="close-search"
+        class="hdr-icon-btn"
+        style="width:32px;height:32px;border:1px solid var(--border-soft);color:var(--ink-900);border-radius:7px;"
+        aria-label="Закрити пошук"
+      >
+        <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <div id="search-results" class="search-results" aria-live="polite"></div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const searchModal = document.getElementById('search-modal');
+    const searchInput = document.getElementById('search-input') as HTMLInputElement | null;
+    const searchResults = document.getElementById('search-results');
+    const openSearchBtn = document.getElementById('open-search');
+    const closeSearchBtn = document.getElementById('close-search');
+
+    if (!searchModal || !searchInput || !searchResults) return;
+
+    interface SearchEntry {
+      title: string;
+      url: string;
+      section: string;
+      keywords?: string;
+    }
+
+    let entries: SearchEntry[] = [];
+    try {
+      entries = JSON.parse(searchModal.getAttribute('data-fallback') || '[]');
+    } catch {
+      entries = [];
+    }
+
+    let indexLoaded = false;
+    async function ensureIndex() {
+      if (indexLoaded) return;
+      indexLoaded = true;
+      try {
+        const res = await fetch('/search-index.json');
+        if (res.ok) {
+          const remote = (await res.json()) as SearchEntry[];
+          if (Array.isArray(remote) && remote.length > 0) {
+            entries = remote;
+            renderResults(searchInput?.value ?? '');
+          }
+        }
+      } catch {
+        // Keep static navigation fallback if offline.
+      }
+    }
+
+    function renderResults(raw: string) {
+      if (!searchResults) return;
+      const query = raw.trim().toLowerCase();
+      const matches = entries
+        .filter((item) => {
+          if (!query) return true;
+          return (
+            item.title.toLowerCase().includes(query) ||
+            item.section.toLowerCase().includes(query) ||
+            (item.keywords?.toLowerCase().includes(query) ?? false)
+          );
+        })
+        .slice(0, 14);
+
+      searchResults.textContent = '';
+
+      if (matches.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'search-item';
+        empty.textContent = 'Нічого не знайдено за цим запитом.';
+        searchResults.appendChild(empty);
+        return;
+      }
+
+      matches.forEach((item) => {
+        const a = document.createElement('a');
+        a.href = item.url;
+        a.className = 'search-item';
+        const span = document.createElement('span');
+        span.textContent = item.title;
+        const small = document.createElement('small');
+        small.textContent = item.section;
+        a.appendChild(span);
+        a.appendChild(small);
+        a.addEventListener('click', closeSearchModal);
+        searchResults.appendChild(a);
+      });
+    }
+
+    function openSearchModal() {
+      searchModal?.classList.add('is-open');
+      renderResults(searchInput?.value ?? '');
+      searchInput?.focus();
+      ensureIndex();
+    }
+
+    function closeSearchModal() {
+      searchModal?.classList.remove('is-open');
+    }
+
+    openSearchBtn?.addEventListener('click', openSearchModal);
+    closeSearchBtn?.addEventListener('click', closeSearchModal);
+    searchInput.addEventListener('input', () => renderResults(searchInput.value));
+    searchModal.addEventListener('click', (e) => {
+      if (e.target === searchModal) closeSearchModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openSearchModal();
+      }
+      if (e.key === 'Escape' && searchModal.classList.contains('is-open')) {
+        closeSearchModal();
+      }
+    });
+  })();
+</script>

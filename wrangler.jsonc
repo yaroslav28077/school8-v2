@@ -1,0 +1,16 @@
+{
+  "name": "lubny-ukg-v2",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-12-05",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist"
+  },
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  }
+}

@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/blocks/PageHero.astro';
+import '../styles/blocks.css';
+---
+
+<BaseLayout
+  title="Розробник сайту"
+  description="Інформація про створення та технічну підтримку офіційного сайту Української класичної гімназії."
+  canonicalPath="/ostapenko/"
+>
+  <PageHero
+    title="Технічна розробка сайту"
+    description="Офіційний вебпортал Української класичної гімназії Лубенської міської ради — подарунок навчальному закладу."
+  />
+  <section class="page-blocks">
+    <div class="blk-section">
+      <div class="container">
+        <div class="callout-card callout-card--sage">
+          <h2 class="blk-heading">Ярослав Остапенко</h2>
+          <p class="prose">
+            Автор та розробник оновленого сайту «Живий Кампус v2» (Astro + Sveltia CMS + Cloudflare).
+          </p>
+          <div class="callout-actions">
+            <a href="/" class="btn-pine">Повернутися на головну</a>
+            <a href="/appeal/" class="link-inline">Зворотний зв'язок</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

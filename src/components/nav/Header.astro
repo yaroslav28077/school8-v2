@@ -1,0 +1,283 @@
+---
+import site from '../../data/site.json';
+import { menuItems } from '../../lib/navigation';
+
+interface Props {
+  overlayHeader?: boolean;
+}
+
+const { overlayHeader = false } = Astro.props;
+const megaItems = menuItems.filter((item) => item.dropdownType === 'mega');
+const appealItem = menuItems.find((item) => item.id === 'appeal');
+const navItems = menuItems.filter((item) => item.id !== 'appeal');
+---
+
+<header
+  id="site-header"
+  class:list={['site-header', { 'is-overlay': overlayHeader }]}
+>
+  <div class="header-inner">
+    <a href="/" class="brand">
+      <img src="/assets/img/logo.png" alt={`Герб ${site.name}`} width="40" height="40" />
+      <span>
+        <span class="brand-name">{site.name}</span>
+        <span class="brand-region">{site.region}</span>
+      </span>
+    </a>
+
+    <nav class="main-nav" aria-label="Головна навігація">
+      {
+        navItems.map((item) => {
+          if (item.dropdownType === 'none' && item.url) {
+            return (
+              <a href={item.url} class="nav-trigger">
+                {item.label}
+              </a>
+            );
+          }
+
+          if (item.dropdownType === 'mega') {
+            return (
+              <div class="nav-item-wrap">
+                <button
+                  type="button"
+                  class="nav-trigger js-menu-btn"
+                  data-menu={`mega-${item.id}`}
+                  aria-expanded="false"
+                  aria-controls={`mega-${item.id}`}
+                >
+                  <span>{item.label}</span>
+                  <svg class="svg-icon" style="width:14px;height:14px" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </button>
+              </div>
+            );
+          }
+
+          const simpleLinks = item.groups?.flatMap((g) => g.links) ?? [];
+          return (
+            <div class="nav-item-wrap">
+              <button
+                type="button"
+                class="nav-trigger js-menu-btn"
+                data-menu={`drop-${item.id}`}
+                aria-expanded="false"
+                aria-controls={`drop-${item.id}`}
+              >
+                <span>{item.label}</span>
+                <svg class="svg-icon" style="width:14px;height:14px" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+              <div id={`drop-${item.id}`} class="simple-dropdown js-menu-panel" role="menu">
+                {simpleLinks.map((lnk) => (
+                  <a
+                    href={lnk.url}
+                    target={lnk.targetBlank ? '_blank' : undefined}
+                    rel={lnk.targetBlank ? 'noopener noreferrer' : undefined}
+                    role="menuitem"
+                  >
+                    <span>{lnk.label}</span>
+                    {lnk.targetBlank && (
+                      <svg class="svg-ext" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M7 17 17 7M7 7h10v10" />
+                      </svg>
+                    )}
+                  </a>
+                ))}
+              </div>
+            </div>
+          );
+        })
+      }
+    </nav>
+
+    <div class="header-actions">
+      <button
+        type="button"
+        id="open-search"
+        class="hdr-icon-btn"
+        aria-label="Пошук по сайту (Ctrl+K)"
+        title="Пошук по сайту (Ctrl+K)"
+      >
+        <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        class="hdr-icon-btn js-a11y-toggle"
+        aria-label="Версія для порушень зору"
+        title="Версія для порушень зору"
+        aria-pressed="false"
+      >
+        <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" />
+          <circle cx="12" cy="12" r="2.5" />
+        </svg>
+      </button>
+
+      {
+        appealItem && appealItem.url && (
+          <a href={appealItem.url} class="hdr-appeal-btn hdr-appeal-desktop">
+            {appealItem.label}
+          </a>
+        )
+      }
+
+      <button
+        type="button"
+        id="open-mobile-menu"
+        class="mobile-menu-pill"
+        aria-label="Відкрити навігатор кампусу"
+        aria-expanded="false"
+        aria-controls="mobile-nav-sheet"
+      >
+        <svg class="svg-icon" style="width:16px;height:16px" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9h16M4 15h11" />
+        </svg>
+        <span>Меню</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+{
+  megaItems.map((item) => (
+    <div
+      id={`mega-${item.id}`}
+      class:list={['mega-panel', 'js-menu-panel', { 'mega-3': item.megaCols === 3 }]}
+      role="region"
+      aria-label={`Меню ${item.label}`}
+    >
+      <div class={item.megaCols === 3 ? 'mega-cols-3' : 'mega-cols-4'}>
+        {item.columns?.map((col) => (
+          <div class="mega-col">
+            {col.groups.map((grp) => (
+              <div class="mega-group">
+                <h3>{grp.title}</h3>
+                <ul class="mega-links">
+                  {grp.links.map((lnk) => (
+                    <li>
+                      <a
+                        href={lnk.url}
+                        class:list={[{ 'mega-danger': lnk.isDanger }]}
+                        target={lnk.targetBlank ? '_blank' : undefined}
+                        rel={lnk.targetBlank ? 'noopener noreferrer' : undefined}
+                      >
+                        <span>{lnk.label}</span>
+                        {lnk.isDanger && <span class="mega-dot" aria-hidden="true" />}
+                        {lnk.targetBlank && (
+                          <svg class="svg-ext" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M7 17 17 7M7 7h10v10" />
+                          </svg>
+                        )}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  ))
+}
+
+<script>
+  (function () {
+    const header = document.getElementById('site-header');
+    const menuPanels = document.querySelectorAll('.js-menu-panel');
+    const menuTriggers = document.querySelectorAll('.js-menu-btn');
+    const megaPanels = document.querySelectorAll('.mega-panel');
+
+    function getBannerHeight() {
+      const bar = document.getElementById('urgent-bar');
+      if (!bar || bar.classList.contains('is-hidden')) return 0;
+      return Math.ceil(bar.getBoundingClientRect().height);
+    }
+
+    function updateHeaderScroll() {
+      if (!header) return;
+      const isOverlay = header.classList.contains('is-overlay');
+      const bannerH = getBannerHeight();
+      const scrollThreshold = Math.max(40, bannerH);
+      const scrolled = !isOverlay || window.scrollY > scrollThreshold;
+      header.classList.toggle('is-scrolled', scrolled);
+      if (isOverlay && !scrolled) {
+        header.style.top = Math.max(0, bannerH - window.scrollY) + 'px';
+      } else {
+        header.style.top = '';
+      }
+      megaPanels.forEach((p) => p.classList.toggle('scrolled-pos', scrolled));
+    }
+
+    window.addEventListener('scroll', updateHeaderScroll, { passive: true });
+    window.addEventListener('resize', updateHeaderScroll, { passive: true });
+    window.addEventListener('ukg:banner-resize', updateHeaderScroll);
+    updateHeaderScroll();
+
+    function closeAllDesktopMenus() {
+      menuPanels.forEach((p) => p.classList.remove('is-open'));
+      menuTriggers.forEach((t) => {
+        t.classList.remove('is-open');
+        t.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    menuTriggers.forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const menuId = btn.getAttribute('data-menu');
+        const panel = menuId ? document.getElementById(menuId) : null;
+        if (!panel) return;
+        const already = panel.classList.contains('is-open');
+        closeAllDesktopMenus();
+        if (!already) {
+          panel.classList.add('is-open');
+          btn.classList.add('is-open');
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      if (!target.closest('.js-menu-panel') && !target.closest('.js-menu-btn')) {
+        closeAllDesktopMenus();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeAllDesktopMenus();
+      }
+    });
+
+    // Accessibility Mode toggle shared across desktop & mobile triggers
+    function syncA11yButtons(active: boolean) {
+      document.querySelectorAll('.js-a11y-toggle').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(active));
+      });
+    }
+
+    syncA11yButtons(document.body.classList.contains('a11y-mode'));
+
+    document.querySelectorAll('.js-a11y-toggle').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const active = document.body.classList.toggle('a11y-mode');
+        syncA11yButtons(active);
+        try {
+          localStorage.setItem('ukg_a11y_mode', active ? '1' : '0');
+        } catch {
+          // Ignore storage errors.
+        }
+      });
+    });
+  })();
+</script>

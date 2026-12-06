@@ -1,0 +1,613 @@
+backend:
+  name: github
+  repo: yaroslav28077/school8-v2
+  branch: main
+  base_url: https://lubny-ukg.co.ua
+  auth_endpoint: /api/auth
+
+local_backend: true
+
+site_url: https://lubny-ukg.co.ua
+display_url: https://lubny-ukg.co.ua
+
+media_folder: "public/assets/img/uploads"
+public_folder: "/assets/img/uploads"
+
+media_libraries:
+  default:
+    config:
+      max_file_size: 20971520
+      transformations:
+        raster_image:
+          format: webp
+          quality: 85
+          width: 1920
+          height: 1920
+
+collections:
+  - name: "settings"
+    label: "Налаштування сайту"
+    files:
+      - name: "urgentBanner"
+        label: "Терміновий банер (зверху сайту)"
+        file: "src/data/urgentBanner.json"
+        fields:
+          - { label: "Показувати банер", name: "enabled", widget: "boolean", default: false }
+          - { label: "Текст оголошення", name: "text", widget: "string" }
+          - { label: "Текст посилання", name: "linkLabel", widget: "string", required: false }
+          - { label: "URL посилання", name: "linkUrl", widget: "string", required: false }
+
+      - name: "bellSchedule"
+        label: "Розклад дзвінків"
+        file: "src/data/bellSchedule.json"
+        fields:
+          - { label: "Часовий пояс", name: "timezone", widget: "hidden", default: "Europe/Kyiv" }
+          - label: "Робочі дні (1=Пн .. 5=Пт)"
+            name: "workdays"
+            widget: "list"
+            field: { label: "День", name: "day", widget: "number", value_type: "int" }
+          - label: "Уроки"
+            name: "lessons"
+            widget: "list"
+            fields:
+              - { label: "Номер уроку", name: "number", widget: "number", value_type: "int" }
+              - { label: "Підпис", name: "label", widget: "string" }
+              - { label: "Початок (HH:MM)", name: "start", widget: "string" }
+              - { label: "Кінець (HH:MM)", name: "end", widget: "string" }
+
+      - name: "site"
+        label: "Загальні дані та відео-тур"
+        file: "src/data/site.json"
+        fields:
+          - { label: "Назва закладу", name: "name", widget: "string" }
+          - { label: "Підзаголовок (громада)", name: "region", widget: "string" }
+          - { label: "Повна офіційна назва", name: "fullName", widget: "string" }
+          - { label: "Гасло", name: "tagline", widget: "string" }
+          - { label: "Опис на головній", name: "heroDescription", widget: "text" }
+          - { label: "Адреса", name: "address", widget: "string" }
+          - { label: "Телефон (відображення)", name: "phoneDisplay", widget: "string" }
+          - { label: "Телефон (посилання tel:)", name: "phoneHref", widget: "string" }
+          - { label: "Email", name: "email", widget: "string" }
+          - { label: "Facebook сторінка", name: "facebookUrl", widget: "string" }
+          - label: "Відео-тур"
+            name: "videoTour"
+            widget: "object"
+            fields:
+              - label: "Режим"
+                name: "mode"
+                widget: "select"
+                options:
+                  - { label: "Локальний MP4", value: "mp4" }
+                  - { label: "Зовнішній embed (YouTube)", value: "embed" }
+                default: "mp4"
+              - { label: "Локальний MP4 шлях", name: "mp4Url", widget: "string", required: false }
+              - { label: "Embed URL", name: "externalEmbedUrl", widget: "string", required: false }
+              - { label: "Постер", name: "posterUrl", widget: "image", required: false }
+              - { label: "Заголовок", name: "title", widget: "string" }
+              - { label: "Опис", name: "caption", widget: "string" }
+
+  - name: "news"
+    label: "Новини гімназії"
+    folder: "src/content/news"
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    summary: "{{date}} — {{title}}"
+    fields:
+      - { label: "Заголовок", name: "title", widget: "string" }
+      - { label: "Дата", name: "date", widget: "datetime", format: "YYYY-MM-DD", time_format: false }
+      - label: "Категорія"
+        name: "category"
+        widget: "select"
+        options:
+          - { label: "Події", value: "events" }
+          - { label: "Навчання", value: "study" }
+          - { label: "Документи", value: "docs" }
+      - { label: "Мітка категорії", name: "categoryLabel", widget: "string" }
+      - { label: "Обкладинка", name: "image", widget: "image" }
+      - { label: "Короткий опис", name: "excerpt", widget: "text" }
+      - { label: "Посилання на сторінку", name: "linkUrl", widget: "string" }
+      - { label: "Текст посилання", name: "linkLabel", widget: "string", required: false }
+      - { label: "Головна новина (велика картка)", name: "featured", widget: "boolean", default: false }
+      - { label: "Текст новини", name: "body", widget: "markdown", minimal: true }
+
+  - name: "pages"
+    label: "Сторінки сайту"
+    folder: "src/content/pages"
+    create: false
+    summary: "{{title}} ({{permalink}})"
+    fields:
+      - { label: "Заголовок сторінки", name: "title", widget: "string" }
+      - { label: "SEO опис", name: "description", widget: "text", required: false }
+      - { label: "URL адреса", name: "permalink", widget: "string" }
+      - label: "Оформлення"
+        name: "theme"
+        widget: "select"
+        options:
+          - { label: "Світла кампусна тема", value: "default" }
+          - { label: "Темна меморіальна тема", value: "memorial" }
+        default: "default"
+      - label: "Блоки сторінки"
+        name: "blocks"
+        widget: "list"
+        typeKey: "type"
+        types:
+          - label: "Текстовий блок"
+            name: "text_block"
+            widget: "object"
+            fields:
+              - { label: "Заголовок", name: "title", widget: "string", required: false }
+              - { label: "Текст", name: "content", widget: "markdown", minimal: true }
+
+          - label: "Фото + Текст"
+            name: "text_image_block"
+            widget: "object"
+            fields:
+              - { label: "Заголовок", name: "title", widget: "string", required: false }
+              - { label: "Фото", name: "image", widget: "image" }
+              - { label: "Підпис фото", name: "image_caption", widget: "string", required: false }
+              - { label: "Посада / уточнення", name: "image_subcaption", widget: "string", required: false }
+              - { label: "Фото справа", name: "align_right", widget: "boolean", default: false, required: false }
+              - { label: "Текст", name: "content", widget: "markdown", minimal: true }
+
+          - label: "Визначення / Поняття"
+            name: "definition_block"
+            widget: "object"
+            fields:
+              - { label: "Заголовок", name: "title", widget: "string", required: false }
+              - { label: "Стиль", name: "style", widget: "string", required: false }
+              - { label: "Попередження (червоний)", name: "is_danger", widget: "boolean", default: false, required: false }
+              - { label: "Текст", name: "content", widget: "markdown", minimal: true }
+
+          - label: "Виділена рамка"
+            name: "highlight_box_block"
+            widget: "object"
+            fields:
+              - { label: "Стиль рамки (gray / orange)", name: "box_style", widget: "string", required: false }
+              - { label: "Текст", name: "content", widget: "markdown", minimal: true }
+
+          - label: "Інформаційне повідомлення"
+            name: "info_alert_block"
+            widget: "object"
+            fields:
+              - { label: "Заголовок", name: "title", widget: "string", required: false }
+              - { label: "Підзаголовок", name: "subtitle", widget: "string", required: false }
+              - { label: "Стиль", name: "style", widget: "string", required: false }
+              - { label: "Текст", name: "content", widget: "markdown", minimal: true }
+              - { label: "Текст кнопки", name: "btn_text", widget: "string", required: false }
+              - { label: "Посилання кнопки", name: "btn_url", widget: "string", required: false }
+              - { label: "Примітка під кнопкою", name: "btn_note", widget: "string", required: false }
+              - { label: "Підпис", name: "signature", widget: "string", required: false }
+
+          - label: "Промо-картка"
+            name: "promo_card_block"
+            widget: "object"
+            fields:
+              - { label: "Заголовок", name: "title", widget: "string", required: false }
+              - { label: "Підзаголовок", name: "subtitle", widget: "string", required: false }
+              - { label: "Стиль", name: "style", widget: "string", required: false }
+              - { label: "Іконка", name: "icon", widget: "string", required: false }
+              - { label: "Текст", name: "text", widget: "text", required: false }
+              - { label: "Текст кнопки", name: "btn_text", widget: "string", required: false }
+              - { label: "Посилання", name: "btn_url", widget: "string", required: false }
+              - { label: "Примітка", name: "note", widget: "string", required: false }
+
+          - label: "Інструкція / Нові Знання"
+            name: "nz_block"
+            widget: "object"
+            fields:
+              - { label: "Стиль (centered / steps / instruction)", name: "nz_style", widget: "string", required: false }
+              - { label: "Заголовок", name: "title", widget: "string", required: false }
+              - { label: "Текст", name: "content", widget: "markdown", minimal: true, required: false }
+              - { label: "Текст кнопки", name: "btn_text", widget: "string", required: false }
+              - { label: "Посилання кнопки", name: "btn_url", widget: "string", required: false }
+              - { label: "Зображення", name: "image", widget: "image", required: false }
+              - label: "Кроки"
+                name: "steps"
+                widget: "list"
+                required: false
+                fields:
+                  - { label: "Крок", name: "step", widget: "string" }
+              - label: "Посилання"
+                name: "links"
+                widget: "list"
+                required: false
+                fields:
+                  - { label: "Назва", name: "name", widget: "string" }
+                  - { label: "URL", name: "url", widget: "string" }
+
+          - label: "Картка регламенту / закону"
+            name: "regulation_card_block"
+            widget: "object"
+            fields:
+              - { label: "Назва", name: "title", widget: "string" }
+              - { label: "Підзаголовок", name: "subtitle", widget: "string", required: false }
+              - { label: "URL", name: "url", widget: "string" }
+              - { label: "Іконка", name: "icon", widget: "string", required: false }
+
+          - label: "Сітка карток (педагоги / посилання / поради)"
+            name: "card_list"
+            widget: "object"
+            fields:
+              - { label: "Заголовок", name: "title", widget: "string", required: false }
+              - { label: "Підзаголовок", name: "subtitle", widget: "string", required: false }
+              - { label: "Стиль (link / teacher / admin_director / admin_deputies / class_teacher / info)", name: "card_style", widget: "string" }
+              - label: "Картки"
+                name: "cards"
+                widget: "list"
+                fields:
+                  - { label: "Заголовок / Назва", name: "title", widget: "string", required: false }
+                  - { label: "ПІБ (для вчителів)", name: "name", widget: "string", required: false }
+                  - { label: "Предмет / посада", name: "subject", widget: "string", required: false }
+                  - { label: "Підзаголовок", name: "subtitle", widget: "string", required: false }
+                  - { label: "Клас", name: "class_name", widget: "string", required: false }
+                  - { label: "Категорія", name: "category", widget: "string", required: false }
+                  - { label: "Звання", name: "title_badge", widget: "string", required: false }
+                  - { label: "Стаж", name: "experience", widget: "string", required: false }
+                  - { label: "Фото", name: "photo", widget: "image", required: false }
+                  - { label: "Опис", name: "desc", widget: "text", required: false }
+                  - { label: "Посилання", name: "url", widget: "string", required: false }
+                  - { label: "Колір (alert / pine)", name: "card_color_class", widget: "string", required: false }
+                  - { label: "Іконка", name: "icon", widget: "string", required: false }
+                  - label: "Пункти списку"
+                    name: "bullets"
+                    widget: "list"
+                    required: false
+                    field: { label: "Пункт", name: "item", widget: "string" }
+
+          - label: "Профіль фахівця"
+            name: "staff_profile_block"
+            widget: "object"
+            fields:
+              - { label: "Заголовок", name: "title", widget: "string", required: false }
+              - { label: "ПІБ", name: "name", widget: "string" }
+              - { label: "Посада", name: "role", widget: "string" }
+              - { label: "Фото", name: "photo", widget: "image" }
+              - { label: "Біографія / інформація", name: "content", widget: "markdown", minimal: true }
+              - { label: "Заголовок контактів", name: "contact_box_title", widget: "string", required: false }
+              - label: "Контактні пункти"
+                name: "contact_box_bullets"
+                widget: "list"
+                required: false
+                field: { label: "Пункт", name: "item", widget: "string" }
+              - { label: "Текст кнопки", name: "btn_text", widget: "string", required: false }
+              - { label: "Посилання кнопки", name: "btn_url", widget: "string", required: false }
+
+          - label: "Статистика кадрів"
+            name: "staff_stats_block"
+            widget: "object"
+            fields:
+              - { label: "Заголовок", name: "title", widget: "string", required: false }
+              - { label: "Загальна кількість", name: "total_count", widget: "string" }
+              - { label: "Підпис кількості", name: "total_label", widget: "string" }
+              - { label: "Підзаголовок", name: "subtitle", widget: "string", required: false }
+              - label: "Показники"
+                name: "stats"
+                widget: "list"
+                fields:
+                  - { label: "Назва", name: "label", widget: "string" }
+                  - { label: "Кількість", name: "count", widget: "string" }
+                  - { label: "Колір (green / gray)", name: "badge_color", widget: "string", required: false }
+              - { label: "Текст документа", name: "doc_text", widget: "string", required: false }
+              - { label: "Посилання на документ", name: "doc_url", widget: "string", required: false }
+
+          - label: "Учнівське самоврядування"
+            name: "student_government_block"
+            widget: "object"
+            fields:
+              - { label: "Заголовок", name: "title", widget: "string" }
+              - { label: "Фото президента", name: "president_photo", widget: "image" }
+              - { label: "Імʼя президента", name: "president_name", widget: "string" }
+              - { label: "Цитата", name: "president_quote", widget: "text" }
+              - { label: "Підзаголовок міністерств", name: "gov_subtitle", widget: "string" }
+              - label: "Міністерства"
+                name: "ministries"
+                widget: "list"
+                fields:
+                  - { label: "Назва", name: "name", widget: "string" }
+                  - { label: "Іконка", name: "icon", widget: "string", required: false }
+                  - { label: "Стиль", name: "style_class", widget: "string", required: false }
+                  - label: "Учасники"
+                    name: "members"
+                    widget: "list"
+                    field: { label: "ПІБ", name: "member", widget: "string" }
+              - { label: "Спільне фото", name: "group_photo", widget: "image", required: false }
+
+          - label: "Гуртки та секції"
+            name: "circles_block"
+            widget: "object"
+            fields:
+              - { label: "Заголовок", name: "title", widget: "string" }
+              - label: "Гуртки"
+                name: "circles"
+                widget: "list"
+                fields:
+                  - { label: "Назва", name: "title", widget: "string" }
+                  - { label: "Підзаголовок", name: "subtitle", widget: "string" }
+                  - { label: "Бейдж", name: "badge_text", widget: "string", required: false }
+                  - { label: "Для кого", name: "for_who", widget: "string" }
+                  - { label: "Керівник", name: "leader", widget: "string" }
+                  - { label: "Розклад / опис", name: "schedule_desc", widget: "markdown", minimal: true }
+                  - { label: "Текст кнопки", name: "btn_text", widget: "string", required: false }
+                  - { label: "Посилання", name: "btn_url", widget: "string", required: false }
+
+          - label: "Вакансії"
+            name: "vacancies_block"
+            widget: "object"
+            fields:
+              - { label: "Заголовок", name: "title", widget: "string" }
+              - { label: "Статус", name: "status_title", widget: "string" }
+              - { label: "Опис", name: "text", widget: "markdown", minimal: true }
+              - { label: "Примітка", name: "note", widget: "string", required: false }
+              - { label: "Дата оновлення", name: "updated_date", widget: "string", required: false }
+
+          - label: "Список документів"
+            name: "docs_block"
+            widget: "object"
+            fields:
+              - { label: "Заголовок", name: "title", widget: "string", required: false }
+              - { label: "Вступ", name: "intro", widget: "text", required: false }
+              - { label: "Стиль", name: "docs_style", widget: "string", required: false }
+              - { label: "Пояснення карти", name: "show_map_illustration", widget: "boolean", required: false }
+              - { label: "Текст під картою", name: "map_illustration_text", widget: "string", required: false }
+              - label: "Документи"
+                name: "documents"
+                widget: "list"
+                fields:
+                  - { label: "Назва", name: "name", widget: "string" }
+                  - { label: "Посилання / файл", name: "url", widget: "string" }
+                  - { label: "Опис", name: "desc", widget: "string", required: false }
+                  - { label: "Дата", name: "date", widget: "string", required: false }
+
+          - label: "Документи за роками"
+            name: "tabs_docs_block"
+            widget: "object"
+            fields:
+              - { label: "Заголовок", name: "title", widget: "string", required: false }
+              - { label: "Підзаголовок", name: "subtitle", widget: "text", required: false }
+              - label: "Вкладки років"
+                name: "tabs"
+                widget: "list"
+                fields:
+                  - { label: "Рік", name: "year", widget: "string" }
+                  - label: "Документи"
+                    name: "documents"
+                    widget: "list"
+                    fields:
+                      - { label: "Назва", name: "name", widget: "string" }
+                      - { label: "URL", name: "url", widget: "string" }
+                      - { label: "Опис", name: "desc", widget: "string", required: false }
+                      - { label: "Дата", name: "date", widget: "string", required: false }
+
+          - label: "Фінансова прозорість"
+            name: "finance_block"
+            widget: "object"
+            fields:
+              - { label: "Заголовок", name: "title", widget: "string" }
+              - { label: "Вступ", name: "intro", widget: "text", required: false }
+              - label: "Роки"
+                name: "tabs"
+                widget: "list"
+                fields:
+                  - { label: "Рік", name: "year", widget: "string" }
+                  - label: "Категорії"
+                    name: "categories"
+                    widget: "list"
+                    fields:
+                      - { label: "Назва категорії", name: "title", widget: "string" }
+                      - label: "Документи"
+                        name: "documents"
+                        widget: "list"
+                        fields:
+                          - { label: "Доступний", name: "available", widget: "boolean", default: true }
+                          - { label: "Назва", name: "name", widget: "string" }
+                          - { label: "URL", name: "url", widget: "string", required: false }
+
+          - label: "Прозорість (звіти директора)"
+            name: "prozorist_block"
+            widget: "object"
+            fields:
+              - { label: "Заголовок", name: "title", widget: "string" }
+              - label: "Звіти директора"
+                name: "reports"
+                widget: "list"
+                fields:
+                  - { label: "Рік", name: "year", widget: "string" }
+                  - { label: "URL", name: "url", widget: "string" }
+
+          - label: "Навчальні програми (за класами)"
+            name: "programs_block"
+            widget: "object"
+            fields:
+              - { label: "Заголовок", name: "title", widget: "string" }
+              - label: "Класи"
+                name: "tabs"
+                widget: "list"
+                fields:
+                  - { label: "Клас", name: "tab_name", widget: "string" }
+                  - label: "Програми"
+                    name: "programs"
+                    widget: "list"
+                    fields:
+                      - { label: "Предмет", name: "subject", widget: "string" }
+                      - { label: "Назва програми", name: "title", widget: "text" }
+                      - { label: "Автори", name: "authors", widget: "string", required: false }
+                      - { label: "Наказ МОН", name: "order", widget: "string", required: false }
+
+          - label: "Таблиця"
+            name: "table_block"
+            widget: "object"
+            fields:
+              - { label: "Заголовок", name: "title", widget: "string", required: false }
+              - { label: "Заголовки стовпців (через кому)", name: "headers_csv", widget: "string" }
+              - { label: "Згортати таблицю", name: "collapsible", widget: "boolean", default: false, required: false }
+              - { label: "Підказка розгортання", name: "collapse_hint", widget: "string", required: false }
+              - label: "Рядки"
+                name: "rows"
+                widget: "list"
+                fields:
+                  - { label: "Клітинки (через кому)", name: "cells_csv", widget: "string" }
+                  - { label: "Виділений рядок", name: "is_header_row", widget: "boolean", default: false, required: false }
+
+          - label: "Список правил / прав"
+            name: "rules_list_block"
+            widget: "object"
+            fields:
+              - { label: "Заголовок", name: "title", widget: "string" }
+              - { label: "Стиль", name: "style", widget: "string", required: false }
+              - { label: "Латунний акцент", name: "accent_orange", widget: "boolean", default: false, required: false }
+              - { label: "Тип (нумерований / маркерований)", name: "list_type", widget: "string", required: false }
+              - label: "Правила"
+                name: "rules"
+                widget: "list"
+                fields:
+                  - { label: "Ключовий заголовок", name: "highlight_title", widget: "string", required: false }
+                  - { label: "Текст", name: "text", widget: "text" }
+
+          - label: "Алгоритм дій (покроковий)"
+            name: "algo_block"
+            widget: "object"
+            fields:
+              - { label: "Заголовок", name: "title", widget: "string" }
+              - { label: "Підпис", name: "label", widget: "string", required: false }
+              - { label: "Важливе повідомлення", name: "alert_text", widget: "markdown", minimal: true, required: false }
+              - { label: "Джерела / посилання", name: "source_name", widget: "string", required: false }
+              - { label: "Примітка", name: "footnote", widget: "string", required: false }
+              - label: "Кроки"
+                name: "steps"
+                widget: "list"
+                fields:
+                  - { label: "Мітка", name: "label", widget: "string", required: false }
+                  - { label: "Номер", name: "number", widget: "string" }
+                  - { label: "Назва кроку", name: "title", widget: "string", required: false }
+                  - { label: "Зміст", name: "content", widget: "markdown", minimal: true }
+
+          - label: "Гарячі лінії"
+            name: "hotlines_block"
+            widget: "object"
+            fields:
+              - { label: "Заголовок", name: "title", widget: "string" }
+              - { label: "Підзаголовок", name: "subtitle", widget: "string", required: false }
+              - label: "Номери"
+                name: "lines"
+                widget: "list"
+                fields:
+                  - { label: "Телефон", name: "number", widget: "string" }
+                  - { label: "Опис", name: "label", widget: "string" }
+
+          - label: "Контакти та карта"
+            name: "contacts_block"
+            widget: "object"
+            fields:
+              - { label: "Заголовок", name: "title", widget: "string" }
+              - { label: "Назва закладу", name: "gymnasia_name", widget: "string" }
+              - { label: "Адреса", name: "address", widget: "text" }
+              - { label: "Телефон", name: "phone", widget: "string" }
+              - { label: "Email", name: "email", widget: "string" }
+              - { label: "Embed URL карти", name: "map_url", widget: "string" }
+
+          - label: "Зарахування до 1 класу"
+            name: "enrollment_block"
+            widget: "object"
+            fields:
+              - { label: "Заголовок", name: "title", widget: "string" }
+              - { label: "Важливий банер", name: "important_text", widget: "string", required: false }
+              - label: "Випадки"
+                name: "cases"
+                widget: "list"
+                fields:
+                  - { label: "Заголовок випадку", name: "label", widget: "string" }
+                  - { label: "Підзаголовок", name: "subtitle", widget: "string", required: false }
+                  - { label: "Примітка", name: "note", widget: "markdown", minimal: true, required: false }
+                  - label: "Групи документів"
+                    name: "groups"
+                    widget: "list"
+                    fields:
+                      - { label: "Статус (мають / не мають)", name: "type", widget: "string" }
+                      - label: "Документи"
+                        name: "docs"
+                        widget: "list"
+                        field: { label: "Документ", name: "doc", widget: "string" }
+
+          - label: "Режим роботи закладу"
+            name: "working_mode_block"
+            widget: "object"
+            fields:
+              - { label: "Заголовок", name: "title", widget: "string" }
+              - { label: "Навчальний рік", name: "year_title", widget: "string" }
+              - { label: "Вступ", name: "intro", widget: "markdown", minimal: true }
+              - { label: "Формат навчання", name: "format_text", widget: "markdown", minimal: true }
+              - label: "Семестри"
+                name: "semesters"
+                widget: "list"
+                fields:
+                  - { label: "Назва", name: "name", widget: "string" }
+                  - { label: "Період", name: "period", widget: "string" }
+              - label: "Канікули"
+                name: "holidays"
+                widget: "list"
+                fields:
+                  - { label: "Назва", name: "name", widget: "string" }
+                  - { label: "Період", name: "period", widget: "string" }
+              - label: "Екстрені служби"
+                name: "emergency_contacts"
+                widget: "list"
+                required: false
+                fields:
+                  - { label: "Контакт", name: "label", widget: "string" }
+              - label: "Графік адміністрації"
+                name: "admin_hours"
+                widget: "list"
+                required: false
+                fields:
+                  - { label: "Дні", name: "days", widget: "string" }
+                  - { label: "Години", name: "hours", widget: "string" }
+              - { label: "Примітка графіка", name: "admin_note", widget: "string", required: false }
+
+          - label: "Освітній Хакатон"
+            name: "hackathon_block"
+            widget: "object"
+            fields:
+              - { label: "Заголовок вступу", name: "intro_title", widget: "string", required: false }
+              - { label: "Вступ", name: "intro_content", widget: "markdown", minimal: true, required: false }
+              - label: "Дні програми"
+                name: "days"
+                widget: "list"
+                fields:
+                  - { label: "День", name: "day_name", widget: "string" }
+                  - { label: "Дата", name: "day_date", widget: "string", required: false }
+                  - { label: "Тема", name: "title", widget: "string" }
+                  - { label: "Опис", name: "desc", widget: "text" }
+                  - label: "Заходи"
+                    name: "activities"
+                    widget: "list"
+                    required: false
+                    field: { label: "Захід", name: "act", widget: "string" }
+              - { label: "Заголовок деталей", name: "details_title", widget: "string", required: false }
+              - label: "Деталі"
+                name: "details"
+                widget: "list"
+                required: false
+                fields:
+                  - { label: "Зміст", name: "content", widget: "markdown", minimal: true }
+              - { label: "Підсумок (заголовок)", name: "cta_title", widget: "string", required: false }
+              - { label: "Підсумок (текст)", name: "cta_content", widget: "markdown", minimal: true, required: false }
+
+          - label: "Сторінка пам'яті (Герої)"
+            name: "memory_block"
+            widget: "object"
+            fields:
+              - { label: "Заголовок", name: "title", widget: "string" }
+              - { label: "Підзаголовок", name: "subtitle", widget: "string" }
+              - { label: "Цитата", name: "quote", widget: "string", required: false }
+              - { label: "Вступ", name: "desc", widget: "text" }
+              - label: "Герої"
+                name: "heroes"
+                widget: "list"
+                fields:
+                  - { label: "ПІБ", name: "name", widget: "string" }
+                  - { label: "Звання / посада", name: "rank", widget: "string" }
+                  - { label: "Роки життя", name: "dates", widget: "string" }
+                  - { label: "Фото", name: "image", widget: "image" }
+                  - { label: "Біографія", name: "bio", widget: "markdown", minimal: true }
+                  - { label: "Обставини", name: "death", widget: "text" }
+                  - { label: "Нагороди", name: "awards", widget: "string", required: false }

@@ -1,0 +1,318 @@
+---
+import Icon from '../ui/Icon.astro';
+import { renderInline, renderMarkdown, stripEmoji } from '../../lib/markdown';
+
+interface Props {
+  block: Record<string, any>;
+  pageTitle?: string;
+}
+
+const { block, pageTitle } = Astro.props;
+const type = String(block.type || '');
+
+function shouldShowHeading(title?: string) {
+  if (!title) return false;
+  return stripEmoji(title).toLowerCase() !== stripEmoji(pageTitle).toLowerCase();
+}
+---
+
+{type === 'card_list' && (
+  <section class="blk-section">
+    <div class="container">
+      {shouldShowHeading(block.title) && <h2 class="blk-heading">{stripEmoji(block.title)}</h2>}
+      {block.subtitle && <p class="blk-sub">{stripEmoji(block.subtitle)}</p>}
+
+      {block.card_style === 'link' || block.card_style === 'direction' ? (
+        <div class="card-grid-v2">
+          {(block.cards || []).map((card: any) => {
+            const inner = (
+              <>
+                <span class="v2-card-icon">
+                  <Icon hint={card.icon || card.title || 'doc'} size={20} />
+                </span>
+                <h3>{stripEmoji(card.title)}</h3>
+                {card.desc && <p>{stripEmoji(card.desc)}</p>}
+              </>
+            );
+            return card.url ? (
+              <a href={card.url} class="v2-link-card">
+                {inner}
+              </a>
+            ) : (
+              <div class="v2-link-card">{inner}</div>
+            );
+          })}
+        </div>
+      ) : block.card_style === 'info' ? (
+        <div class="card-grid-v2 card-grid-v2--wide">
+          {(block.cards || []).map((card: any) => {
+            const isAlert = card.card_color_class === 'alert' || card.card_color_class === 'red';
+            return (
+              <article class:list={['info-card-v2', { 'info-card-v2--alert': isAlert }]}>
+                <h3>{stripEmoji(card.title)}</h3>
+                {card.desc && <p class="prose" set:html={renderInline(card.desc)} />}
+                {Array.isArray(card.bullets) && card.bullets.length > 0 && (
+                  <ul style="margin-top:10px;">
+                    {card.bullets.map((b: string) => (
+                      <li set:html={renderInline(b)} />
+                    ))}
+                  </ul>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <div class="card-grid-v2">
+          {(block.cards || []).map((card: any) => {
+            const isHighlight =
+              block.card_style === 'admin_director' ||
+              block.card_style === 'admin_deputies' ||
+              block.card_style === 'class_teacher';
+            const displayName = String(card.name || '').replace(/\n/g, ' ');
+            const roleText = card.subject || card.subtitle || (block.card_style === 'class_teacher' ? 'Класний керівник' : '');
+            return (
+              <article class:list={['teacher-card-v2', { 'teacher-card-v2--highlight': isHighlight }]}>
+                <div class="teacher-photo-wrap">
+                  <img
+                    src={card.photo || '/assets/img/logo.png'}
+                    alt={displayName}
+                    loading="lazy"
+                  />
+                </div>
+                <div class="teacher-body">
+                  <h3 class="teacher-name">{displayName}</h3>
+                  {roleText && <div class="teacher-role">{roleText}</div>}
+                  {(card.class_name || card.category || card.title_badge) && (
+                    <div class="teacher-badges">
+                      {card.class_name && <span class="v2-badge v2-badge--brass tabular">{card.class_name}</span>}
+                      {card.category && <span class="v2-badge">{card.category}</span>}
+                      {card.title_badge && <span class="v2-badge">{card.title_badge}</span>}
+                    </div>
+                  )}
+                  {card.experience && (
+                    <div class="teacher-exp tabular">Стаж роботи: {card.experience}</div>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  </section>
+)}
+
+{type === 'staff_profile_block' && (
+  <section class="blk-section">
+    <div class="container">
+      {shouldShowHeading(block.title) && <h2 class="blk-heading">{stripEmoji(block.title)}</h2>}
+      <div class="staff-hero-v2">
+        <img
+          src={block.photo || '/assets/img/logo.png'}
+          alt={block.name || 'Фахівець гімназії'}
+          loading="lazy"
+        />
+        <div>
+          <h3 class="blk-heading" style="margin-bottom:4px;">{block.name}</h3>
+          {block.role && <span class="staff-role-pill">{block.role}</span>}
+          <div class="prose" set:html={renderMarkdown(block.content)} />
+          {block.contact_box_title && Array.isArray(block.contact_box_bullets) && (
+            <div class="callout-card callout-card--sage" style="margin-top:20px;">
+              <div class="callout-head">
+                <Icon hint="info" size={18} />
+                <h3>{stripEmoji(block.contact_box_title)}</h3>
+              </div>
+              <ul class="prose" style="padding-left:20px;">
+                {block.contact_box_bullets.map((b: string) => (
+                  <li>{stripEmoji(b)}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {block.btn_text && block.btn_url && (
+            <div class="callout-actions">
+              <a
+                href={block.btn_url}
+                target={String(block.btn_url).startsWith('http') ? '_blank' : undefined}
+                rel={String(block.btn_url).startsWith('http') ? 'noopener noreferrer' : undefined}
+                class="btn-pine"
+              >
+                <span>{stripEmoji(block.btn_text)}</span>
+                {String(block.btn_url).startsWith('http') && <Icon hint="external" size={14} class="svg-ext" />}
+              </a>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+
+{type === 'staff_stats_block' && (
+  <section class="blk-section">
+    <div class="container">
+      {shouldShowHeading(block.title) && <h2 class="blk-heading">{stripEmoji(block.title)}</h2>}
+      <div class="stats-panel-v2">
+        <div class="stats-hero-num tabular">
+          <strong>{block.total_count}</strong>
+          <span>{block.total_label}</span>
+        </div>
+        {block.subtitle && <h3 class="blk-heading" style="font-size:1.12rem;">{block.subtitle}</h3>}
+        {Array.isArray(block.stats) && (
+          <ul class="stats-rows">
+            {block.stats.map((item: any) => (
+              <li>
+                <span style="display:inline-flex;align-items:center;gap:8px;">
+                  <Icon hint="check" size={16} />
+                  <span>{item.label}</span>
+                </span>
+                <span class:list={['v2-badge', 'tabular', { 'v2-badge--brass': item.badge_color === 'green' }]}>
+                  {item.count}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {block.doc_text && block.doc_url && (
+          <div class="callout-actions">
+            <a
+              href={block.doc_url}
+              target={String(block.doc_url).startsWith('http') ? '_blank' : undefined}
+              rel={String(block.doc_url).startsWith('http') ? 'noopener noreferrer' : undefined}
+              class="btn-pine"
+            >
+              <Icon hint="doc" size={16} />
+              <span>{stripEmoji(block.doc_text)}</span>
+              {String(block.doc_url).startsWith('http') && <Icon hint="external" size={14} class="svg-ext" />}
+            </a>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+)}
+
+{type === 'student_government_block' && (
+  <section class="blk-section">
+    <div class="container">
+      {shouldShowHeading(block.title) && <h2 class="blk-heading">{stripEmoji(block.title)}</h2>}
+      <div class="staff-hero-v2" style="margin-bottom:28px;">
+        <img
+          src={block.president_photo || '/assets/img/logo.png'}
+          alt={block.president_name || 'Президент учнівського самоврядування'}
+          loading="lazy"
+        />
+        <div>
+          <span class="staff-role-pill">Президент учнівського самоврядування</span>
+          <h3 class="blk-heading">{block.president_name}</h3>
+          {block.president_quote && (
+            <blockquote style="font-family:'Lora',Georgia,serif;font-style:italic;font-size:1.12rem;color:var(--pine-900);border-left:3px solid var(--brass-500);padding-left:16px;">
+              «{block.president_quote}»
+            </blockquote>
+          )}
+        </div>
+      </div>
+
+      {block.gov_subtitle && <h2 class="blk-heading">{block.gov_subtitle}</h2>}
+      <div class="card-grid-v2">
+        {(block.ministries || []).map((min: any) => (
+          <article class="info-card-v2">
+            <h3 style="display:flex;align-items:center;gap:8px;">
+              <Icon hint={min.icon || min.name || 'users'} size={18} />
+              <span>{stripEmoji(min.name)}</span>
+            </h3>
+            <ul>
+              {(min.members || []).map((m: string) => (
+                <li>{m}</li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+
+      {block.group_photo && (
+        <div style="margin-top:24px;">
+          <img
+            src={block.group_photo}
+            alt="Учнівське самоврядування"
+            style="width:100%;max-width:780px;border-radius:16px;border:1px solid var(--border-soft);"
+            loading="lazy"
+          />
+        </div>
+      )}
+    </div>
+  </section>
+)}
+
+{type === 'circles_block' && (
+  <section class="blk-section">
+    <div class="container">
+      {shouldShowHeading(block.title) && <h2 class="blk-heading">{stripEmoji(block.title)}</h2>}
+      <div class="card-grid-v2 card-grid-v2--wide">
+        {(block.circles || []).map((c: any) => (
+          <article class="teacher-card-v2">
+            <div style="background:var(--pine-900);color:#FFFFFF;padding:20px 22px;">
+              {c.badge_text && (
+                <span class="v2-badge v2-badge--brass" style="margin-bottom:8px;">
+                  {stripEmoji(c.badge_text)}
+                </span>
+              )}
+              <h3 style="font-family:'Manrope',sans-serif;font-weight:800;font-size:1.18rem;">
+                {stripEmoji(c.title)}
+              </h3>
+              {c.subtitle && <p style="font-size:0.88rem;color:#C9DAD1;margin-top:4px;">{stripEmoji(c.subtitle)}</p>}
+            </div>
+            <div class="teacher-body" style="gap:12px;">
+              {c.for_who && <div class="prose" set:html={renderInline(c.for_who)} />}
+              {c.schedule_desc && (
+                <div class="callout-card callout-card--sage" style="padding:14px 16px;">
+                  <div class="prose" set:html={renderMarkdown(c.schedule_desc)} />
+                </div>
+              )}
+              {c.leader && (
+                <div style="font-size:0.9rem;color:var(--ink-700);">
+                  Керівник: <strong set:html={renderInline(c.leader)} />
+                </div>
+              )}
+              {c.btn_text && c.btn_url && (
+                <div style="margin-top:auto;padding-top:6px;">
+                  <a
+                    href={c.btn_url}
+                    target={String(c.btn_url).startsWith('http') ? '_blank' : undefined}
+                    rel={String(c.btn_url).startsWith('http') ? 'noopener noreferrer' : undefined}
+                    class="btn-pine"
+                  >
+                    <span>{stripEmoji(c.btn_text)}</span>
+                    {String(c.btn_url).startsWith('http') && <Icon hint="external" size={14} class="svg-ext" />}
+                  </a>
+                </div>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+{type === 'vacancies_block' && (
+  <section class="blk-section">
+    <div class="container">
+      {shouldShowHeading(block.title) && <h2 class="blk-heading">{stripEmoji(block.title)}</h2>}
+      <div class="callout-card callout-card--sage">
+        <div class="callout-head">
+          <Icon hint="users" size={22} />
+          <h3>{stripEmoji(block.status_title)}</h3>
+        </div>
+        <div class="prose" set:html={renderMarkdown(block.text)} />
+        {block.note && <p class="callout-note" style="margin-top:12px;">{stripEmoji(block.note)}</p>}
+        {block.updated_date && (
+          <p class="callout-note tabular" style="margin-top:8px;">
+            Оновлено: {block.updated_date}
+          </p>
+        )}
+      </div>
+    </div>
+  </section>
+)}

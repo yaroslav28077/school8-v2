@@ -1,0 +1,79 @@
+---
+import urgentBanner from '../../data/urgentBanner.json';
+
+const isVisible = Boolean(urgentBanner.enabled && urgentBanner.text);
+---
+
+{
+  isVisible && (
+    <div id="urgent-bar" class="urgent-bar" role="region" aria-label="Термінове оголошення">
+      <div class="container urgent-inner">
+        <div class="urgent-text">
+          <span class="urgent-dot" aria-hidden="true" />
+          <span>
+            {urgentBanner.text}{' '}
+            {urgentBanner.linkLabel && urgentBanner.linkUrl && (
+              <a href={urgentBanner.linkUrl} class="urgent-link">
+                {urgentBanner.linkLabel}
+              </a>
+            )}
+          </span>
+        </div>
+        <button
+          type="button"
+          id="close-urgent"
+          class="urgent-close"
+          aria-label="Закрити оголошення"
+        >
+          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  )
+}
+
+<script is:inline>
+  (function () {
+    var bar = document.getElementById('urgent-bar');
+    var closeBtn = document.getElementById('close-urgent');
+
+    function syncBannerOffset() {
+      var visible = bar && !bar.classList.contains('is-hidden');
+      var height = visible ? Math.ceil(bar.getBoundingClientRect().height) : 0;
+      document.documentElement.style.setProperty('--banner-offset', height + 'px');
+      window.dispatchEvent(new CustomEvent('ukg:banner-resize', { detail: { height: height } }));
+    }
+
+    if (bar) {
+      try {
+        if (sessionStorage.getItem('ukg_urgent_dismissed') === '1') {
+          bar.classList.add('is-hidden');
+        }
+      } catch (e) {}
+      syncBannerOffset();
+      window.addEventListener('resize', syncBannerOffset, { passive: true });
+      window.addEventListener('DOMContentLoaded', syncBannerOffset, { once: true });
+      window.addEventListener('load', syncBannerOffset, { once: true });
+      if ('ResizeObserver' in window) {
+        new ResizeObserver(syncBannerOffset).observe(bar);
+      }
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(syncBannerOffset);
+      }
+    } else {
+      document.documentElement.style.setProperty('--banner-offset', '0px');
+    }
+
+    if (closeBtn) {
+      closeBtn.addEventListener('click', function () {
+        if (bar) bar.classList.add('is-hidden');
+        syncBannerOffset();
+        try {
+          sessionStorage.setItem('ukg_urgent_dismissed', '1');
+        } catch (e) {}
+      });
+    }
+  })();
+</script>

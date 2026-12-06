@@ -1,0 +1,174 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/blocks/PageHero.astro';
+import Icon from '../components/ui/Icon.astro';
+import site from '../data/site.json';
+import '../styles/blocks.css';
+
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
+---
+
+<BaseLayout
+  title="Звернення"
+  description="Надішліть звернення до Української класичної гімназії. Ми розглянемо ваше питання та зв'яжемося з вами найближчим часом."
+  canonicalPath="/appeal/"
+>
+  <PageHero
+    title="Звернення до гімназії"
+    description="Маєте запитання, пропозиції або потребуєте допомоги? Заповніть форму нижче або напишіть на електронну пошту закладу."
+  />
+
+  <section class="page-blocks">
+    <div class="blk-section">
+      <div class="container appeal-grid-v2">
+        <aside style="display:flex;flex-direction:column;gap:16px;">
+          <div class="info-card-v2">
+            <h3 style="display:flex;align-items:center;gap:8px;">
+              <Icon hint="clock" size={18} />
+              <span>Час відповіді</span>
+            </h3>
+            <p class="prose">Зазвичай відповідаємо впродовж 1–3 робочих днів на вказану електронну пошту.</p>
+          </div>
+          <div class="info-card-v2">
+            <h3 style="display:flex;align-items:center;gap:8px;">
+              <Icon hint="shield" size={18} />
+              <span>Конфіденційність</span>
+            </h3>
+            <p class="prose">Ваші персональні дані захищені та використовуються виключно для зворотного зв'язку.</p>
+          </div>
+          <div class="info-card-v2">
+            <h3 style="display:flex;align-items:center;gap:8px;">
+              <Icon hint="mail" size={18} />
+              <span>Прямі контакти</span>
+            </h3>
+            <p class="prose">
+              Пошта: <a href={`mailto:${site.email}`}>{site.email}</a><br />
+              Телефон: <a href={site.phoneHref} class="tabular">{site.phoneDisplay}</a>
+            </p>
+          </div>
+        </aside>
+
+        <div class="appeal-form-v2">
+          <h2 class="blk-heading" style="margin-bottom:6px;">Напишіть нам</h2>
+          <p class="blk-sub" style="margin-bottom:22px;">
+            Усі поля з позначкою * є обов'язковими для відповіді.
+          </p>
+
+          <form
+            id="appeal-form"
+            method="POST"
+            action="/api/appeal"
+            data-has-turnstile={turnstileSiteKey ? '1' : '0'}
+          >
+            <div style="position:absolute;left:-9999px;" aria-hidden="true">
+              <label for="bot-field">Не заповнюйте</label>
+              <input id="bot-field" name="bot-field" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <div class="form-grid-2">
+              <div class="v2-field">
+                <label for="name">Ім'я та прізвище *</label>
+                <input id="name" name="name" type="text" required placeholder="Іван Іваненко" />
+              </div>
+              <div class="v2-field">
+                <label for="phone">Телефон</label>
+                <input id="phone" name="phone" type="tel" placeholder="+38 (0__) ___-__-__" />
+              </div>
+            </div>
+
+            <div class="v2-field">
+              <label for="email">Email для зворотного зв'язку *</label>
+              <input id="email" name="email" type="email" required placeholder="example@email.com" />
+            </div>
+
+            <div class="v2-field">
+              <label for="category">Категорія звернення</label>
+              <select id="category" name="category">
+                <option value="">— Оберіть категорію —</option>
+                <option value="question">Загальне питання</option>
+                <option value="admission">Вступ та зарахування</option>
+                <option value="educational">Освітній процес</option>
+                <option value="financial">Фінансові питання</option>
+                <option value="complaint">Скарга</option>
+                <option value="suggestion">Пропозиція</option>
+                <option value="other">Інше</option>
+              </select>
+            </div>
+
+            <div class="v2-field">
+              <label for="subject">Тема звернення *</label>
+              <input id="subject" name="subject" type="text" required placeholder="Коротко опишіть тему" />
+            </div>
+
+            <div class="v2-field">
+              <label for="message">Текст звернення *</label>
+              <textarea id="message" name="message" required placeholder="Детально опишіть ваше запитання або пропозицію..."></textarea>
+            </div>
+
+            <label class="v2-consent">
+              <input id="agree" name="agree" type="checkbox" required />
+              <span>
+                Я погоджуюся на обробку моїх персональних даних відповідно до законодавства України про захист персональних даних.
+              </span>
+            </label>
+
+            {turnstileSiteKey && (
+              <div class="v2-field">
+                <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-action="appeal" />
+              </div>
+            )}
+
+            <button type="submit" id="appeal-submit" class="btn-pine" style="width:100%;justify-content:center;min-height:48px;font-size:0.95rem;">
+              Відправити звернення
+            </button>
+
+            <p
+              id="appeal-form-error"
+              role="alert"
+              style="display:none;margin-top:14px;padding:12px 16px;border-radius:10px;background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA;font-size:0.9rem;"
+            >
+              Не вдалося надіслати звернення. Спробуйте ще раз або напишіть напряму на{' '}
+              <a href={`mailto:${site.email}`} style="font-weight:700;text-decoration:underline;">
+                {site.email}
+              </a>.
+            </p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {turnstileSiteKey && (
+    <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  )}
+
+  <script>
+    (function () {
+      const form = document.getElementById('appeal-form') as HTMLFormElement | null;
+      const btn = document.getElementById('appeal-submit') as HTMLButtonElement | null;
+      const errBox = document.getElementById('appeal-form-error');
+      if (!form || !btn) return;
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (errBox) errBox.style.display = 'none';
+        const originalText = btn.textContent || 'Відправити звернення';
+        btn.disabled = true;
+        btn.textContent = 'Відправляємо...';
+
+        try {
+          const res = await fetch('/api/appeal', {
+            method: 'POST',
+            body: new FormData(form),
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          window.location.href = '/appeal-success/';
+        } catch {
+          btn.disabled = false;
+          btn.textContent = originalText;
+          if (errBox) errBox.style.display = 'block';
+        }
+      });
+    })();
+  </script>
+</BaseLayout>

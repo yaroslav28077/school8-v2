@@ -1,0 +1,125 @@
+---
+import TextContentBlocks from './TextContentBlocks.astro';
+import CardAndPeopleBlocks from './CardAndPeopleBlocks.astro';
+import DocsAndTabsBlocks from './DocsAndTabsBlocks.astro';
+import ProcessAndInfoBlocks from './ProcessAndInfoBlocks.astro';
+import MemoryBlock from './MemoryBlock.astro';
+
+interface Props {
+  blocks: Record<string, any>[];
+  pageTitle?: string;
+  theme?: 'default' | 'memorial';
+}
+
+const { blocks = [], pageTitle, theme = 'default' } = Astro.props;
+
+const TEXT_TYPES = new Set([
+  'text_block',
+  'text_image_block',
+  'definition_block',
+  'highlight_box_block',
+  'info_alert_block',
+  'promo_card_block',
+  'nz_block',
+  'regulation_card_block',
+]);
+
+const CARD_TYPES = new Set([
+  'card_list',
+  'staff_profile_block',
+  'staff_stats_block',
+  'student_government_block',
+  'circles_block',
+  'vacancies_block',
+]);
+
+const DOC_TYPES = new Set([
+  'docs_block',
+  'tabs_docs_block',
+  'finance_block',
+  'prozorist_block',
+  'programs_block',
+  'table_block',
+]);
+
+const PROCESS_TYPES = new Set([
+  'rules_list_block',
+  'algo_block',
+  'hotlines_block',
+  'contacts_block',
+  'enrollment_block',
+  'working_mode_block',
+  'hackathon_block',
+  'day_cards_block',
+]);
+---
+
+<div class:list={['page-blocks', { 'page-blocks--memorial': theme === 'memorial' }]}>
+  {
+    blocks.map((block, idx) => {
+      const type = String(block?.type || '');
+      if (TEXT_TYPES.has(type)) {
+        return <TextContentBlocks block={block} pageTitle={pageTitle} />;
+      }
+      if (CARD_TYPES.has(type)) {
+        return <CardAndPeopleBlocks block={block} pageTitle={pageTitle} />;
+      }
+      if (DOC_TYPES.has(type)) {
+        return <DocsAndTabsBlocks block={block} pageTitle={pageTitle} blockIndex={idx} />;
+      }
+      if (PROCESS_TYPES.has(type)) {
+        return <ProcessAndInfoBlocks block={block} pageTitle={pageTitle} />;
+      }
+      if (type === 'memory_block') {
+        return <MemoryBlock block={block} />;
+      }
+      return null;
+    })
+  }
+</div>
+
+<script>
+  (function () {
+    // 1. Tab switching for tabs_docs_block, finance_block, programs_block
+    document.querySelectorAll('.js-tabs-scope').forEach((scope) => {
+      const tabBtns = scope.querySelectorAll('.js-tab-btn');
+      const panels = scope.querySelectorAll('.js-tab-panel');
+      const filterInput = scope.querySelector('.js-scope-filter') as HTMLInputElement | null;
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-tab-target');
+          tabBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+          panels.forEach((panel) => {
+            panel.classList.toggle('is-active', panel.id === targetId);
+          });
+        });
+      });
+
+      if (filterInput) {
+        filterInput.addEventListener('input', () => {
+          const q = filterInput.value.trim().toLowerCase();
+          scope.querySelectorAll('.js-filter-item').forEach((item) => {
+            const hay = item.getAttribute('data-filter-text') || '';
+            (item as HTMLElement).style.display = !q || hay.includes(q) ? '' : 'none';
+          });
+        });
+      }
+    });
+
+    // 2. Collapsible table_block
+    document.querySelectorAll('.js-collapse-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('aria-controls');
+        const body = targetId ? document.getElementById(targetId) : null;
+        if (!body) return;
+        const open = body.classList.toggle('is-open');
+        btn.setAttribute('aria-expanded', String(open));
+      });
+    });
+  })();
+</script>

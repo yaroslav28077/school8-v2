@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/ui/Icon.astro';
+import '../styles/blocks.css';
+---
+
+<BaseLayout
+  title="Звернення надіслано"
+  description="Ваше звернення успішно надіслано до Української класичної гімназії."
+  canonicalPath="/appeal-success/"
+>
+  <section class="section">
+    <div class="container" style="max-width:620px;">
+      <div class="callout-card callout-card--sage" style="text-align:center;padding:42px 30px;">
+        <div
+          style="width:60px;height:60px;border-radius:50%;background:var(--pine-900);color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;margin-bottom:18px;"
+        >
+          <Icon hint="check" size={28} />
+        </div>
+        <h1 class="blk-heading" style="font-size:1.95rem;">Звернення надіслано</h1>
+        <p class="prose" style="margin:0 auto 24px;">
+          Дякуємо за ваше повідомлення. Адміністрація гімназії розгляне звернення впродовж 1–3 робочих днів і відповість на вказану електронну пошту.
+        </p>
+
+        <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-bottom:22px;">
+          <a href="/" class="btn-pine">На головну</a>
+          <a href="/appeal/" class="link-inline">Надіслати ще одне звернення</a>
+        </div>
+
+        <p id="timer-label" class="callout-note tabular">
+          Автоматичне перенаправлення на головну через 12 секунд...
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      let seconds = 12;
+      const label = document.getElementById('timer-label');
+      const timer = window.setInterval(() => {
+        seconds--;
+        if (seconds <= 0) {
+          window.clearInterval(timer);
+          window.location.href = '/';
+        } else if (label) {
+          label.textContent = `Автоматичне перенаправлення на головну через ${seconds} секунд...`;
+        }
+      }, 1000);
+    })();
+  </script>
+</BaseLayout>

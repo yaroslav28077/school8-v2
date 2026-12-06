@@ -1,0 +1,59 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/blocks/PageHero.astro';
+import BlockRenderer from '../components/blocks/BlockRenderer.astro';
+import { getAllNavigationLinks } from '../lib/navigation';
+import '../styles/blocks.css';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('pages');
+  const navLinks = getAllNavigationLinks();
+
+  return entries.map((entry) => {
+    const cleanSlug = entry.data.permalink.replace(/^\/+|\/+$/g, '');
+    const navMatch = navLinks.find((l) => l.url === entry.data.permalink);
+    return {
+      params: { slug: cleanSlug },
+      props: {
+        entry,
+        parentSection: navMatch?.section,
+      },
+    };
+  });
+}
+
+const { entry, parentSection } = Astro.props;
+const { title, description, theme, blocks, permalink } = entry.data;
+const isSchedulePage = permalink === '/schedule-primary/' || permalink === '/schedule-middle/';
+---
+
+<BaseLayout title={title} description={description} canonicalPath={permalink}>
+  <PageHero title={title} description={description} theme={theme} parentSection={parentSection} />
+  {isSchedulePage && (
+    <div class="schedule-switcher-bar">
+      <div class="container">
+        <nav class="schedule-switcher-tabs tabular" aria-label="Перемикач розкладу за класами">
+          <a
+            href="/schedule-primary/"
+            class:list={['schedule-switcher-tab', { 'is-active': permalink === '/schedule-primary/' }]}
+            aria-current={permalink === '/schedule-primary/' ? 'page' : undefined}
+          >
+            1–4 класи (Початкова школа)
+          </a>
+          <a
+            href="/schedule-middle/"
+            class:list={['schedule-switcher-tab', { 'is-active': permalink === '/schedule-middle/' }]}
+            aria-current={permalink === '/schedule-middle/' ? 'page' : undefined}
+          >
+            5–9 класи (Середня школа)
+          </a>
+          <a href="/schedule/" class="schedule-switcher-tab">
+            Усі розклади та дзвінки
+          </a>
+        </nav>
+      </div>
+    </div>
+  )}
+  <BlockRenderer blocks={blocks} pageTitle={title} theme={theme} />
+</BaseLayout>

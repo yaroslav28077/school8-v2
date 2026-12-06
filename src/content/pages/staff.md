@@ -1,0 +1,35 @@
+---
+title: Кадровий склад
+description: Кадровий склад та якісні показники педагогічного колективу Української класичної гімназії Лубенської міської ради.
+permalink: /staff/
+editable: true
+theme: default
+blocks:
+  - type: staff_stats_block
+    title: Кадровий склад
+    total_count: "32"
+    total_label: Всього педагогічних працівників у закладі
+    subtitle: "Якісний склад педагогічного колективу:"
+    stats:
+      - label: Мають вищу освіту
+        count: "32"
+        badge_color: green
+      - label: Учителів вищої кваліфікаційної категорії
+        count: "21"
+        badge_color: orange
+      - label: Учителів першої кваліфікаційної категорії
+        count: "7"
+        badge_color: orange
+      - label: Учителів другої кваліфікаційної категорії
+        count: "2"
+        badge_color: orange
+      - label: Мають звання «Учитель-методист»
+        count: "7"
+        badge_color: orange
+      - label: Мають звання «Старший учитель»
+        count: "10"
+        badge_color: orange
+    doc_icon: 📂
+    doc_text: Кадрове забезпечення
+    doc_url: https://drive.google.com/file/d/1eGs-od54dwYZ6lo-CxE0ZEgtHjOt50JL/view?usp=sharing
+---

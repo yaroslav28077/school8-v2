@@ -1,0 +1,236 @@
+---
+import Icon from '../ui/Icon.astro';
+import { renderInline, renderMarkdown, stripEmoji } from '../../lib/markdown';
+
+interface Props {
+  block: Record<string, any>;
+  pageTitle?: string;
+}
+
+const { block, pageTitle } = Astro.props;
+const type = String(block.type || '');
+
+function shouldShowHeading(title?: string) {
+  if (!title) return false;
+  return stripEmoji(title).toLowerCase() !== stripEmoji(pageTitle).toLowerCase();
+}
+---
+
+{type === 'text_block' && (
+  <section class="blk-section">
+    <div class="container">
+      {shouldShowHeading(block.title) && <h2 class="blk-heading">{stripEmoji(block.title)}</h2>}
+      <div class="prose" set:html={renderMarkdown(block.content)} />
+    </div>
+  </section>
+)}
+
+{type === 'text_image_block' && (
+  <section class="blk-section">
+    <div class="container">
+      {shouldShowHeading(block.title) && <h2 class="blk-heading">{stripEmoji(block.title)}</h2>}
+      <div class:list={['split-media', { 'split-media--right': Boolean(block.align_right) }]}>
+        <figure class="split-media-figure">
+          <img
+            src={block.image || '/assets/img/logo.png'}
+            alt={block.image_alt || stripEmoji(block.image_caption) || pageTitle || 'Фото'}
+            loading="lazy"
+          />
+          {block.image_caption && <figcaption class="split-caption">{block.image_caption}</figcaption>}
+          {block.image_subcaption && <div class="split-subcaption">{block.image_subcaption}</div>}
+        </figure>
+        <div class="prose" set:html={renderMarkdown(block.content)} />
+      </div>
+    </div>
+  </section>
+)}
+
+{type === 'definition_block' && (
+  <section class="blk-section">
+    <div class="container">
+      <div
+        class:list={[
+          'callout-card',
+          {
+            'callout-card--danger': Boolean(block.is_danger),
+            'callout-card--brass': !block.is_danger && String(block.style || '').includes('жовт'),
+          },
+        ]}
+      >
+        {block.title && (
+          <div class="callout-head">
+            <Icon hint={block.is_danger ? 'alert' : 'info'} size={20} />
+            <h3>{stripEmoji(block.title)}</h3>
+          </div>
+        )}
+        <div class="prose" set:html={renderMarkdown(block.content)} />
+      </div>
+    </div>
+  </section>
+)}
+
+{type === 'highlight_box_block' && (
+  <section class="blk-section">
+    <div class="container">
+      <div
+        class:list={[
+          'callout-card',
+          {
+            'callout-card--sage': block.box_style === 'gray' || !block.box_style,
+            'callout-card--brass': block.box_style === 'orange' || block.box_style === 'brass',
+          },
+        ]}
+      >
+        <div class="prose" set:html={renderMarkdown(block.content)} />
+      </div>
+    </div>
+  </section>
+)}
+
+{type === 'info_alert_block' && (
+  <section class="blk-section">
+    <div class="container">
+      {shouldShowHeading(block.title) && <h2 class="blk-heading">{stripEmoji(block.title)}</h2>}
+      <div
+        class:list={[
+          'callout-card',
+          {
+            'callout-card--sage': String(block.style || '').includes('Зелен'),
+            'callout-card--brass': !String(block.style || '').includes('Зелен'),
+          },
+        ]}
+      >
+        {block.subtitle && <p class="callout-sub">{stripEmoji(block.subtitle)}</p>}
+        <div class="prose" set:html={renderMarkdown(block.content)} />
+        {block.btn_text && block.btn_url && (
+          <div class="callout-actions">
+            <a
+              href={block.btn_url}
+              target={String(block.btn_url).startsWith('http') ? '_blank' : undefined}
+              rel={String(block.btn_url).startsWith('http') ? 'noopener noreferrer' : undefined}
+              class="btn-pine"
+            >
+              <span>{stripEmoji(block.btn_text)}</span>
+              {String(block.btn_url).startsWith('http') && <Icon hint="external" size={14} class="svg-ext" />}
+            </a>
+            {block.btn_note && <span class="callout-note">{stripEmoji(block.btn_note)}</span>}
+          </div>
+        )}
+        {block.signature && <p class="callout-sign">{block.signature}</p>}
+      </div>
+    </div>
+  </section>
+)}
+
+{type === 'promo_card_block' && (
+  <section class="blk-section">
+    <div class="container">
+      {shouldShowHeading(block.title) && <h2 class="blk-heading">{stripEmoji(block.title)}</h2>}
+      <div class="callout-card callout-card--sage">
+        <div class="callout-head">
+          <Icon hint={block.icon || 'book'} size={22} />
+          <h3>{stripEmoji(block.subtitle) || stripEmoji(block.title)}</h3>
+        </div>
+        {block.text && <p class="prose">{stripEmoji(block.text)}</p>}
+        {block.btn_text && block.btn_url && (
+          <div class="callout-actions">
+            <a
+              href={block.btn_url}
+              target={String(block.btn_url).startsWith('http') ? '_blank' : undefined}
+              rel={String(block.btn_url).startsWith('http') ? 'noopener noreferrer' : undefined}
+              class="btn-pine"
+            >
+              <span>{stripEmoji(block.btn_text)}</span>
+              {String(block.btn_url).startsWith('http') && <Icon hint="external" size={14} class="svg-ext" />}
+            </a>
+            {block.note && <span class="callout-note">{stripEmoji(block.note)}</span>}
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+)}
+
+{type === 'nz_block' && (
+  <section class="blk-section">
+    <div class="container">
+      <div class="callout-card callout-card--sage">
+        {block.title && (
+          <div class="callout-head">
+            <Icon hint={block.nz_style === 'steps' ? 'check' : 'info'} size={20} />
+            <h3>{stripEmoji(block.title)}</h3>
+          </div>
+        )}
+        {block.content && <div class="prose" set:html={renderMarkdown(block.content)} />}
+        {Array.isArray(block.steps) && block.steps.length > 0 && (
+          <ol class="prose" style="margin-top:14px;">
+            {block.steps.map((s: any) => (
+              <li set:html={renderInline(s.step)} />
+            ))}
+          </ol>
+        )}
+        {block.image && (
+          <div style="margin-top:16px;">
+            <img
+              src={block.image}
+              alt="Ілюстрація"
+              style="border-radius:12px;border:1px solid var(--border-soft);max-width:680px;width:100%;"
+              loading="lazy"
+            />
+          </div>
+        )}
+        {(block.btn_text || (Array.isArray(block.links) && block.links.length > 0)) && (
+          <div class="callout-actions">
+            {block.btn_text && block.btn_url && (
+              <a
+                href={block.btn_url}
+                target={String(block.btn_url).startsWith('http') ? '_blank' : undefined}
+                rel={String(block.btn_url).startsWith('http') ? 'noopener noreferrer' : undefined}
+                class="btn-pine"
+              >
+                <span>{stripEmoji(block.btn_text)}</span>
+                {String(block.btn_url).startsWith('http') && <Icon hint="external" size={14} class="svg-ext" />}
+              </a>
+            )}
+            {Array.isArray(block.links) &&
+              block.links.map((lnk: any) => (
+                <a
+                  href={lnk.url}
+                  target={String(lnk.url).startsWith('http') ? '_blank' : undefined}
+                  rel={String(lnk.url).startsWith('http') ? 'noopener noreferrer' : undefined}
+                  class="link-inline"
+                >
+                  <span>{stripEmoji(lnk.name)}</span>
+                  {String(lnk.url).startsWith('http') && <Icon hint="external" size={14} class="svg-ext" />}
+                </a>
+              ))}
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+)}
+
+{type === 'regulation_card_block' && (
+  <section class="blk-section">
+    <div class="container">
+      <a
+        href={block.url}
+        target={String(block.url || '').startsWith('http') ? '_blank' : undefined}
+        rel={String(block.url || '').startsWith('http') ? 'noopener noreferrer' : undefined}
+        class="reg-card"
+      >
+        <div class="reg-card-left">
+          <span class="reg-icon-box">
+            <Icon hint={block.icon || 'doc'} size={20} />
+          </span>
+          <span>
+            <span class="reg-title">{stripEmoji(block.title)}</span>
+            {block.subtitle && <span class="reg-sub">{stripEmoji(block.subtitle)}</span>}
+          </span>
+        </div>
+        <Icon hint="external" size={16} />
+      </a>
+    </div>
+  </section>
+)}

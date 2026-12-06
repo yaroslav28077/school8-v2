@@ -1,0 +1,380 @@
+---
+import Icon from '../ui/Icon.astro';
+import { renderInline, stripEmoji } from '../../lib/markdown';
+
+interface Props {
+  block: Record<string, any>;
+  pageTitle?: string;
+  blockIndex: number;
+}
+
+const { block, pageTitle, blockIndex } = Astro.props;
+const type = String(block.type || '');
+
+function shouldShowHeading(title?: string) {
+  if (!title) return false;
+  return stripEmoji(title).toLowerCase() !== stripEmoji(pageTitle).toLowerCase();
+}
+---
+
+{type === 'docs_block' && (
+  <section class="blk-section">
+    <div class="container">
+      {shouldShowHeading(block.title) && <h2 class="blk-heading">{stripEmoji(block.title)}</h2>}
+      {block.intro && <p class="blk-sub">{stripEmoji(block.intro)}</p>}
+
+      <div class="doc-list-v2">
+        {(block.documents || []).map((doc: any) => {
+          const isExternal = String(doc.url || '').startsWith('http');
+          return (
+            <a
+              href={doc.url}
+              target={isExternal ? '_blank' : undefined}
+              rel={isExternal ? 'noopener noreferrer' : undefined}
+              class="doc-item-v2"
+            >
+              <span class="doc-item-main">
+                <Icon hint={doc.icon || doc.name || 'doc'} size={18} />
+                <span>
+                  <span class="doc-item-title">{stripEmoji(doc.name)}</span>
+                  {doc.desc && <span class="doc-item-desc">{stripEmoji(doc.desc)}</span>}
+                  {doc.date && <span class="doc-item-desc tabular">{doc.date}</span>}
+                </span>
+              </span>
+              {isExternal ? <Icon hint="external" size={14} class="svg-ext" /> : <span class="callout-note">Відкрити</span>}
+            </a>
+          );
+        })}
+      </div>
+
+      {block.show_map_illustration && (
+        <p class="callout-note" style="margin-top:12px;">
+          {stripEmoji(block.map_illustration_text) || 'Знайдіть свою вулицю у документах вище.'}
+        </p>
+      )}
+    </div>
+  </section>
+)}
+
+{type === 'tabs_docs_block' && (
+  <section class="blk-section js-tabs-scope" data-scope-id={`tabs-docs-${blockIndex}`}>
+    <div class="container">
+      {shouldShowHeading(block.title) && <h2 class="blk-heading">{stripEmoji(block.title)}</h2>}
+      {block.subtitle && <p class="blk-sub">{stripEmoji(block.subtitle)}</p>}
+
+      <div class="filter-toolbar">
+        <div class="tab-strip tabular" role="tablist" aria-label={stripEmoji(block.title) || 'Роки документів'}>
+          {(block.tabs || []).map((tab: any, idx: number) => (
+            <button
+              type="button"
+              class:list={['tab-btn', 'js-tab-btn', { 'is-active': idx === 0 }]}
+              data-tab-target={`tabs-docs-${blockIndex}-${idx}`}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+            >
+              {tab.year}
+            </button>
+          ))}
+        </div>
+        <input
+          type="search"
+          class="inline-filter-input js-scope-filter"
+          placeholder="Фільтр документів за назвою…"
+          aria-label="Фільтр документів"
+        />
+      </div>
+
+      {(block.tabs || []).map((tab: any, idx: number) => (
+        <div
+          id={`tabs-docs-${blockIndex}-${idx}`}
+          class:list={['tab-panel', 'js-tab-panel', { 'is-active': idx === 0 }]}
+        >
+          <div class="doc-list-v2">
+            {(tab.documents || []).map((doc: any) => {
+              const isExternal = String(doc.url || '').startsWith('http');
+              const nameClean = stripEmoji(doc.name);
+              return (
+                <a
+                  href={doc.url}
+                  target={isExternal ? '_blank' : undefined}
+                  rel={isExternal ? 'noopener noreferrer' : undefined}
+                  class="doc-item-v2 js-filter-item"
+                  data-filter-text={`${nameClean} ${doc.desc || ''}`.toLowerCase()}
+                >
+                  <span class="doc-item-main">
+                    <Icon hint="doc" size={18} />
+                    <span>
+                      <span class="doc-item-title">{nameClean}</span>
+                      {doc.desc && <span class="doc-item-desc">{stripEmoji(doc.desc)}</span>}
+                      {doc.date && <span class="doc-item-desc tabular">{doc.date}</span>}
+                    </span>
+                  </span>
+                  {isExternal && <Icon hint="external" size={14} class="svg-ext" />}
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+)}
+
+{type === 'finance_block' && (
+  <section class="blk-section js-tabs-scope" data-scope-id={`finance-${blockIndex}`}>
+    <div class="container">
+      {shouldShowHeading(block.title) && <h2 class="blk-heading">{stripEmoji(block.title)}</h2>}
+      {block.intro && <p class="blk-sub">{stripEmoji(block.intro)}</p>}
+
+      <div class="filter-toolbar">
+        <div class="tab-strip tabular" role="tablist" aria-label="Бюджетний рік">
+          {(block.tabs || []).map((tab: any, idx: number) => (
+            <button
+              type="button"
+              class:list={['tab-btn', 'js-tab-btn', { 'is-active': idx === 0 }]}
+              data-tab-target={`finance-${blockIndex}-${idx}`}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+            >
+              {tab.year}
+            </button>
+          ))}
+        </div>
+        <input
+          type="search"
+          class="inline-filter-input js-scope-filter"
+          placeholder="Пошук за категорією фінансів…"
+          aria-label="Пошук за категорією фінансів"
+        />
+      </div>
+
+      {(block.tabs || []).map((tab: any, idx: number) => (
+        <div
+          id={`finance-${blockIndex}-${idx}`}
+          class:list={['tab-panel', 'js-tab-panel', { 'is-active': idx === 0 }]}
+        >
+          <div class="finance-cat-grid">
+            {(tab.categories || []).map((cat: any) => {
+              const catTitle = stripEmoji(cat.title);
+              return (
+                <article
+                  class="finance-cat-card js-filter-item"
+                  data-filter-text={`${catTitle} ${(cat.documents || []).map((d: any) => d.name).join(' ')}`.toLowerCase()}
+                >
+                  <h3>{catTitle}</h3>
+                  <div>
+                    {(cat.documents || []).map((doc: any) =>
+                      doc.available && doc.url ? (
+                        <div>
+                          <a
+                            href={doc.url}
+                            target={String(doc.url).startsWith('http') ? '_blank' : undefined}
+                            rel={String(doc.url).startsWith('http') ? 'noopener noreferrer' : undefined}
+                            class="finance-doc-link"
+                          >
+                            <Icon hint="doc" size={16} />
+                            <span>{stripEmoji(doc.name)}</span>
+                            {String(doc.url).startsWith('http') && <Icon hint="external" size={13} class="svg-ext" />}
+                          </a>
+                        </div>
+                      ) : (
+                        <div class="finance-doc-pending">
+                          <Icon hint="clock" size={16} />
+                          <span>{stripEmoji(doc.name) || 'Документ буде додано'}</span>
+                        </div>
+                      )
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+)}
+
+{type === 'prozorist_block' && (
+  <section class="blk-section">
+    <div class="container">
+      {shouldShowHeading(block.title) && <h2 class="blk-heading">{stripEmoji(block.title)}</h2>}
+      <div class="doc-list-v2" style="margin-bottom:24px;">
+        <a href="/documents/" class="doc-item-v2">
+          <span class="doc-item-main">
+            <Icon hint="doc" size={18} />
+            <span class="doc-item-title">Статутні документи закладу</span>
+          </span>
+          <span class="callout-note">Розділ</span>
+        </a>
+        <a href="/atestacia/" class="doc-item-v2">
+          <span class="doc-item-main">
+            <Icon hint="grad" size={18} />
+            <span class="doc-item-title">Атестація педагогічних працівників</span>
+          </span>
+          <span class="callout-note">Розділ</span>
+        </a>
+        <a href="/samoanaliz/" class="doc-item-v2">
+          <span class="doc-item-main">
+            <Icon hint="info" size={18} />
+            <span class="doc-item-title">Самоаналіз діяльності</span>
+          </span>
+          <span class="callout-note">Розділ</span>
+        </a>
+        <a href="/finances/" class="doc-item-v2">
+          <span class="doc-item-main">
+            <Icon hint="chart" size={18} />
+            <span class="doc-item-title">Фінансова прозорість</span>
+          </span>
+          <span class="callout-note">Розділ</span>
+        </a>
+      </div>
+
+      {Array.isArray(block.reports) && block.reports.length > 0 && (
+        <div>
+          <h3 class="blk-heading" style="font-size:1.18rem;">Звіти директора гімназії за роками</h3>
+          <div class="doc-list-v2 tabular">
+            {block.reports.map((rep: any) => (
+              <a
+                href={rep.url}
+                target={String(rep.url || '').startsWith('http') ? '_blank' : undefined}
+                rel={String(rep.url || '').startsWith('http') ? 'noopener noreferrer' : undefined}
+                class="doc-item-v2"
+              >
+                <span class="doc-item-main">
+                  <Icon hint="chart" size={18} />
+                  <span class="doc-item-title">Звіт директора за {rep.year} рік</span>
+                </span>
+                {String(rep.url || '').startsWith('http') && <Icon hint="external" size={14} class="svg-ext" />}
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+)}
+
+{type === 'programs_block' && (
+  <section class="blk-section js-tabs-scope" data-scope-id={`programs-${blockIndex}`}>
+    <div class="container">
+      {shouldShowHeading(block.title) && <h2 class="blk-heading">{stripEmoji(block.title)}</h2>}
+      <div class="filter-toolbar">
+        <div class="tab-strip tabular" role="tablist" aria-label="Клас">
+          {(block.tabs || []).map((tab: any, idx: number) => (
+            <button
+              type="button"
+              class:list={['tab-btn', 'js-tab-btn', { 'is-active': idx === 0 }]}
+              data-tab-target={`programs-${blockIndex}-${idx}`}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+            >
+              {tab.tab_name}
+            </button>
+          ))}
+        </div>
+        <input
+          type="search"
+          class="inline-filter-input js-scope-filter"
+          placeholder="Пошук предмета або автора…"
+          aria-label="Пошук навчальної програми"
+        />
+      </div>
+
+      {(block.tabs || []).map((tab: any, idx: number) => (
+        <div
+          id={`programs-${blockIndex}-${idx}`}
+          class:list={['tab-panel', 'js-tab-panel', { 'is-active': idx === 0 }]}
+        >
+          <div class="card-grid-v2 card-grid-v2--wide">
+            {(tab.programs || []).map((prog: any) => {
+              const searchKey = `${prog.subject || ''} ${prog.title || ''} ${prog.authors || ''} ${prog.order || ''}`.toLowerCase();
+              return (
+                <article class="info-card-v2 js-filter-item" data-filter-text={searchKey}>
+                  <h3>{stripEmoji(prog.subject)}</h3>
+                  <p style="font-size:0.94rem;color:var(--ink-900);font-weight:500;margin-bottom:10px;">
+                    {stripEmoji(prog.title)}
+                  </p>
+                  {prog.authors && (
+                    <p style="font-size:0.86rem;color:var(--ink-700);">
+                      <strong>Автори:</strong> {prog.authors}
+                    </p>
+                  )}
+                  {prog.order && (
+                    <p style="font-size:0.84rem;color:var(--ink-500);margin-top:4px;">{prog.order}</p>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+)}
+
+{type === 'table_block' && block.headers_csv && (
+  <section class="blk-section">
+    <div class="container">
+      {(() => {
+        const headers = String(block.headers_csv).split(',');
+        const tableEl = (
+          <div class="table-scroll-v2">
+            <table class="v2-table tabular">
+              <thead>
+                <tr>
+                  {headers.map((h) => (
+                    <th>{stripEmoji(h)}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {(block.rows || []).map((row: any) =>
+                  row.cells_csv ? (
+                    <tr class:list={[{ 'is-head-row': Boolean(row.is_header_row) }]}>
+                      {String(row.cells_csv)
+                        .split(',')
+                        .map((cell) => (
+                          <td set:html={renderInline(cell)} />
+                        ))}
+                    </tr>
+                  ) : null
+                )}
+              </tbody>
+            </table>
+          </div>
+        );
+
+        if (block.collapsible) {
+          return (
+            <div>
+              <button
+                type="button"
+                class="collapse-toggle-v2 js-collapse-btn"
+                aria-expanded="false"
+                aria-controls={`collapse-${blockIndex}`}
+              >
+                <span>
+                  {stripEmoji(block.title)}{' '}
+                  <small style="font-weight:500;color:var(--ink-500);">
+                    ({stripEmoji(block.collapse_hint) || 'Натисніть, щоб розгорнути'})
+                  </small>
+                </span>
+                <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+              <div id={`collapse-${blockIndex}`} class="collapse-body-v2">
+                {tableEl}
+              </div>
+            </div>
+          );
+        }
+
+        return (
+          <>
+            {shouldShowHeading(block.title) && <h2 class="blk-heading">{stripEmoji(block.title)}</h2>}
+            {tableEl}
+          </>
+        );
+      })()}
+    </div>
+  </section>
+)}

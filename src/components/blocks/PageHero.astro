@@ -1,0 +1,28 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+  theme?: 'default' | 'memorial';
+  parentSection?: string;
+}
+
+const { title, description, theme = 'default', parentSection } = Astro.props;
+---
+
+<section class:list={['page-hero', { 'page-hero--memorial': theme === 'memorial' }]}>
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Хлібні крихти">
+      <a href="/">Головна</a>
+      {parentSection && (
+        <>
+          <span aria-hidden="true">/</span>
+          <span>{parentSection}</span>
+        </>
+      )}
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{title}</span>
+    </nav>
+    <h1>{title}</h1>
+    {description && <p class="page-hero-desc">{description}</p>}
+  </div>
+</section>

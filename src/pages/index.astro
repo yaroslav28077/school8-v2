@@ -1,0 +1,829 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import site from '../data/site.json';
+import bellSchedule from '../data/bellSchedule.json';
+import { computeBellStatus } from '../lib/bellSchedule';
+import '../styles/home.css';
+
+const initialBell = computeBellStatus(bellSchedule);
+const allNews = (await getCollection('news')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+const leadNews = allNews.find((n) => n.data.featured) ?? allNews[0];
+const sideNews = allNews.filter((n) => n.id !== leadNews?.id).slice(0, 3);
+
+const formatUkDate = (d: Date) =>
+  new Intl.DateTimeFormat('uk-UA', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+  }).format(d);
+---
+
+<BaseLayout overlayHeader={true} canonicalPath="/">
+  <!-- 1. Hero Section -->
+  <section id="top" class="hero-canvas">
+    <div class="hero-slides" aria-hidden="true">
+      <img src="/assets/img/hero-slide-1.jpg" alt="" class="hero-slide is-active" fetchpriority="high" />
+      <img src="/assets/img/hero-slide-2.jpg" alt="" class="hero-slide" loading="lazy" />
+      <img src="/assets/img/hero-slide-4.jpg" alt="" class="hero-slide" loading="lazy" />
+    </div>
+    <div class="hero-scrim" aria-hidden="true"></div>
+
+    <div class="hero-content-wrap">
+      <div class="container hero-row">
+        <div class="hero-copy">
+          <h1>{site.name}</h1>
+          <p>{site.tagline} {site.heroDescription}</p>
+          <div class="hero-btns">
+            <button type="button" id="open-video" class="btn-brass">
+              <svg class="svg-icon" style="fill:currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <span>Відео-тур гімназією</span>
+            </button>
+            <a href="/admission/" class="btn-ghost-white">Вступ до 1 класу</a>
+          </div>
+        </div>
+        <div class="slide-dots" role="tablist" aria-label="Слайди гімназії">
+          <button type="button" class="slide-dot is-active" data-slide="0" aria-label="Фото 1" aria-selected="true"></button>
+          <button type="button" class="slide-dot" data-slide="1" aria-label="Фото 2" aria-selected="false"></button>
+          <button type="button" class="slide-dot" data-slide="2" aria-label="Фото 3" aria-selected="false"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Utility Dock Bar -->
+    <div class="utility-dock" data-bell-config={JSON.stringify(bellSchedule)}>
+      <div class="container utility-grid tabular">
+        <div class="utility-cell-wrap utility-cell-wrap--wide">
+          <button
+            type="button"
+            id="bell-toggle"
+            class="utility-cell"
+            aria-expanded="false"
+            aria-controls="bell-popover"
+          >
+            <span class="utility-cell-label">
+              <span
+                id="dock-bell-dot"
+                class:list={['bell-status-dot', { 'is-idle': !initialBell.isActiveLesson }]}
+                aria-hidden="true"
+              />
+              <span>
+                <span id="dock-bell-headline">{initialBell.headline}</span>
+                <span id="dock-bell-sub" class="bell-sub">{initialBell.subtitle}</span>
+              </span>
+            </span>
+            <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m18 15-6-6-6 6" />
+            </svg>
+          </button>
+
+          <div id="bell-popover" class="bell-popover" role="dialog" aria-label="Розклад дзвінків">
+            <div class="bell-pop-head">
+              <h3>Розклад дзвінків</h3>
+              <span id="bell-pop-badge" class="bell-pop-badge">{initialBell.badgeText}</span>
+            </div>
+            <div class="bell-progress" aria-hidden="true">
+              <div
+                id="bell-progress-fill"
+                class="bell-progress-fill"
+                style={`width: ${initialBell.progressPercent}%`}
+              />
+            </div>
+            <ul id="bell-list" class="bell-list tabular">
+              {
+                bellSchedule.lessons.map((lesson) => {
+                  const isNow = initialBell.currentLessonNumber === lesson.number;
+                  return (
+                    <li
+                      class:list={['bell-item', { 'is-now': isNow }]}
+                      data-lesson={lesson.number}
+                    >
+                      <span>{isNow ? `${lesson.label} (зараз)` : lesson.label}</span>
+                      <span>{lesson.start} – {lesson.end}</span>
+                    </li>
+                  );
+                })
+              }
+            </ul>
+          </div>
+        </div>
+
+        <div class="utility-cell-wrap">
+          <button
+            type="button"
+            id="schedule-toggle"
+            class="utility-cell"
+            aria-expanded="false"
+            aria-controls="schedule-popover"
+          >
+            <span class="utility-cell-label">
+              <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="17" rx="2" />
+                <path d="M8 2v4M16 2v4M3 10h18" />
+              </svg>
+              <span>
+                <span>Розклад</span>
+                <span class="bell-sub">1–4 та 5–9 класи</span>
+              </span>
+            </span>
+            <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m18 15-6-6-6 6" />
+            </svg>
+          </button>
+
+          <div id="schedule-popover" class="schedule-popover" role="dialog" aria-label="Вибір розкладу">
+            <div class="schedule-pop-head">
+              <h3>Оберіть розклад</h3>
+              <span class="bell-pop-badge tabular">1–9 класи</span>
+            </div>
+            <div class="schedule-pop-list">
+              <a href="/schedule-primary/" class="schedule-pop-link">
+                <span>
+                  <strong>Початкова школа</strong>
+                  <small>1–4 класи · НУШ</small>
+                </span>
+                <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </a>
+              <a href="/schedule-middle/" class="schedule-pop-link">
+                <span>
+                  <strong>Середня школа</strong>
+                  <small>5–9 класи</small>
+                </span>
+                <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </a>
+              <a href="/schedule/" class="schedule-pop-link">
+                <span>
+                  <strong>Усі розклади та дзвінки</strong>
+                  <small>Огляд і розклад дзвінків</small>
+                </span>
+                <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </a>
+              <a href="/working-mode/" class="schedule-pop-link">
+                <span>
+                  <strong>Режим роботи та канікули</strong>
+                  <small>Семестри 2025/2026</small>
+                </span>
+                <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <a href="/electronic-diary/" class="utility-cell">
+          <span class="utility-cell-label">
+            <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+            </svg>
+            <span>Нові знання</span>
+          </span>
+          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </a>
+
+        <a href="/prozorist/" class="utility-cell">
+          <span class="utility-cell-label">
+            <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+              <path d="M14 2v6h6" />
+            </svg>
+            <span>Прозорість</span>
+          </span>
+          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </a>
+
+        <a href="/appeal/" class="utility-cell">
+          <span class="utility-cell-label">
+            <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+            <span>Звернення</span>
+          </span>
+          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. News & Live Facebook Feed -->
+  <section id="news" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Новини та життя гімназії</h2>
+          <p class="section-lead">Жива стрічка дописів з офіційної сторінки Facebook та ключові оголошення гімназії.</p>
+        </div>
+        <div class="chips" role="tablist" aria-label="Фільтр новин">
+          <button type="button" class="chip is-active" data-filter="all" aria-selected="true">Усі</button>
+          <button type="button" class="chip" data-filter="events" aria-selected="false">Події</button>
+          <button type="button" class="chip" data-filter="study" aria-selected="false">Навчання</button>
+          <button type="button" class="chip" data-filter="docs" aria-selected="false">Документи</button>
+        </div>
+      </div>
+
+      <div class="news-spread">
+        <div class="news-editorial-col">
+          {leadNews && (
+            <article class="news-lead-card js-news-card" data-cat={leadNews.data.category}>
+              <div class="news-lead-media">
+                <img src={leadNews.data.image} alt={leadNews.data.title} loading="lazy" />
+              </div>
+              <div class="news-lead-body">
+                <div>
+                  <span class="cat-pill">{leadNews.data.categoryLabel}</span>
+                  <h3>{leadNews.data.title}</h3>
+                  <p>{leadNews.data.excerpt}</p>
+                </div>
+                <div class="news-meta tabular">
+                  <time datetime={leadNews.data.date.toISOString().slice(0, 10)}>
+                    {formatUkDate(leadNews.data.date)}
+                  </time>
+                  <a href={leadNews.data.linkUrl} class="link-inline">
+                    {leadNews.data.linkLabel || 'Читати детальніше'}
+                  </a>
+                </div>
+              </div>
+            </article>
+          )}
+
+          {sideNews.map((item) => (
+            <a href={item.data.linkUrl} class="news-mini-card js-news-card" data-cat={item.data.category}>
+              <img src={item.data.image} alt={item.data.title} loading="lazy" />
+              <div>
+                <h4>{item.data.title}</h4>
+                <p>{item.data.excerpt}</p>
+                <time class="tabular" datetime={item.data.date.toISOString().slice(0, 10)}>
+                  {formatUkDate(item.data.date)}
+                </time>
+              </div>
+            </a>
+          ))}
+        </div>
+
+        <aside class="fb-feed-card" aria-label="Офіційна стрічка Facebook гімназії">
+          <div class="fb-feed-head">
+            <div class="fb-feed-brand">
+              <span class="fb-feed-dot" aria-hidden="true"></span>
+              <svg class="svg-icon fb-brand-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+              </svg>
+              <div>
+                <strong>Facebook гімназії</strong>
+                <span>Офіційна стрічка подій</span>
+              </div>
+            </div>
+            <a
+              href={site.facebookUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="fb-open-link"
+            >
+              <span>Відкрити</span>
+              <svg class="svg-icon" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 17 17 7M7 7h10v10" />
+              </svg>
+            </a>
+          </div>
+
+          <div
+            id="fb-feed-stage"
+            class="fb-feed-stage"
+            data-fb-url={site.facebookUrl}
+          >
+            <div id="fb-feed-skeleton" class="fb-feed-skeleton">
+              <div class="fb-skel-lines" aria-hidden="true">
+                <span class="fb-skel-bar is-short"></span>
+                <span class="fb-skel-bar"></span>
+                <span class="fb-skel-box"></span>
+                <span class="fb-skel-bar"></span>
+              </div>
+              <p class="fb-skel-note">Завантаження стрічки Facebook…</p>
+              <button type="button" id="fb-load-now" class="btn-outline">
+                Завантажити зараз
+              </button>
+            </div>
+          </div>
+
+          <div class="fb-feed-foot">
+            <span>Не відображається через блокувальник реклами?</span>
+            <a
+              href={site.facebookUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="link-inline"
+            >
+              Перейти на Facebook
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Openness & Director Section -->
+  <section id="openness" class="section section-sage">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Відкритість та документи</h2>
+          <p class="section-lead">Уся обов'язкова звітність закладу відсортована за роками, без довгих простирадл.</p>
+        </div>
+      </div>
+
+      <div class="openness-grid">
+        <div class="director-card">
+          <div>
+            <div class="director-top">
+              <img src="/assets/img/director.jpg" alt={`Директор — ${site.name}`} loading="lazy" />
+              <div>
+                <h3>Слово директора та команда</h3>
+                <span>Управління гімназією</span>
+              </div>
+            </div>
+            <p>Ми відкриті до діалогу з батьками та громадою. Усі звернення розглядаються адміністрацією впродовж 1–3 робочих днів, а звіти про діяльність закладу публікуються у відкритому доступі.</p>
+          </div>
+          <div class="director-actions">
+            <a href="/appeal/" class="btn-pine">Надіслати звернення</a>
+            <a href="/staff/" class="link-inline">Кадровий склад та вчителі</a>
+          </div>
+        </div>
+
+        <div class="docs-panel">
+          <div class="docs-head">
+            <h3>Прозорість і фінанси</h3>
+            <div class="year-tabs tabular" role="tablist" aria-label="Рік документів">
+              <button type="button" class="year-tab is-active" data-year="2026" aria-selected="true">2026</button>
+              <button type="button" class="year-tab" data-year="2025" aria-selected="false">2025</button>
+              <button type="button" class="year-tab" data-year="2024" aria-selected="false">2024</button>
+            </div>
+          </div>
+
+          <div id="docs-2026" class="docs-list is-active">
+            <a href="/finances/" class="doc-row">
+              <span class="doc-row-title">
+                <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                  <path d="M14 2v6h6" />
+                </svg>
+                <span>Річний план закупівель на 2026 рік</span>
+              </span>
+              <span class="tabular doc-row-meta">Фінанси</span>
+            </a>
+            <a href="/prozorist/" class="doc-row">
+              <span class="doc-row-title">
+                <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                  <path d="M14 2v6h6" />
+                </svg>
+                <span>Кошторис гімназії та фінансова звітність</span>
+              </span>
+              <span class="tabular doc-row-meta">Прозорість</span>
+            </a>
+            <a href="/samoanaliz/" class="doc-row">
+              <span class="doc-row-title">
+                <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                  <path d="M14 2v6h6" />
+                </svg>
+                <span>Самоаналіз освітньої діяльності 2025/2026 н.р.</span>
+              </span>
+              <span class="tabular doc-row-meta">Розділ</span>
+            </a>
+            <a href="/admission/" class="doc-row">
+              <span class="doc-row-title">
+                <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                  <path d="M14 2v6h6" />
+                </svg>
+                <span>Територія обслуговування та умови вступу</span>
+              </span>
+              <span class="tabular doc-row-meta">Сторінка</span>
+            </a>
+          </div>
+
+          <div id="docs-2025" class="docs-list">
+            <a href="/prozorist/" class="doc-row">
+              <span class="doc-row-title">
+                <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                  <path d="M14 2v6h6" />
+                </svg>
+                <span>Звіт директора про діяльність закладу за 2025 рік</span>
+              </span>
+              <span class="tabular doc-row-meta">Прозорість</span>
+            </a>
+            <a href="/finances/" class="doc-row">
+              <span class="doc-row-title">
+                <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                  <path d="M14 2v6h6" />
+                </svg>
+                <span>Фінансовий звіт про виконання кошторису 2025</span>
+              </span>
+              <span class="tabular doc-row-meta">Фінанси</span>
+            </a>
+            <a href="/antibullying/" class="doc-row">
+              <span class="doc-row-title">
+                <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                  <path d="M14 2v6h6" />
+                </svg>
+                <span>План заходів із протидії булінгу 2024/2025</span>
+              </span>
+              <span class="tabular doc-row-meta">Сторінка</span>
+            </a>
+          </div>
+
+          <div id="docs-2024" class="docs-list">
+            <a href="/documents/" class="doc-row">
+              <span class="doc-row-title">
+                <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                  <path d="M14 2v6h6" />
+                </svg>
+                <span>Установчі та нормативні документи закладу</span>
+              </span>
+              <span class="tabular doc-row-meta">Документи</span>
+            </a>
+            <a href="/finances/" class="doc-row">
+              <span class="doc-row-title">
+                <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                  <path d="M14 2v6h6" />
+                </svg>
+                <span>Річний кошторис та закупівлі 2024</span>
+              </span>
+              <span class="tabular doc-row-meta">Фінанси</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Memorial Band -->
+  <section id="memorial" class="memorial-band">
+    <div class="container memorial-grid">
+      <div>
+        <h2>Сторінка пам'яті</h2>
+        <div class="memorial-rule" aria-hidden="true"></div>
+        <p>Випускники та захисники України, які віддали життя за свободу та незалежність нашої держави. Ми бережемо світлу пам'ять про кожного Героя в історії гімназії.</p>
+        <a href="/memory/" class="btn-memorial">Відкрити меморіал</a>
+      </div>
+      <div class="memorial-quote-card">
+        <blockquote>«Герої не вмирають, доки живе пам'ять про їхню мужність у серцях учнів та вчителів.»</blockquote>
+        <span>Віртуальний меморіал Української класичної гімназії та Лубенської громади</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Video Preview Modal (Click-to-load media) -->
+  <div
+    id="video-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-label={site.videoTour.title}
+    data-video={JSON.stringify(site.videoTour)}
+  >
+    <div class="video-modal">
+      <div class="video-modal-bar">
+        <span>{site.videoTour.title}</span>
+        <button type="button" id="close-video" style="color:#FFFFFF;padding:4px;" aria-label="Закрити відео">
+          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="video-stage" class="video-stage"></div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { computeBellStatus, type BellScheduleConfig } from '../lib/bellSchedule';
+
+  (function () {
+    // 1. Hero slideshow
+    const slides = document.querySelectorAll('.hero-slide');
+    const dots = document.querySelectorAll('.slide-dot');
+    let currentSlide = 0;
+
+    function showSlide(i: number) {
+      currentSlide = i;
+      slides.forEach((s, idx) => s.classList.toggle('is-active', idx === i));
+      dots.forEach((d, idx) => {
+        const active = idx === i;
+        d.classList.toggle('is-active', active);
+        d.setAttribute('aria-selected', String(active));
+      });
+    }
+
+    dots.forEach((d) =>
+      d.addEventListener('click', () => {
+        const idx = Number(d.getAttribute('data-slide') || '0');
+        showSlide(idx);
+      })
+    );
+
+    if (slides.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      window.setInterval(() => showSlide((currentSlide + 1) % slides.length), 6000);
+    }
+
+    // 2. Live Bell Schedule Popover + Real-Time Europe/Kyiv Calculation
+    const utilityDock = document.querySelector('.utility-dock');
+    const bellToggle = document.getElementById('bell-toggle');
+    const bellPopover = document.getElementById('bell-popover');
+    const scheduleToggle = document.getElementById('schedule-toggle');
+    const schedulePopover = document.getElementById('schedule-popover');
+    const dockDot = document.getElementById('dock-bell-dot');
+    const dockHeadline = document.getElementById('dock-bell-headline');
+    const dockSub = document.getElementById('dock-bell-sub');
+    const popBadge = document.getElementById('bell-pop-badge');
+    const popFill = document.getElementById('bell-progress-fill') as HTMLElement | null;
+    const bellItems = document.querySelectorAll('#bell-list .bell-item');
+
+    let bellConfig: BellScheduleConfig | null = null;
+    try {
+      bellConfig = JSON.parse(utilityDock?.getAttribute('data-bell-config') || 'null');
+    } catch {
+      bellConfig = null;
+    }
+
+    function refreshDockBell() {
+      if (!bellConfig) return;
+      const status = computeBellStatus(bellConfig);
+      if (dockDot) dockDot.classList.toggle('is-idle', !status.isActiveLesson);
+      if (dockHeadline) dockHeadline.textContent = status.headline;
+      if (dockSub) dockSub.textContent = status.subtitle;
+      if (popBadge) popBadge.textContent = status.badgeText;
+      if (popFill) popFill.style.width = `${status.progressPercent}%`;
+
+      bellItems.forEach((li) => {
+        const num = Number(li.getAttribute('data-lesson') || '0');
+        const isNow = status.currentLessonNumber === num;
+        li.classList.toggle('is-now', isNow);
+        const firstSpan = li.firstElementChild;
+        if (firstSpan) {
+          firstSpan.textContent = isNow ? `${num} урок (зараз)` : `${num} урок`;
+        }
+      });
+    }
+
+    refreshDockBell();
+    window.setInterval(refreshDockBell, 30000);
+
+    function syncDockZIndex() {
+      const anyOpen =
+        Boolean(bellPopover?.classList.contains('is-open')) ||
+        Boolean(schedulePopover?.classList.contains('is-open'));
+      utilityDock?.classList.toggle('has-open-popover', anyOpen);
+    }
+
+    function closeBellPopover() {
+      bellPopover?.classList.remove('is-open');
+      bellToggle?.setAttribute('aria-expanded', 'false');
+      syncDockZIndex();
+    }
+
+    function closeSchedulePopover() {
+      schedulePopover?.classList.remove('is-open');
+      scheduleToggle?.setAttribute('aria-expanded', 'false');
+      syncDockZIndex();
+    }
+
+    bellToggle?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeSchedulePopover();
+      const open = bellPopover?.classList.toggle('is-open') ?? false;
+      bellToggle.setAttribute('aria-expanded', String(open));
+      syncDockZIndex();
+    });
+
+    scheduleToggle?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeBellPopover();
+      const open = schedulePopover?.classList.toggle('is-open') ?? false;
+      scheduleToggle.setAttribute('aria-expanded', String(open));
+      syncDockZIndex();
+    });
+
+    document.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      if (!target.closest('#bell-popover') && !target.closest('#bell-toggle')) {
+        closeBellPopover();
+      }
+      if (!target.closest('#schedule-popover') && !target.closest('#schedule-toggle')) {
+        closeSchedulePopover();
+      }
+    });
+
+    // 3. News Filter Chips
+    document.querySelectorAll('#news .chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const cat = chip.getAttribute('data-filter') || 'all';
+        document.querySelectorAll('#news .chip').forEach((c) => {
+          const active = c === chip;
+          c.classList.toggle('is-active', active);
+          c.setAttribute('aria-selected', String(active));
+        });
+        document.querySelectorAll('.js-news-card').forEach((card) => {
+          card.classList.toggle('is-hidden', cat !== 'all' && card.getAttribute('data-cat') !== cat);
+        });
+      });
+    });
+
+    // 4. Year Tabs in Openness
+    document.querySelectorAll('.year-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const year = tab.getAttribute('data-year');
+        document.querySelectorAll('.year-tab').forEach((t) => {
+          const active = t === tab;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', String(active));
+        });
+        document.querySelectorAll('.docs-list').forEach((list) => {
+          list.classList.toggle('is-active', list.id === 'docs-' + year);
+        });
+      });
+    });
+
+    // 5. Click-to-Load Video Modal
+    const videoModal = document.getElementById('video-modal');
+    const videoStage = document.getElementById('video-stage');
+    const openVideoBtn = document.getElementById('open-video');
+    const closeVideoBtn = document.getElementById('close-video');
+
+    interface VideoTourConfig {
+      mode?: string;
+      mp4Url?: string;
+      externalEmbedUrl?: string;
+      posterUrl?: string;
+      title?: string;
+    }
+
+    let videoCfg: VideoTourConfig = {};
+    try {
+      videoCfg = JSON.parse(videoModal?.getAttribute('data-video') || '{}');
+    } catch {
+      videoCfg = {};
+    }
+
+    function openVideoModal() {
+      if (!videoModal || !videoStage) return;
+      videoStage.textContent = '';
+
+      if (videoCfg.mode === 'embed' && videoCfg.externalEmbedUrl) {
+        const iframe = document.createElement('iframe');
+        iframe.src = videoCfg.externalEmbedUrl;
+        iframe.title = videoCfg.title || 'Відео-тур гімназією';
+        iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
+        iframe.allowFullscreen = true;
+        videoStage.appendChild(iframe);
+      } else if (videoCfg.mp4Url) {
+        const video = document.createElement('video');
+        video.controls = true;
+        video.autoplay = true;
+        video.playsInline = true;
+        video.preload = 'metadata';
+        if (videoCfg.posterUrl) video.poster = videoCfg.posterUrl;
+        const source = document.createElement('source');
+        source.src = videoCfg.mp4Url;
+        source.type = 'video/mp4';
+        video.appendChild(source);
+        videoStage.appendChild(video);
+      } else {
+        const note = document.createElement('p');
+        note.className = 'video-fallback-note';
+        note.textContent = 'Відео-тур готується до публікації.';
+        videoStage.appendChild(note);
+      }
+
+      videoModal.classList.add('is-open');
+      closeVideoBtn?.focus();
+    }
+
+    function closeVideoModal() {
+      if (!videoModal || !videoStage) return;
+      videoModal.classList.remove('is-open');
+      videoStage.textContent = '';
+      openVideoBtn?.focus();
+    }
+
+    openVideoBtn?.addEventListener('click', openVideoModal);
+    closeVideoBtn?.addEventListener('click', closeVideoModal);
+    videoModal?.addEventListener('click', (e) => {
+      if (e.target === videoModal) closeVideoModal();
+    });
+
+    // 6. Lazy-Loaded Facebook Page Plugin Iframe (zero JS SDK bloat)
+    const fbStage = document.getElementById('fb-feed-stage');
+    const fbLoadBtn = document.getElementById('fb-load-now');
+    const fbUrl = fbStage?.getAttribute('data-fb-url') || '';
+    let fbIframe: HTMLIFrameElement | null = null;
+    let mountedWidth = 0;
+
+    function computeFbDimensions() {
+      const measured = fbStage ? Math.floor(fbStage.clientWidth) : 0;
+      const width = measured > 0 ? Math.max(280, Math.min(500, measured)) : 340;
+      const height = window.innerWidth <= 640 ? 520 : 620;
+      return { width, height };
+    }
+
+    function buildFbPluginUrl(width: number, height: number) {
+      const params = new URLSearchParams({
+        href: fbUrl,
+        tabs: 'timeline',
+        width: String(width),
+        height: String(height),
+        small_header: 'true',
+        adapt_container_width: 'true',
+        hide_cover: 'false',
+        show_facepile: 'false',
+      });
+      return `https://www.facebook.com/plugins/page.php?${params.toString()}`;
+    }
+
+    function mountFacebookFeed() {
+      if (!fbStage || !fbUrl || fbIframe) return;
+      const { width, height } = computeFbDimensions();
+      mountedWidth = width;
+
+      const iframe = document.createElement('iframe');
+      iframe.className = 'fb-feed-iframe';
+      iframe.title = 'Стрічка новин Української класичної гімназії у Facebook';
+      iframe.width = String(width);
+      iframe.height = String(height);
+      iframe.loading = 'lazy';
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.allow = 'autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share';
+      iframe.src = buildFbPluginUrl(width, height);
+      iframe.addEventListener('load', () => {
+        fbStage.classList.add('is-loaded');
+      });
+
+      fbIframe = iframe;
+      fbStage.appendChild(iframe);
+    }
+
+    fbLoadBtn?.addEventListener('click', mountFacebookFeed);
+
+    if (fbStage && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            mountFacebookFeed();
+            observer.disconnect();
+          }
+        },
+        { rootMargin: '260px 0px' }
+      );
+      observer.observe(fbStage);
+    } else {
+      mountFacebookFeed();
+    }
+
+    let fbResizeTimer: number | undefined;
+    window.addEventListener('resize', () => {
+      if (!fbIframe || !fbStage) return;
+      window.clearTimeout(fbResizeTimer);
+      fbResizeTimer = window.setTimeout(() => {
+        if (!fbIframe) return;
+        const { width, height } = computeFbDimensions();
+        if (Math.abs(width - mountedWidth) > 24) {
+          mountedWidth = width;
+          fbIframe.width = String(width);
+          fbIframe.height = String(height);
+          fbIframe.src = buildFbPluginUrl(width, height);
+        }
+      }, 250);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeBellPopover();
+        closeSchedulePopover();
+        if (videoModal?.classList.contains('is-open')) {
+          closeVideoModal();
+        }
+      }
+    });
+  })();
+</script>

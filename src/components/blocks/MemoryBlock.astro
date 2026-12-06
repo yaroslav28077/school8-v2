@@ -1,0 +1,60 @@
+---
+import { renderMarkdown } from '../../lib/markdown';
+
+interface Props {
+  block: Record<string, any>;
+}
+
+const { block } = Astro.props;
+---
+
+<section class="blk-section">
+  <div class="container">
+    {block.desc && <p class="memory-intro">{block.desc}</p>}
+    {block.quote && (
+      <blockquote class="memory-quote-v2">«{block.quote}»</blockquote>
+    )}
+    {!block.quote && (
+      <blockquote class="memory-quote-v2">
+        «{block.subtitle || 'Герої не вмирають'}»
+      </blockquote>
+    )}
+
+    <div class="heroes-grid-v2">
+      {(block.heroes || []).map((hero: any) => (
+        <article class="hero-tribute-card">
+          <div class="hero-tribute-media">
+            <img
+              src={hero.image || '/assets/img/logo.png'}
+              alt={hero.name || 'Герой'}
+              loading="lazy"
+            />
+          </div>
+          <div class="hero-tribute-body">
+            <div>
+              <h3>{hero.name}</h3>
+              <div class="hero-tribute-meta tabular">
+                {hero.rank ? `${hero.rank}` : ''}
+                {hero.rank && hero.dates ? ' · ' : ''}
+                {hero.dates ? hero.dates : ''}
+              </div>
+            </div>
+            {hero.bio && (
+              <div class="hero-tribute-bio" set:html={renderMarkdown(hero.bio)} />
+            )}
+            {hero.death && (
+              <div class="hero-tribute-death">
+                <strong>Обставини:</strong> {hero.death}
+              </div>
+            )}
+            {hero.awards && (
+              <div class="hero-tribute-awards">
+                <strong>Нагороди:</strong> {hero.awards}
+              </div>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

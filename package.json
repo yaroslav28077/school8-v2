@@ -1,0 +1,20 @@
+{
+  "name": "school8-v2",
+  "type": "module",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/cloudflare": "^14.4.10",
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.4.14",
+    "marked": "^18.4.0",
+    "typescript": "^6.0.3"
+  }
+}

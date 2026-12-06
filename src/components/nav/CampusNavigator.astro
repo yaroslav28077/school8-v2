@@ -1,0 +1,572 @@
+---
+import site from '../../data/site.json';
+import bellSchedule from '../../data/bellSchedule.json';
+import { getMobileSections } from '../../lib/navigation';
+import { computeBellStatus } from '../../lib/bellSchedule';
+
+const sections = getMobileSections();
+const initialBell = computeBellStatus(bellSchedule);
+---
+
+<div
+  id="mobile-nav-backdrop"
+  class="mnav-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Навігатор кампусу"
+  data-sections={JSON.stringify(sections)}
+  data-bell={JSON.stringify(bellSchedule)}
+>
+  <div id="mobile-nav-sheet" class="mnav-sheet">
+    <!-- Level 1: Dark Pine Directory -->
+    <div class="mnav-layer mnav-layer-root" aria-label="Головні розділи меню">
+      <div class="mnav-root-head">
+        <div class="mnav-head-left">
+          <img src="/assets/img/logo.png" alt={`Герб ${site.name}`} class="mnav-head-logo" width="32" height="32" />
+          <button
+            type="button"
+            id="mnav-bell-trigger"
+            class="mnav-bell-pill tabular"
+            aria-label="Перейти до розкладу дзвінків"
+          >
+            <span
+              id="mnav-bell-dot"
+              class:list={['mnav-bell-dot', { 'is-idle': !initialBell.isActiveLesson }]}
+              aria-hidden="true"
+            />
+            <span id="mnav-bell-text">{initialBell.pillText}</span>
+          </button>
+        </div>
+        <button type="button" id="mnav-close-root" class="mnav-close-btn" aria-label="Закрити меню">
+          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="mnav-search-wrap">
+        <div class="mnav-search-box">
+          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            id="mnav-search-input"
+            type="search"
+            placeholder="Швидкий пошук розділу…"
+            autocomplete="off"
+            aria-label="Швидкий пошук розділу"
+          />
+          <button type="button" id="mnav-search-clear" class="mnav-search-clear" aria-label="Очистити пошук">
+            <svg class="svg-icon" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="mnav-root-scroll">
+        <div id="mnav-directory-view">
+          <a href="/" class="mnav-home-row js-mnav-jump">
+            <span class="mnav-home-left">
+              <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 10.5 12 3l9 7.5" />
+                <path d="M5 9.5V20h14V9.5" />
+              </svg>
+              <span>Головна</span>
+            </span>
+            <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </a>
+
+          <div class="mnav-dir-list">
+            {
+              sections.map((sec) => (
+                <button type="button" class="mnav-dir-btn js-mnav-drill" data-section={sec.id}>
+                  <span class="mnav-dir-main">
+                    <span class="mnav-dir-num tabular">{sec.num}</span>
+                    <span>
+                      <span class="mnav-dir-title">{sec.title}</span>
+                      <span class="mnav-dir-hint">{sec.hint}</span>
+                    </span>
+                  </span>
+                  <span class="mnav-dir-right">
+                    <span class="mnav-count-badge tabular">{sec.totalCount}</span>
+                    <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m9 18 6-6-6-6" />
+                    </svg>
+                  </span>
+                </button>
+              ))
+            }
+          </div>
+        </div>
+
+        <div id="mnav-search-results" class="mnav-search-results" aria-live="polite"></div>
+      </div>
+
+      <!-- Bottom Thumb-Zone Dock -->
+      <div class="mnav-thumb-dock">
+        <div class="mnav-quick-row">
+          <a href="/schedule/" class="mnav-quick-btn js-mnav-jump">
+            <svg class="svg-icon" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="17" rx="2" />
+              <path d="M8 2v4M16 2v4M3 10h18" />
+            </svg>
+            <span>Розклад</span>
+          </a>
+          <a href="/electronic-diary/" class="mnav-quick-btn js-mnav-jump">
+            <svg class="svg-icon" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+            </svg>
+            <span>Щоденник</span>
+          </a>
+          <a href="/antibullying/" class="mnav-quick-btn is-danger js-mnav-jump">
+            <svg class="svg-icon" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+              <path d="M12 8v4M12 16h.01" />
+            </svg>
+            <span>Антибулінг</span>
+          </a>
+        </div>
+        <div class="mnav-cta-row">
+          <a href="/appeal/" class="mnav-appeal-cta js-mnav-jump">
+            <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+            <span>Надіслати звернення</span>
+          </a>
+          <button
+            type="button"
+            class="mnav-tool-btn js-a11y-toggle"
+            aria-label="Версія для порушень зору"
+            title="Версія для порушень зору"
+            aria-pressed="false"
+          >
+            Аа
+          </button>
+          <a
+            href={site.phoneHref}
+            class="mnav-tool-btn"
+            aria-label={`Зателефонувати до гімназії ${site.phoneDisplay}`}
+            title={`Зателефонувати ${site.phoneDisplay}`}
+          >
+            <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level 2: High-Contrast Light Submenu Panel -->
+    <div id="mnav-sub-layer" class="mnav-layer mnav-layer-sub" aria-label="Підрозділи меню" aria-hidden="true">
+      <div class="mnav-sub-head">
+        <button type="button" id="mnav-back-btn" class="mnav-back-btn">
+          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+          <span>Усі розділи</span>
+        </button>
+        <button type="button" id="mnav-close-sub" class="mnav-sub-close" aria-label="Закрити меню">
+          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="mnav-sub-banner">
+        <div id="mnav-sub-kicker" class="mnav-sub-kicker tabular">Розділ 01</div>
+        <h2 id="mnav-sub-title" class="mnav-sub-title">Про гімназію</h2>
+        <div id="mnav-sub-chips" class="mnav-sub-chips" role="tablist" aria-label="Фільтр підгруп"></div>
+      </div>
+
+      <div id="mnav-sub-scroll" class="mnav-sub-scroll"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { computeBellStatus, type BellScheduleConfig } from '../../lib/bellSchedule';
+  import type { MobileNavSection } from '../../lib/navigation';
+
+  (function () {
+    const backdropEl = document.getElementById('mobile-nav-backdrop');
+    const sheetEl = document.getElementById('mobile-nav-sheet');
+    const subLayerEl = document.getElementById('mnav-sub-layer');
+    const openBtnEl = document.getElementById('open-mobile-menu');
+    const closeRootBtn = document.getElementById('mnav-close-root');
+    const closeSubBtn = document.getElementById('mnav-close-sub');
+    const backBtn = document.getElementById('mnav-back-btn');
+    const searchInputEl = document.getElementById('mnav-search-input') as HTMLInputElement | null;
+    const searchClearEl = document.getElementById('mnav-search-clear');
+    const directoryViewEl = document.getElementById('mnav-directory-view');
+    const searchResultsEl = document.getElementById('mnav-search-results');
+    const subKickerEl = document.getElementById('mnav-sub-kicker');
+    const subTitleEl = document.getElementById('mnav-sub-title');
+    const subChipsEl = document.getElementById('mnav-sub-chips');
+    const subScrollEl = document.getElementById('mnav-sub-scroll');
+    const bellTrigger = document.getElementById('mnav-bell-trigger');
+    const bellDot = document.getElementById('mnav-bell-dot');
+    const bellText = document.getElementById('mnav-bell-text');
+
+    if (
+      !backdropEl ||
+      !sheetEl ||
+      !subLayerEl ||
+      !openBtnEl ||
+      !searchInputEl ||
+      !searchClearEl ||
+      !directoryViewEl ||
+      !searchResultsEl ||
+      !subKickerEl ||
+      !subTitleEl ||
+      !subChipsEl ||
+      !subScrollEl
+    ) {
+      return;
+    }
+
+    const backdrop = backdropEl;
+    const sheet = sheetEl;
+    const subLayer = subLayerEl;
+    const openBtn = openBtnEl;
+    const searchInput = searchInputEl;
+    const searchClear = searchClearEl;
+    const directoryView = directoryViewEl;
+    const searchResults = searchResultsEl;
+    const subKicker = subKickerEl;
+    const subTitle = subTitleEl;
+    const subChips = subChipsEl;
+    const subScroll = subScrollEl;
+
+    let sections: MobileNavSection[] = [];
+    try {
+      sections = JSON.parse(backdrop.getAttribute('data-sections') || '[]');
+    } catch {
+      sections = [];
+    }
+
+    let bellConfig: BellScheduleConfig | null = null;
+    try {
+      bellConfig = JSON.parse(backdrop.getAttribute('data-bell') || 'null');
+    } catch {
+      bellConfig = null;
+    }
+
+    function refreshMobileBellPill() {
+      if (!bellConfig || !bellText || !bellDot) return;
+      const status = computeBellStatus(bellConfig);
+      bellText.textContent = status.pillText;
+      bellDot.classList.toggle('is-idle', !status.isActiveLesson);
+    }
+    refreshMobileBellPill();
+    window.setInterval(refreshMobileBellPill, 30000);
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    function createSvgIcon(paths: string[], className: string) {
+      const svg = document.createElementNS(SVG_NS, 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.setAttribute('class', className);
+      paths.forEach((d) => {
+        const path = document.createElementNS(SVG_NS, 'path');
+        path.setAttribute('d', d);
+        svg.appendChild(path);
+      });
+      return svg;
+    }
+
+    let activeSection: MobileNavSection | null = null;
+    let activeGroupFilter = 'all';
+    let lastTrigger: HTMLElement | null = null;
+
+    function openMobileNav(trigger?: HTMLElement | null) {
+      lastTrigger = trigger ?? openBtn;
+      sheet.classList.remove('is-drilled');
+      subLayer.setAttribute('aria-hidden', 'true');
+      backdrop.classList.add('is-open');
+      openBtn.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+      refreshMobileBellPill();
+      closeRootBtn?.focus();
+    }
+
+    function closeMobileNav() {
+      backdrop.classList.remove('is-open');
+      sheet.classList.remove('is-drilled');
+      subLayer.setAttribute('aria-hidden', 'true');
+      openBtn.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+      lastTrigger?.focus();
+    }
+
+    function backToRootLevel() {
+      sheet.classList.remove('is-drilled');
+      subLayer.setAttribute('aria-hidden', 'true');
+      if (activeSection) {
+        const targetBtn = document.querySelector(
+          '.js-mnav-drill[data-section="' + activeSection.id + '"]'
+        ) as HTMLElement | null;
+        targetBtn?.focus();
+      }
+    }
+
+    function renderSubmenuGroups() {
+      subScroll.textContent = '';
+      if (!activeSection) return;
+
+      const groupsToShow =
+        activeGroupFilter === 'all'
+          ? activeSection.groups
+          : activeSection.groups.filter((g) => g.id === activeGroupFilter);
+
+      groupsToShow.forEach((group) => {
+        const card = document.createElement('div');
+        card.className = 'mnav-group-card';
+
+        if (activeSection && activeSection.groups.length > 1) {
+          const head = document.createElement('div');
+          head.className = 'mnav-group-title';
+          head.textContent = group.title;
+          card.appendChild(head);
+        }
+
+        const ul = document.createElement('ul');
+        ul.className = 'mnav-group-links';
+
+        group.links.forEach((item) => {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.className = 'mnav-group-link' + (item.isDanger ? ' is-danger' : '');
+          a.href = item.url;
+
+          if (item.targetBlank) {
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+          } else {
+            a.addEventListener('click', closeMobileNav);
+          }
+
+          const span = document.createElement('span');
+          span.textContent = item.label;
+          a.appendChild(span);
+
+          if (item.isDanger) {
+            const badge = document.createElement('span');
+            badge.className = 'mnav-urgent-tag';
+            badge.textContent = 'Терміново';
+            a.appendChild(badge);
+          } else if (item.targetBlank) {
+            a.appendChild(createSvgIcon(['M7 17 17 7M7 7h10v10'], 'svg-ext'));
+          } else {
+            a.appendChild(createSvgIcon(['m9 18 6-6-6-6'], 'svg-icon'));
+          }
+
+          li.appendChild(a);
+          ul.appendChild(li);
+        });
+
+        card.appendChild(ul);
+        subScroll.appendChild(card);
+      });
+    }
+
+    function renderSubmenuChips() {
+      subChips.textContent = '';
+      if (!activeSection || activeSection.groups.length <= 1) {
+        subChips.classList.remove('is-visible');
+        return;
+      }
+
+      subChips.classList.add('is-visible');
+
+      const allChip = document.createElement('button');
+      allChip.type = 'button';
+      allChip.className = 'mnav-sub-chip' + (activeGroupFilter === 'all' ? ' is-active' : '');
+      allChip.textContent = 'Усі';
+      allChip.addEventListener('click', () => {
+        activeGroupFilter = 'all';
+        renderSubmenuChips();
+        renderSubmenuGroups();
+      });
+      subChips.appendChild(allChip);
+
+      activeSection.groups.forEach((group) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'mnav-sub-chip' + (activeGroupFilter === group.id ? ' is-active' : '');
+        chip.textContent = group.chip;
+        chip.addEventListener('click', () => {
+          activeGroupFilter = group.id;
+          renderSubmenuChips();
+          renderSubmenuGroups();
+        });
+        subChips.appendChild(chip);
+      });
+    }
+
+    function drillToSection(sectionId: string) {
+      const found = sections.find((s) => s.id === sectionId);
+      if (!found) return;
+      activeSection = found;
+      activeGroupFilter = 'all';
+      subKicker.textContent = 'Розділ ' + found.num;
+      subTitle.textContent = found.title;
+      renderSubmenuChips();
+      renderSubmenuGroups();
+      subScroll.scrollTop = 0;
+      subLayer.setAttribute('aria-hidden', 'false');
+      sheet.classList.add('is-drilled');
+      backBtn?.focus();
+    }
+
+    const flatItems = sections.flatMap((sec) =>
+      sec.groups.flatMap((grp) =>
+        grp.links.map((lnk) => ({
+          label: lnk.label,
+          url: lnk.url,
+          external: Boolean(lnk.targetBlank),
+          danger: Boolean(lnk.isDanger),
+          crumb: sec.groups.length > 1 ? `${sec.title} › ${grp.title}` : sec.title,
+        }))
+      )
+    );
+
+    function renderMobileSearch(rawQuery: string) {
+      const q = rawQuery.trim().toLowerCase();
+      searchClear.classList.toggle('is-visible', q.length > 0);
+      if (!q) {
+        directoryView.style.display = '';
+        searchResults.classList.remove('is-active');
+        searchResults.textContent = '';
+        return;
+      }
+
+      directoryView.style.display = 'none';
+      searchResults.classList.add('is-active');
+      searchResults.textContent = '';
+
+      const matches = flatItems.filter(
+        (item) => item.label.toLowerCase().includes(q) || item.crumb.toLowerCase().includes(q)
+      );
+
+      if (matches.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'mnav-search-empty';
+        empty.textContent = 'Нічого не знайдено. Спробуйте інший запит.';
+        searchResults.appendChild(empty);
+        return;
+      }
+
+      matches.forEach((item) => {
+        const a = document.createElement('a');
+        a.className = 'mnav-search-item' + (item.danger ? ' is-danger' : '');
+        a.href = item.url;
+        if (item.external) {
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+        } else {
+          a.addEventListener('click', closeMobileNav);
+        }
+
+        const info = document.createElement('span');
+        const title = document.createElement('span');
+        title.className = 'mnav-search-item-title';
+        title.textContent = item.label;
+        const crumb = document.createElement('span');
+        crumb.className = 'mnav-search-item-crumb';
+        crumb.textContent = item.crumb;
+        info.appendChild(title);
+        info.appendChild(crumb);
+        a.appendChild(info);
+
+        if (item.danger) {
+          const badge = document.createElement('span');
+          badge.className = 'mnav-urgent-tag';
+          badge.textContent = 'Терміново';
+          a.appendChild(badge);
+        } else if (item.external) {
+          a.appendChild(createSvgIcon(['M7 17 17 7M7 7h10v10'], 'svg-ext'));
+        } else {
+          a.appendChild(createSvgIcon(['m9 18 6-6-6-6'], 'svg-icon'));
+        }
+
+        searchResults.appendChild(a);
+      });
+    }
+
+    openBtn.addEventListener('click', () => openMobileNav(openBtn));
+    closeRootBtn?.addEventListener('click', closeMobileNav);
+    closeSubBtn?.addEventListener('click', closeMobileNav);
+    backBtn?.addEventListener('click', backToRootLevel);
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeMobileNav();
+    });
+
+    document.querySelectorAll('.js-mnav-drill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const secId = btn.getAttribute('data-section');
+        if (secId) drillToSection(secId);
+      });
+    });
+
+    document.querySelectorAll('.js-mnav-jump').forEach((el) => {
+      el.addEventListener('click', closeMobileNav);
+    });
+
+    searchInput.addEventListener('input', () => renderMobileSearch(searchInput.value));
+    searchClear.addEventListener('click', () => {
+      searchInput.value = '';
+      renderMobileSearch('');
+      searchInput.focus();
+    });
+
+    bellTrigger?.addEventListener('click', () => {
+      closeMobileNav();
+      const dockBell = document.getElementById('bell-toggle');
+      const bellPopover = document.getElementById('bell-popover');
+      if (dockBell && bellPopover) {
+        dockBell.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        bellPopover.classList.add('is-open');
+        dockBell.setAttribute('aria-expanded', 'true');
+      } else {
+        window.location.href = '/schedule/';
+      }
+    });
+
+    // Swipe right on Level 2 to go back to Level 1
+    let swipeStartX = 0;
+    let swipeStartY = 0;
+    subLayer.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length !== 1) return;
+        swipeStartX = e.touches[0].clientX;
+        swipeStartY = e.touches[0].clientY;
+      },
+      { passive: true }
+    );
+    subLayer.addEventListener(
+      'touchend',
+      (e) => {
+        if (!sheet.classList.contains('is-drilled') || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - swipeStartX;
+        const dy = Math.abs(e.changedTouches[0].clientY - swipeStartY);
+        if (dx > 64 && dy < 48) backToRootLevel();
+      },
+      { passive: true }
+    );
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && backdrop.classList.contains('is-open')) {
+        if (sheet.classList.contains('is-drilled')) {
+          backToRootLevel();
+        } else {
+          closeMobileNav();
+        }
+      }
+    });
+  })();
+</script>

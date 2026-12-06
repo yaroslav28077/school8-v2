@@ -1,0 +1,76 @@
+---
+import site from '../data/site.json';
+import UrgentBanner from '../components/nav/UrgentBanner.astro';
+import Header from '../components/nav/Header.astro';
+import CampusNavigator from '../components/nav/CampusNavigator.astro';
+import Footer from '../components/nav/Footer.astro';
+import SearchModal from '../components/interactive/SearchModal.astro';
+
+import '../styles/tokens.css';
+import '../styles/layout.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  overlayHeader?: boolean;
+  canonicalPath?: string;
+}
+
+const {
+  title = site.name,
+  description = `${site.fullName}. ${site.heroDescription}`,
+  overlayHeader = false,
+  canonicalPath,
+} = Astro.props;
+
+const pageTitle = title === site.name ? `${site.name} — ${site.region}` : `${title} | ${site.name}`;
+const canonicalUrl = new URL(canonicalPath ?? Astro.url.pathname, site.domain).toString();
+---
+
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/png" href="/assets/img/logo.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="uk_UA" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={new URL('/assets/img/hero-slide-1.jpg', site.domain).toString()} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:ital,wght@0,600;1,500&family=Manrope:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <script is:inline>
+      try {
+        if (localStorage.getItem('ukg_a11y_mode') === '1') {
+          document.body.classList.add('a11y-mode');
+        }
+      } catch (e) {}
+    </script>
+
+    <a href="#main-content" class="skip-link">Перейти до основного змісту</a>
+
+    <UrgentBanner />
+    <Header overlayHeader={overlayHeader} />
+    <CampusNavigator />
+
+    <main id="main-content">
+      <slot />
+    </main>
+
+    <Footer />
+    <SearchModal />
+  </body>
+</html>

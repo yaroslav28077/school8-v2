@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/blocks/PageHero.astro';
+import '../styles/blocks.css';
+---
+
+<BaseLayout
+  title="Розробник сайту"
+  description="Сторінка розробника сайту Української класичної гімназії."
+  canonicalPath="/ostapenko/"
+>
+  <PageHero title="Технічна розробка сайту" />
+  <section class="page-blocks">
+    <div class="blk-section">
+      <div class="container">
+        <div class="callout-card callout-card--sage">
+          <p class="prose">
+            Основна сторінка розробника розташована за адресою <a href="/ostapenko/">/ostapenko/</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

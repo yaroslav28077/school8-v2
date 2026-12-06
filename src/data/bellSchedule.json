@@ -1,0 +1,13 @@
+{
+  "timezone": "Europe/Kyiv",
+  "workdays": [1, 2, 3, 4, 5],
+  "lessons": [
+    { "number": 1, "label": "1 урок", "start": "08:30", "end": "09:15" },
+    { "number": 2, "label": "2 урок", "start": "09:25", "end": "10:10" },
+    { "number": 3, "label": "3 урок", "start": "10:15", "end": "11:00" },
+    { "number": 4, "label": "4 урок", "start": "11:20", "end": "12:05" },
+    { "number": 5, "label": "5 урок", "start": "12:15", "end": "13:00" },
+    { "number": 6, "label": "6 урок", "start": "13:10", "end": "13:55" },
+    { "number": 7, "label": "7 урок", "start": "14:05", "end": "14:50" }
+  ]
+}

@@ -1,0 +1,367 @@
+---
+import Icon from '../ui/Icon.astro';
+import { renderInline, renderMarkdown, stripEmoji } from '../../lib/markdown';
+
+interface Props {
+  block: Record<string, any>;
+  pageTitle?: string;
+}
+
+const { block, pageTitle } = Astro.props;
+const type = String(block.type || '');
+
+function shouldShowHeading(title?: string) {
+  if (!title) return false;
+  return stripEmoji(title).toLowerCase() !== stripEmoji(pageTitle).toLowerCase();
+}
+---
+
+{type === 'rules_list_block' && (
+  <section class="blk-section">
+    <div class="container">
+      <div class:list={['rules-card-v2', { 'rules-card-v2--brass': Boolean(block.accent_orange) }]}>
+        {block.title && (
+          <h2 class="blk-heading" style="margin-bottom:16px;">
+            {stripEmoji(block.title)}
+          </h2>
+        )}
+        {String(block.list_type || '').toLowerCase() === 'нумерований' ? (
+          <ol class="tabular">
+            {(block.rules || []).map((rule: any) => (
+              <li>
+                {rule.highlight_title && <strong>{stripEmoji(rule.highlight_title)}: </strong>}
+                {String(rule.text || '').includes('\n') ? (
+                  <div class="prose" style="display:inline;" set:html={renderMarkdown(rule.text)} />
+                ) : (
+                  <span set:html={renderInline(rule.text)} />
+                )}
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <ul>
+            {(block.rules || []).map((rule: any) => (
+              <li>
+                {rule.highlight_title && <strong>{stripEmoji(rule.highlight_title)}: </strong>}
+                {String(rule.text || '').includes('\n') ? (
+                  <div class="prose" style="display:inline;" set:html={renderMarkdown(rule.text)} />
+                ) : (
+                  <span set:html={renderInline(rule.text)} />
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  </section>
+)}
+
+{type === 'algo_block' && (
+  <section class="blk-section">
+    <div class="container">
+      {shouldShowHeading(block.title) && <h2 class="blk-heading">{stripEmoji(block.title)}</h2>}
+      {block.alert_text && (
+        <div class="callout-card callout-card--brass" style="margin-bottom:20px;">
+          <p class="prose" set:html={renderInline(block.alert_text)} />
+        </div>
+      )}
+      <div class="algo-grid-v2">
+        {(block.steps || []).map((step: any) => (
+          <article class="algo-step-v2">
+            <span class="algo-step-num tabular">{step.number || step.label}</span>
+            <h3 style="font-family:'Manrope',sans-serif;font-weight:800;font-size:1.04rem;color:var(--pine-900);margin-bottom:8px;">
+              {stripEmoji(step.title)}
+            </h3>
+            <div class="prose" set:html={renderMarkdown(step.content)} />
+          </article>
+        ))}
+      </div>
+      {block.source_name && (
+        <div class="algo-sources prose" set:html={renderInline(block.source_name)} />
+      )}
+      {block.footnote && (
+        <p class="callout-note" style="margin-top:8px;" set:html={renderInline(block.footnote)} />
+      )}
+    </div>
+  </section>
+)}
+
+{type === 'hotlines_block' && (
+  <section class="blk-section">
+    <div class="container">
+      {shouldShowHeading(block.title) && <h2 class="blk-heading">{stripEmoji(block.title)}</h2>}
+      {block.subtitle && <p class="blk-sub">{stripEmoji(block.subtitle)}</p>}
+      <div class="hotlines-grid-v2 tabular">
+        {(block.lines || []).map((line: any) => (
+          <a href={`tel:${String(line.number || '').replace(/[^+\d]/g, '')}`} class="hotline-card-v2">
+            <strong class="hotline-num">{line.number}</strong>
+            <span style="font-size:0.9rem;color:var(--ink-700);">{stripEmoji(line.label)}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+{type === 'contacts_block' && (
+  <section class="blk-section">
+    <div class="container">
+      {shouldShowHeading(block.title) && <h2 class="blk-heading">{stripEmoji(block.title)}</h2>}
+      <div class="contacts-grid-v2">
+        <div class="contact-box-v2">
+          <h3 style="font-family:'Manrope',sans-serif;font-weight:800;font-size:1.15rem;color:var(--pine-900);">
+            {String(block.gymnasia_name || '').replace(/\n/g, ' ')}
+          </h3>
+          <div style="display:flex;gap:10px;align-items:flex-start;">
+            <Icon hint="map" size={18} />
+            <div>
+              <strong style="display:block;font-size:0.84rem;color:var(--ink-500);">Поштова адреса</strong>
+              <span>{String(block.address || '').replace(/,?\s*\n+/g, ', ')}</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:flex-start;">
+            <Icon hint="phone" size={18} />
+            <div>
+              <strong style="display:block;font-size:0.84rem;color:var(--ink-500);">Телефон</strong>
+              <a
+                href={`tel:${String(block.phone || '').replace(/[^+\d]/g, '')}`}
+                class="link-inline tabular"
+              >
+                {block.phone}
+              </a>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:flex-start;">
+            <Icon hint="mail" size={18} />
+            <div>
+              <strong style="display:block;font-size:0.84rem;color:var(--ink-500);">E-mail</strong>
+              <a href={`mailto:${block.email}`} class="link-inline">
+                {block.email}
+              </a>
+            </div>
+          </div>
+          <div style="margin-top:auto;padding-top:8px;">
+            <a
+              href="https://maps.google.com/?q=50.0147,32.9922"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-pine"
+            >
+              <span>Відкрити у Google Maps</span>
+              <Icon hint="external" size={14} class="svg-ext" />
+            </a>
+          </div>
+        </div>
+        {block.map_url && (
+          <iframe
+            class="map-frame-v2"
+            src={block.map_url}
+            title="Карта розташування гімназії"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen
+          />
+        )}
+      </div>
+    </div>
+  </section>
+)}
+
+{type === 'enrollment_block' && (
+  <section class="blk-section">
+    <div class="container">
+      {shouldShowHeading(block.title) && <h2 class="blk-heading">{stripEmoji(block.title)}</h2>}
+      {block.important_text && (
+        <div style="margin-bottom:14px;">
+          <span class="v2-badge v2-badge--brass" style="font-size:0.82rem;padding:5px 12px;">
+            {stripEmoji(block.important_text)}
+          </span>
+        </div>
+      )}
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        {(block.cases || []).map((c: any) => (
+          <article class="callout-card">
+            <h3 class="blk-heading" style="font-size:1.14rem;" set:html={renderInline(c.label)} />
+            {c.subtitle && <p class="callout-sub">{c.subtitle}</p>}
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              {(c.groups || []).map((grp: any) => (
+                <div class="callout-card callout-card--sage" style="padding:14px 18px;">
+                  <strong style="display:block;font-size:0.84rem;text-transform:uppercase;color:var(--pine-800);margin-bottom:6px;">
+                    {grp.type}
+                  </strong>
+                  <ul class="prose" style="padding-left:20px;">
+                    {(grp.docs || []).map((d: string) => (
+                      <li set:html={renderInline(d)} />
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            {c.note && <div class="prose" style="margin-top:14px;" set:html={renderMarkdown(c.note)} />}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+{type === 'working_mode_block' && (
+  <section class="blk-section">
+    <div class="container">
+      {shouldShowHeading(block.title) && <h2 class="blk-heading">{stripEmoji(block.title)}</h2>}
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <div class="callout-card">
+          <h3 class="blk-heading" style="font-size:1.15rem;">Тривалість навчального року</h3>
+          <div class="prose" set:html={renderMarkdown(block.intro)} />
+        </div>
+
+        <div class="card-grid-v2 card-grid-v2--wide">
+          <div class="info-card-v2">
+            <h3>Структура {block.year_title} навчального року</h3>
+            <ul class="tabular">
+              {(block.semesters || []).map((s: any) => (
+                <li>
+                  <strong>{s.name}:</strong> {s.period}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div class="info-card-v2">
+            <h3>Канікули</h3>
+            <ul class="tabular">
+              {(block.holidays || []).map((h: any) => (
+                <li>
+                  <strong>{h.name}:</strong> {h.period}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {block.format_text && (
+          <div class="callout-card callout-card--sage">
+            <h3 class="blk-heading" style="font-size:1.15rem;">Форма організації освітнього процесу</h3>
+            <div class="prose" set:html={renderMarkdown(block.format_text)} />
+          </div>
+        )}
+
+        {Array.isArray(block.emergency_contacts) && block.emergency_contacts.length > 0 && (
+          <div class="callout-card callout-card--danger">
+            <div class="callout-head">
+              <Icon hint="alert" size={20} />
+              <h3>У разі виникнення надзвичайних ситуацій</h3>
+            </div>
+            <ul class="prose tabular" style="padding-left:20px;">
+              {block.emergency_contacts.map((ec: any) => (
+                <li>{stripEmoji(ec.label)}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {Array.isArray(block.admin_hours) && block.admin_hours.length > 0 && (
+          <div class="callout-card">
+            <div class="callout-head">
+              <Icon hint="clock" size={20} />
+              <h3>Час роботи адміністрації</h3>
+            </div>
+            <ul class="prose tabular" style="padding-left:20px;">
+              {block.admin_hours.map((hr: any) => (
+                <li>
+                  <strong>{hr.days}:</strong> {hr.hours}
+                </li>
+              ))}
+            </ul>
+            {block.admin_note && <p class="callout-note" style="margin-top:10px;">{stripEmoji(block.admin_note)}</p>}
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+)}
+
+{type === 'hackathon_block' && (
+  <section class="blk-section">
+    <div class="container">
+      {(block.intro_title || block.intro_content) && (
+        <div class="callout-card callout-card--sage" style="margin-bottom:24px;">
+          {block.intro_title && <h2 class="blk-heading">{stripEmoji(block.intro_title)}</h2>}
+          {block.intro_content && <div class="prose" set:html={renderMarkdown(block.intro_content)} />}
+        </div>
+      )}
+
+      {Array.isArray(block.days) && block.days.length > 0 && (
+        <div class="day-grid-v2" style="margin-bottom:24px;">
+          {block.days.map((day: any) => (
+            <article class="day-card-v2">
+              <div class="day-card-head">
+                <span>{stripEmoji(day.day_name)}</span>
+                {day.day_date && <span class="tabular" style="font-size:0.84rem;opacity:0.85;">{day.day_date}</span>}
+              </div>
+              <div class="day-card-body">
+                {day.title && <h4>{stripEmoji(day.title)}</h4>}
+                {day.desc && <p>{stripEmoji(day.desc)}</p>}
+                {Array.isArray(day.activities) && day.activities.length > 0 && (
+                  <ul>
+                    {day.activities.map((act: string) => (
+                      <li>{stripEmoji(act)}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {Array.isArray(block.details) && block.details.length > 0 && (
+        <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:24px;">
+          {block.details_title && <h3 class="blk-heading">{stripEmoji(block.details_title)}</h3>}
+          {block.details.map((item: any) => (
+            <div class="callout-card">
+              <div class="prose" set:html={renderMarkdown(item.content)} />
+            </div>
+          ))}
+        </div>
+      )}
+
+      {(block.cta_title || block.cta_content) && (
+        <div class="callout-card callout-card--brass">
+          {block.cta_title && <h3 class="blk-heading" style="font-size:1.18rem;">{stripEmoji(block.cta_title)}</h3>}
+          {block.cta_content && <div class="prose" set:html={renderMarkdown(block.cta_content)} />}
+        </div>
+      )}
+    </div>
+  </section>
+)}
+
+{type === 'day_cards_block' && (
+  <section class="blk-section">
+    <div class="container">
+      <div class="day-grid-v2">
+        {(block.days || []).map((day: any) => (
+          <article class="day-card-v2">
+            <div class="day-card-head">
+              <span>{stripEmoji(day.day_name)}</span>
+              {day.day_date && <span class="tabular" style="font-size:0.84rem;opacity:0.85;">{day.day_date}</span>}
+            </div>
+            <div class="day-card-body">
+              {day.title && <h4>{stripEmoji(day.title)}</h4>}
+              {day.desc && <p>{stripEmoji(day.desc)}</p>}
+              {day.activities_csv && (
+                <ul>
+                  {String(day.activities_csv)
+                    .split(',')
+                    .map((act) => (
+                      <li>{stripEmoji(act)}</li>
+                    ))}
+                </ul>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+)}

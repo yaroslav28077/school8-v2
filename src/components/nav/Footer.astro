@@ -1,0 +1,49 @@
+---
+import site from '../../data/site.json';
+---
+
+<footer id="footer" class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <h3>{site.name}</h3>
+        <p>{site.fullName}. {site.heroDescription}</p>
+      </div>
+      <div>
+        <h3>Контакти</h3>
+        <ul>
+          <li>{site.address}</li>
+          <li class="tabular">
+            <a href={site.phoneHref}>{site.phoneDisplay}</a>
+          </li>
+          <li>
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+          </li>
+        </ul>
+      </div>
+      <div>
+        <h3>Учням і батькам</h3>
+        <ul>
+          <li><a href="/schedule/">Розклад уроків і дзвінків</a></li>
+          <li><a href="/electronic-diary/">Електронний щоденник</a></li>
+          <li><a href="/admission/">Умови вступу до 1 класу</a></li>
+          <li><a href="/circles/">Гуртки та самоврядування</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Гімназія</h3>
+        <ul>
+          <li><a href="/prozorist/">Прозорість і фінанси</a></li>
+          <li><a href="/staff/">Кадровий склад</a></li>
+          <li><a href="/memory/">Сторінка пам'яті</a></li>
+          <li><a href="/appeal/">Електронне звернення</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>{site.name} {site.region}</span>
+      <a href="/antibullying/">Антибулінг та безпечне освітнє середовище</a>
+    </div>
+  </div>
+</footer>

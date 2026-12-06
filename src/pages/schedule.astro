@@ -1,0 +1,167 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/blocks/PageHero.astro';
+import bellSchedule from '../data/bellSchedule.json';
+import { computeBellStatus } from '../lib/bellSchedule';
+import '../styles/blocks.css';
+
+const initialBell = computeBellStatus(bellSchedule);
+---
+
+<BaseLayout
+  title="Розклад уроків і дзвінків"
+  description="Оберіть розклад уроків для початкової школи (1–4 класи) або середньої школи (5–9 класи), а також перевірте поточний дзвінок."
+  canonicalPath="/schedule/"
+>
+  <PageHero
+    title="Розклад уроків і дзвінків"
+    description="Оберіть вікову групу класів для перегляду актуального розкладу уроків або перевірте поточний урок за дзвінками гімназії."
+    parentSection="Освітній процес"
+  />
+
+  <div class="page-blocks">
+    <section class="blk-section">
+      <div class="container">
+        <div class="schedule-hub-grid">
+          <a href="/schedule-primary/" class="schedule-hub-card">
+            <div class="schedule-hub-top">
+              <span class="schedule-grade-badge tabular">1–4 класи</span>
+              <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="17" rx="2" />
+                <path d="M8 2v4M16 2v4M3 10h18" />
+              </svg>
+            </div>
+            <h2>Початкова школа (1–4 класи)</h2>
+            <p>
+              Розклад уроків за програмою НУШ, графік дзвінків для 1–2 та 3–4 класів і посилання на актуальні таблиці класів.
+            </p>
+            <span class="schedule-hub-cta">
+              <span>Переглянути розклад 1–4 класів</span>
+              <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </span>
+          </a>
+
+          <a href="/schedule-middle/" class="schedule-hub-card">
+            <div class="schedule-hub-top">
+              <span class="schedule-grade-badge tabular">5–9 класи</span>
+              <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+              </svg>
+            </div>
+            <h2>Середня школа (5–9 класи)</h2>
+            <p>
+              Розклад занять основної школи (5–8 класи НУШ та 9 клас), розклад дзвінків і перехід до навчальних програм.
+            </p>
+            <span class="schedule-hub-cta">
+              <span>Переглянути розклад 5–9 класів</span>
+              <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="blk-section">
+      <div class="container">
+        <div
+          class="schedule-bell-card"
+          data-schedule-bell={JSON.stringify(bellSchedule)}
+        >
+          <div class="schedule-bell-head">
+            <div>
+              <h2>Розклад дзвінків</h2>
+              <p class="schedule-bell-note">Час вказано за київським часом (Europe/Kyiv) для стандартного навчального дня.</p>
+            </div>
+            <div class="schedule-bell-status tabular">
+              <span
+                id="hub-bell-dot"
+                class:list={['schedule-bell-dot', { 'is-idle': !initialBell.isActiveLesson }]}
+                aria-hidden="true"
+              />
+              <span id="hub-bell-badge">{initialBell.headline} · {initialBell.subtitle}</span>
+            </div>
+          </div>
+
+          <div class="schedule-bell-progress" aria-hidden="true">
+            <div
+              id="hub-bell-fill"
+              class="schedule-bell-fill"
+              style={`width: ${initialBell.progressPercent}%`}
+            />
+          </div>
+
+          <ul id="hub-bell-list" class="schedule-bell-list tabular">
+            {
+              bellSchedule.lessons.map((lesson) => {
+                const isNow = initialBell.currentLessonNumber === lesson.number;
+                return (
+                  <li
+                    class:list={['schedule-bell-row', { 'is-now': isNow }]}
+                    data-lesson={lesson.number}
+                  >
+                    <span class="schedule-bell-name">
+                      {isNow ? `${lesson.label} (зараз)` : lesson.label}
+                    </span>
+                    <span class="schedule-bell-time">{lesson.start} – {lesson.end}</span>
+                  </li>
+                );
+              })
+            }
+          </ul>
+
+          <div class="schedule-quick-links">
+            <a href="/working-mode/" class="btn-outline">Режим роботи та канікули</a>
+            <a href="/electronic-diary/" class="btn-outline">Електронний щоденник «Нові знання»</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import { computeBellStatus, type BellScheduleConfig } from '../lib/bellSchedule';
+
+  (function () {
+    const card = document.querySelector('[data-schedule-bell]');
+    if (!card) return;
+
+    let bellConfig: BellScheduleConfig | null = null;
+    try {
+      bellConfig = JSON.parse(card.getAttribute('data-schedule-bell') || 'null');
+    } catch {
+      bellConfig = null;
+    }
+    if (!bellConfig) return;
+
+    const dot = document.getElementById('hub-bell-dot');
+    const badge = document.getElementById('hub-bell-badge');
+    const fill = document.getElementById('hub-bell-fill') as HTMLElement | null;
+    const rows = document.querySelectorAll('#hub-bell-list .schedule-bell-row');
+
+    function refreshHubBell() {
+      if (!bellConfig) return;
+      const status = computeBellStatus(bellConfig);
+      if (dot) dot.classList.toggle('is-idle', !status.isActiveLesson);
+      if (badge) badge.textContent = `${status.headline} · ${status.subtitle}`;
+      if (fill) fill.style.width = `${status.progressPercent}%`;
+
+      rows.forEach((row) => {
+        const num = Number(row.getAttribute('data-lesson') || '0');
+        const isNow = status.currentLessonNumber === num;
+        row.classList.toggle('is-now', isNow);
+        const nameEl = row.querySelector('.schedule-bell-name');
+        if (nameEl) {
+          nameEl.textContent = isNow ? `${num} урок (зараз)` : `${num} урок`;
+        }
+      });
+    }
+
+    refreshHubBell();
+    window.setInterval(refreshHubBell, 30000);
+  })();
+</script>

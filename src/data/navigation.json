@@ -1,0 +1,233 @@
+{
+  "menuItems": [
+    {
+      "id": "home",
+      "label": "Головна",
+      "url": "/",
+      "dropdownType": "none"
+    },
+    {
+      "id": "about",
+      "num": "01",
+      "label": "Про гімназію",
+      "hint": "Адміністрація, історія, спільноти, служби",
+      "dropdownType": "mega",
+      "megaCols": 4,
+      "columns": [
+        {
+          "groups": [
+            {
+              "id": "admin",
+              "chip": "Адміністрація",
+              "title": "Адміністрація",
+              "links": [
+                { "label": "Управління", "url": "/management/" },
+                { "label": "Прозорість", "url": "/prozorist/" },
+                { "label": "Документи", "url": "/documents/" }
+              ]
+            }
+          ]
+        },
+        {
+          "groups": [
+            {
+              "id": "history",
+              "chip": "Історія",
+              "title": "Історія",
+              "links": [
+                { "label": "Історія", "url": "/history/" },
+                { "label": "Сторінка пам'яті", "url": "/memory/" },
+                { "label": "Віртуальний меморіал", "url": "https://museum.lubnyrada.gov.ua/memorial/", "targetBlank": true }
+              ]
+            },
+            {
+              "id": "communities",
+              "chip": "Спільноти",
+              "title": "Спільноти",
+              "links": [
+                { "label": "Професійні спільноти вчителів", "url": "/teachers/" },
+                { "label": "Суспільно-гуманітарні науки", "url": "/humanities/" },
+                { "label": "Природничо-математичні науки", "url": "/math-science/" },
+                { "label": "Художньо-оздоровчий цикл", "url": "/arts-health/" },
+                { "label": "Класні керівники", "url": "/class-teachers/" },
+                { "label": "Початкова школа", "url": "/primary-school/" }
+              ]
+            }
+          ]
+        },
+        {
+          "groups": [
+            {
+              "id": "psych",
+              "chip": "Психол. служба",
+              "title": "Соціально-психологічна служба",
+              "links": [
+                { "label": "Соц. педагог", "url": "/social-pedagogue/" },
+                { "label": "Психолог", "url": "/psychologist/" },
+                { "label": "Підтримка", "url": "/psychology-support/" },
+                { "label": "Антибулінг", "url": "/antibullying/", "isDanger": true },
+                { "label": "Протидія насильству", "url": "/protydiya-nasylstvu/" }
+              ]
+            },
+            {
+              "id": "centers",
+              "chip": "Центри",
+              "title": "Центри",
+              "links": [
+                { "label": "Бібліотека", "url": "/library/" },
+                { "label": "Медична служба", "url": "/medical-service/" }
+              ]
+            }
+          ]
+        },
+        {
+          "groups": [
+            {
+              "id": "info",
+              "chip": "Інформація",
+              "title": "Інформація",
+              "links": [
+                { "label": "Кадри", "url": "/staff/" },
+                { "label": "Вакансії", "url": "/vacancies/" },
+                { "label": "Режим роботи", "url": "/working-mode/" },
+                { "label": "Контакти", "url": "/contacts/" },
+                {
+                  "label": "Facebook",
+                  "url": "https://www.facebook.com/p/%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%81%D1%8C%D0%BA%D0%B0-%D0%BA%D0%BB%D0%B0%D1%81%D0%B8%D1%87%D0%BD%D0%B0-%D0%B3%D1%96%D0%BC%D0%BD%D0%B0%D0%B7%D1%96%D1%8F-100076001883917/",
+                  "targetBlank": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "environment",
+      "num": "02",
+      "label": "Освітнє середовище",
+      "hint": "Доброчесність, якість, атестація, наука",
+      "dropdownType": "simple",
+      "groups": [
+        {
+          "id": "env-all",
+          "chip": "Усі",
+          "title": "Освітнє середовище",
+          "links": [
+            { "label": "Академічна доброчесність", "url": "/academic-integrity/" },
+            {
+              "label": "Внутрішня система якості",
+              "url": "https://drive.google.com/file/d/14JuSN1j2vk4cy-jlR9fAGMiRzjNHjoCp/view?usp=sharing",
+              "targetBlank": true
+            },
+            { "label": "Атестація", "url": "/atestacia/" },
+            { "label": "Самоаналіз освітньої діяльності", "url": "/samoanaliz/" },
+            { "label": "Наукові роботи", "url": "/scientific-works/" },
+            { "label": "Інклюзивна освіта", "url": "/inclusive-education/" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upbringing",
+      "num": "03",
+      "label": "Виховна робота",
+      "hint": "Самоврядування, гуртки, хакатон",
+      "dropdownType": "simple",
+      "groups": [
+        {
+          "id": "up-all",
+          "chip": "Усі",
+          "title": "Виховна робота",
+          "links": [
+            { "label": "Самоврядування", "url": "/student-government/" },
+            { "label": "Напрямки виховної роботи", "url": "/educational-work/" },
+            { "label": "Гуртки та секції", "url": "/circles/" },
+            { "label": "Хакатон", "url": "/hackathon/" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "students",
+      "num": "04",
+      "label": "Учням",
+      "hint": "Розклад, програми, підручники, щоденник",
+      "dropdownType": "mega",
+      "megaCols": 3,
+      "columns": [
+        {
+          "groups": [
+            {
+              "id": "primary",
+              "chip": "Початкова школа",
+              "title": "Початкова школа",
+              "links": [
+                { "label": "Розклад", "url": "/schedule-primary/" },
+                { "label": "Програми", "url": "/programs-primary/" },
+                { "label": "Підручники", "url": "/books-primary/" },
+                { "label": "Критерії оцінювання", "url": "/evaluation-criteria-primary/" }
+              ]
+            }
+          ]
+        },
+        {
+          "groups": [
+            {
+              "id": "middle",
+              "chip": "Середня школа",
+              "title": "Середня школа",
+              "links": [
+                { "label": "Розклад", "url": "/schedule-middle/" },
+                { "label": "Програми", "url": "/programs-middle/" },
+                { "label": "Підручники", "url": "/books-middle/" },
+                { "label": "Критерії оцінювання", "url": "/evaluation-criteria/" }
+              ]
+            }
+          ]
+        },
+        {
+          "groups": [
+            {
+              "id": "important",
+              "chip": "Важливе",
+              "title": "Важливе",
+              "links": [
+                { "label": "Декларація прав та обовʼязків", "url": "/rights-students/" },
+                { "label": "Щоденник", "url": "/electronic-diary/" },
+                { "label": "Дистанційне", "url": "/distance-learning/" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "parents",
+      "num": "05",
+      "label": "Батькам",
+      "hint": "Права, територія, вступ до 1 класу",
+      "dropdownType": "simple",
+      "groups": [
+        {
+          "id": "parents-all",
+          "chip": "Усі",
+          "title": "Батькам",
+          "links": [
+            { "label": "Права батьків", "url": "/parents-rights/" },
+            { "label": "Територія обслуговування", "url": "/territory/" },
+            { "label": "Умови вступу до 1 класу", "url": "/admission/" },
+            { "label": "Інформація", "url": "/parents-info/" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "appeal",
+      "label": "Звернення",
+      "url": "/appeal/",
+      "dropdownType": "none",
+      "styleClass": "appeal-nav-btn"
+    }
+  ]
+}
