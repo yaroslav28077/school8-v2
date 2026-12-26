@@ -44,12 +44,7 @@ const canonicalUrl = new URL(canonicalPath ?? Astro.url.pathname, site.domain).t
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={new URL('/assets/img/hero-slide-1.jpg', site.domain).toString()} />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:ital,wght@0,600;1,500&family=Manrope:wght@500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" as="font" href="/fonts/onest-cyrillic-wght-normal.woff2" type="font/woff2" crossorigin />
   </head>
   <body>
     <script is:inline>

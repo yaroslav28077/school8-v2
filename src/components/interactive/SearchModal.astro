@@ -4,7 +4,7 @@ import { getAllNavigationLinks } from '../../lib/navigation';
 const fallbackItems = getAllNavigationLinks().filter((item) => !item.external);
 ---
 
-<div
+<dialog
   id="search-modal"
   class="modal-backdrop"
   role="dialog"
@@ -29,7 +29,7 @@ const fallbackItems = getAllNavigationLinks().filter((item) => !item.external);
         type="button"
         id="close-search"
         class="hdr-icon-btn"
-        style="width:32px;height:32px;border:1px solid var(--border-soft);color:var(--ink-900);border-radius:7px;"
+        style="width:44px;height:44px;border:1px solid var(--border-soft);color:var(--ink-900);border-radius:7px;"
         aria-label="Закрити пошук"
       >
         <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -39,11 +39,11 @@ const fallbackItems = getAllNavigationLinks().filter((item) => !item.external);
     </div>
     <div id="search-results" class="search-results" aria-live="polite"></div>
   </div>
-</div>
+</dialog>
 
 <script>
   (function () {
-    const searchModal = document.getElementById('search-modal');
+    const searchModal = document.querySelector<HTMLDialogElement>('#search-modal');
     const searchInput = document.getElementById('search-input') as HTMLInputElement | null;
     const searchResults = document.getElementById('search-results');
     const openSearchBtn = document.getElementById('open-search');
@@ -123,16 +123,20 @@ const fallbackItems = getAllNavigationLinks().filter((item) => !item.external);
     }
 
     function openSearchModal() {
+      if (document.querySelector('dialog[open]')) return;
       searchModal?.classList.add('is-open');
+      searchModal?.showModal();
       renderResults(searchInput?.value ?? '');
       searchInput?.focus();
       ensureIndex();
     }
 
     function closeSearchModal() {
+      searchModal?.close();
       searchModal?.classList.remove('is-open');
     }
 
+    searchModal.addEventListener('cancel', closeSearchModal);
     openSearchBtn?.addEventListener('click', openSearchModal);
     closeSearchBtn?.addEventListener('click', closeSearchModal);
     searchInput.addEventListener('input', () => renderResults(searchInput.value));

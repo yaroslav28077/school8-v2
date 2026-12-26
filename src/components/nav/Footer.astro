@@ -6,8 +6,8 @@ import site from '../../data/site.json';
   <div class="container">
     <div class="footer-grid">
       <div>
-        <h3>{site.name}</h3>
-        <p>{site.fullName}. {site.heroDescription}</p>
+        <a href="/" class="footer-brand"><img src="/assets/img/logo.png" alt="" width="52" height="52" />{site.name}</a>
+        <p>{site.region}</p>
       </div>
       <div>
         <h3>Контакти</h3>
@@ -42,7 +42,7 @@ import site from '../../data/site.json';
     </div>
 
     <div class="footer-bottom">
-      <span>{site.name} {site.region}</span>
+      <span>{site.fullName}</span>
       <a href="/antibullying/">Антибулінг та безпечне освітнє середовище</a>
     </div>
   </div>

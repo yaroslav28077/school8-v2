@@ -8,7 +8,7 @@ const sections = getMobileSections();
 const initialBell = computeBellStatus(bellSchedule);
 ---
 
-<div
+<dialog
   id="mobile-nav-backdrop"
   class="mnav-backdrop"
   role="dialog"
@@ -185,14 +185,14 @@ const initialBell = computeBellStatus(bellSchedule);
       <div id="mnav-sub-scroll" class="mnav-sub-scroll"></div>
     </div>
   </div>
-</div>
+</dialog>
 
 <script>
   import { computeBellStatus, type BellScheduleConfig } from '../../lib/bellSchedule';
   import type { MobileNavSection } from '../../lib/navigation';
 
   (function () {
-    const backdropEl = document.getElementById('mobile-nav-backdrop');
+    const backdropEl = document.querySelector<HTMLDialogElement>('#mobile-nav-backdrop');
     const sheetEl = document.getElementById('mobile-nav-sheet');
     const subLayerEl = document.getElementById('mnav-sub-layer');
     const openBtnEl = document.getElementById('open-mobile-menu');
@@ -230,6 +230,7 @@ const initialBell = computeBellStatus(bellSchedule);
 
     const backdrop = backdropEl;
     const sheet = sheetEl;
+    const rootLayer = sheet.querySelector<HTMLElement>('.mnav-layer-root')!;
     const subLayer = subLayerEl;
     const openBtn = openBtnEl;
     const searchInput = searchInputEl;
@@ -284,25 +285,32 @@ const initialBell = computeBellStatus(bellSchedule);
 
     function openMobileNav(trigger?: HTMLElement | null) {
       lastTrigger = trigger ?? openBtn;
+      rootLayer.inert = false;
+      subLayer.inert = true;
       sheet.classList.remove('is-drilled');
       subLayer.setAttribute('aria-hidden', 'true');
       backdrop.classList.add('is-open');
       openBtn.setAttribute('aria-expanded', 'true');
-      document.body.style.overflow = 'hidden';
+      backdrop.showModal();
       refreshMobileBellPill();
       closeRootBtn?.focus();
     }
 
     function closeMobileNav() {
       backdrop.classList.remove('is-open');
+      rootLayer.inert = false;
+      subLayer.inert = true;
       sheet.classList.remove('is-drilled');
       subLayer.setAttribute('aria-hidden', 'true');
       openBtn.setAttribute('aria-expanded', 'false');
-      document.body.style.overflow = '';
-      lastTrigger?.focus();
+      backdrop.close();
+      if (lastTrigger?.offsetWidth) lastTrigger.focus();
+      else document.querySelector<HTMLElement>('.brand')?.focus();
     }
 
     function backToRootLevel() {
+      rootLayer.inert = false;
+      subLayer.inert = true;
       sheet.classList.remove('is-drilled');
       subLayer.setAttribute('aria-hidden', 'true');
       if (activeSection) {
@@ -418,6 +426,8 @@ const initialBell = computeBellStatus(bellSchedule);
       renderSubmenuGroups();
       subScroll.scrollTop = 0;
       subLayer.setAttribute('aria-hidden', 'false');
+      rootLayer.inert = true;
+      subLayer.inert = false;
       sheet.classList.add('is-drilled');
       backBtn?.focus();
     }
@@ -559,14 +569,13 @@ const initialBell = computeBellStatus(bellSchedule);
       { passive: true }
     );
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && backdrop.classList.contains('is-open')) {
-        if (sheet.classList.contains('is-drilled')) {
-          backToRootLevel();
-        } else {
-          closeMobileNav();
-        }
-      }
+    window.matchMedia('(max-width: 1180px)').addEventListener('change', (event) => {
+      if (!event.matches && backdrop.open) closeMobileNav();
+    });
+    backdrop.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      if (sheet.classList.contains('is-drilled')) backToRootLevel();
+      else closeMobileNav();
     });
   })();
 </script>
