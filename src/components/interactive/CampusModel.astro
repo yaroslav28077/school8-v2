@@ -1,0 +1,173 @@
+<figure class="campus-model" aria-label="Мініатюра гімназії">
+  <img
+    src="/assets/campus/entrance.webp"
+    width="1536" height="960" fetchpriority="high" draggable="false"
+    alt="Мініатюра теракотового корпусу з білими пілястрами, березами та прапором України"
+  />
+  <figcaption hidden>
+    <button type="button" data-previous aria-label="Попередній ракурс">
+      <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+    </button>
+    <span aria-hidden="true">3D</span>
+    <button type="button" data-next aria-label="Наступний ракурс">
+      <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
+  </figcaption>
+  <span class="sr-only" role="status"></span>
+</figure>
+
+<script>
+  // Three full resolution stills. The intermediate camera steps only load on demand.
+  const views = [
+    { file: 'entrance', name: 'Вигляд справа' },
+    { file: 'front', name: 'Головний вхід' },
+    { file: 'west', name: 'Вигляд зліва' },
+  ];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function installViewer(model: HTMLElement) {
+    const picture = model.querySelector('img')!;
+    const controls = model.querySelector('figcaption')!;
+    const status = model.querySelector<HTMLElement>('[role=status]')!;
+    controls.hidden = false;
+    let selected = 0;
+    let frame = 0;
+    let request = 0;
+    const frames = new Map<number, HTMLImageElement>([[0, picture.cloneNode() as HTMLImageElement]]);
+
+    function load(step: number) {
+      let img = frames.get(step);
+      if (!img) {
+        img = new Image();
+        const name = views[step / 6]?.file ?? 'frame-' + step;
+        img.src = '/assets/campus/' + name + '.webp';
+        frames.set(step, img);
+        img.onerror = () => frames.delete(step);
+      }
+      return img;
+    }
+
+    async function turn(delta: number) {
+      const id = ++request;
+      selected = (selected + delta + views.length) % views.length;
+      const start = frame;
+      const end = selected * 6;
+      const dest = load(end);
+      const still = reduced.matches || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+      if (!still) {
+        for (let i = Math.min(start,end)+1; i < Math.max(start,end); i++) load(i);
+      }
+      try {
+        await dest.decode();
+      } catch {
+        if (id !== request) return;
+        selected = Math.round(frame / 6);
+        status.textContent = 'Не вдалося завантажити ракурс. Спробуйте ще раз.';
+        status.classList.remove('sr-only');
+        return;
+      }
+      if (id !== request) return;
+      status.classList.add('sr-only');
+      status.textContent = views[selected].name;
+      const began = performance.now();
+      function advance(now: number) {
+        if (id !== request) return;
+        const duration = Math.abs(end - start) <= 6 ? 235 : 360;
+        const t = still || reduced.matches ? 1 : Math.min(1, (now - began) / duration);
+        const step = Math.round(start + (end - start) * (1 - Math.cos(Math.PI * t)) / 2);
+        const next = frames.get(step);
+        if (step !== frame && next?.naturalWidth) {
+          picture.src = next.src;
+          frame = step;
+        }
+        if (t < 1) requestAnimationFrame(advance);
+      }
+      advance(began);
+    }
+
+    controls.querySelector('[data-next]')?.addEventListener('click', () => turn(1));
+    controls.querySelector('[data-previous]')?.addEventListener('click', () => turn(-1));
+    let origin = 0;
+    picture.addEventListener('pointerdown', (event) => {
+      if (!event.isPrimary || event.button !== 0) return;
+      origin = event.clientX;
+      picture.setPointerCapture(event.pointerId);
+    });
+    picture.addEventListener('pointerup', (event) => {
+      if (!picture.hasPointerCapture(event.pointerId)) return;
+      const dx = event.clientX - origin;
+      if (Math.abs(dx) > 35) turn(dx < 0 ? 1 : -1);
+    });
+  }
+  document.querySelectorAll<HTMLElement>('.campus-model').forEach(installViewer);
+</script>
+
+<style>
+  .campus-model {
+    width:100%;
+    position:relative;
+    isolation:isolate;
+    user-select:none;
+  }
+  .campus-model::before {
+    content:"";
+    position:absolute;
+    z-index:-1;
+    width:77%;
+    height:21%;
+    left:12%;
+    top:66%;
+    border-radius:50%;
+    filter:blur(clamp(9px,1.7vw,26px));
+    background:#37431b46;
+  }
+  img {
+    width:100%;
+    height:auto;
+    touch-action:pan-y pinch-zoom;
+    filter:drop-shadow(0 9px 8px #36542424);
+    cursor:grab;
+  }
+  img:active { cursor:grabbing }
+  figcaption:not([hidden]) {
+    display:flex;
+    align-items:center;
+    gap:1px;
+    border-radius:40px;
+    position:absolute;
+    bottom:0;
+    left:50%;
+    transform:translateX(-50%);
+    background:#ffffffa6;
+    box-shadow:0 0 0 1px #0b51301c;
+    font-size:.83rem;
+    font-weight:680;
+    color:var(--pine-800);
+  }
+  button {
+    display:grid;
+    place-items:center;
+    width:44px;
+    height:44px;
+    border-radius:50%;
+    transition:background .14s, transform .13s var(--ease-out);
+  }
+  button svg { stroke-width:2 }
+  @media(hover:hover) { button:hover { background:#fff } }
+  [role=status]:not(.sr-only) {
+    position:absolute;
+    bottom:52px;
+    left:50%;
+    transform:translateX(-50%);
+    background:white;
+    width:max-content;
+    max-width:90%;
+    padding:6px 12px;
+    border-radius:10px;
+    text-align:center;
+    font-size:.82rem;
+  }
+  @media(max-width:740px) {
+    figcaption:not([hidden]) { bottom:-23px }
+  }
+</style>

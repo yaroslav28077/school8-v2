@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import CampusModel from '../components/interactive/CampusModel.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import site from '../data/site.json';
 import bellSchedule from '../data/bellSchedule.json';
@@ -24,94 +25,55 @@ const formatUkDate = (d: Date) =>
 <BaseLayout overlayHeader={true} canonicalPath="/">
   <!-- 1. Hero Section -->
   <section id="top" class="hero-canvas">
-    <div class="hero-slides" aria-hidden="true">
-      <img src="/assets/img/hero-slide-1.jpg" alt="" class="hero-slide is-active" fetchpriority="high" />
-      <img src="/assets/img/hero-slide-2.jpg" alt="" class="hero-slide" loading="lazy" />
-      <img src="/assets/img/hero-slide-4.jpg" alt="" class="hero-slide" loading="lazy" />
-    </div>
-    <div class="hero-scrim" aria-hidden="true"></div>
-
-    <div class="hero-content-wrap">
-      <div class="container hero-row">
-        <div class="hero-copy">
-          <h1>{site.name}</h1>
-          <p>{site.tagline} {site.heroDescription}</p>
-          <div class="hero-btns">
-            <button type="button" id="open-video" class="btn-brass">
-              <svg class="svg-icon" style="fill:currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M8 5v14l11-7z" />
-              </svg>
-              <span>Відео-тур гімназією</span>
-            </button>
-            <a href="/admission/" class="btn-ghost-white">Вступ до 1 класу</a>
-          </div>
+    <div class="hero-row container">
+      <div class="hero-copy">
+        <p class="location">
+          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 10c0 5.3-8 12-8 12S4 15.3 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.65"/>
+          </svg>
+          Лубни · Полтавщина
+        </p>
+        <h1 aria-label={site.name}>{site.name.split(' ').map((word, i, words) =>
+          <span>{word}{" "}{i === words.length-1 && (<>
+            <svg class="marker" viewBox="0 0 355 22" aria-hidden="true">
+              <path fill="#ffc531" d="M4 14Q135 -6 326 8Q356 11 350 16Q232 10 67 20L21 21Q-5 22 4 14Z"/>
+            </svg>
+            <svg class="rays" viewBox="0 0 54 50" fill="none" aria-hidden="true">
+              <path d="M4 20 11 3M19 28 39 11M27 44 50 39" stroke="#ffb823" stroke-width="6" stroke-linecap="round"/>
+            </svg>
+          </>)}</span>
+        )}</h1>
+        <div class="hero-btns">
+          <a href="/admission/" class="admit">Вступ до 1 класу
+            <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>
+          </a>
+          <button type="button" id="open-video">
+            <span><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.4 4.7a.62.62 0 0 1 1-.45l11 7.2a.7.7 0 0 1 0 1.1l-11 7.2a.62.62 0 0 1-1-.45Z"/></svg></span>
+            Відеотур
+          </button>
         </div>
-        <div class="slide-dots" role="tablist" aria-label="Слайди гімназії">
-          <button type="button" class="slide-dot is-active" data-slide="0" aria-label="Фото 1" aria-selected="true"></button>
-          <button type="button" class="slide-dot" data-slide="1" aria-label="Фото 2" aria-selected="false"></button>
-          <button type="button" class="slide-dot" data-slide="2" aria-label="Фото 3" aria-selected="false"></button>
-        </div>
+      </div>
+      <svg class="paper-plane" viewBox="0 0 370 150" fill="none" aria-hidden="true">
+        <path d="M5 115C72 133 190 127 189 77C187 36 114 69 149 100C180 129 265 92 304 47" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 8"/>
+        <g transform="translate(276 6) rotate(24 40 36)">
+          <path d="M3 21L90 0L61 71L39 40Z" fill="#169965"/>
+          <path d="M3 21L90 0L34 35Z" fill="#37b780"/>
+          <path d="M34 35L90 0L41 42L37 60Z" fill="#e6f9ef"/>
+          <path d="M37 60L41 42L49 53Z" fill="#064b38"/>
+        </g>
+      </svg>
+      <div class="school-view">
+        <svg class="clouds" viewBox="0 0 290 100" aria-hidden="true">
+          <defs><path id="cloud" d="M1 47Q2 24 30 27C33 -7 88 -8 93 24Q122 2 134 33Q148 31 153 47Z"/></defs>
+          <use href="#cloud" x="130"/><use href="#cloud" transform="translate(0 57) scale(.62)" opacity=".75"/>
+        </svg>
+        <CampusModel />
       </div>
     </div>
 
     <!-- Bottom Utility Dock Bar -->
     <div class="utility-dock" data-bell-config={JSON.stringify(bellSchedule)}>
       <div class="container utility-grid tabular">
-        <div class="utility-cell-wrap utility-cell-wrap--wide">
-          <button
-            type="button"
-            id="bell-toggle"
-            class="utility-cell"
-            aria-expanded="false"
-            aria-controls="bell-popover"
-          >
-            <span class="utility-cell-label">
-              <span
-                id="dock-bell-dot"
-                class:list={['bell-status-dot', { 'is-idle': !initialBell.isActiveLesson }]}
-                aria-hidden="true"
-              />
-              <span>
-                <span id="dock-bell-headline">{initialBell.headline}</span>
-                <span id="dock-bell-sub" class="bell-sub">{initialBell.subtitle}</span>
-              </span>
-            </span>
-            <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m18 15-6-6-6 6" />
-            </svg>
-          </button>
-
-          <div id="bell-popover" class="bell-popover" role="dialog" aria-label="Розклад дзвінків">
-            <div class="bell-pop-head">
-              <h3>Розклад дзвінків</h3>
-              <span id="bell-pop-badge" class="bell-pop-badge">{initialBell.badgeText}</span>
-            </div>
-            <div class="bell-progress" aria-hidden="true">
-              <div
-                id="bell-progress-fill"
-                class="bell-progress-fill"
-                style={`width: ${initialBell.progressPercent}%`}
-              />
-            </div>
-            <ul id="bell-list" class="bell-list tabular">
-              {
-                bellSchedule.lessons.map((lesson) => {
-                  const isNow = initialBell.currentLessonNumber === lesson.number;
-                  return (
-                    <li
-                      class:list={['bell-item', { 'is-now': isNow }]}
-                      data-lesson={lesson.number}
-                    >
-                      <span>{isNow ? `${lesson.label} (зараз)` : lesson.label}</span>
-                      <span>{lesson.start} – {lesson.end}</span>
-                    </li>
-                  );
-                })
-              }
-            </ul>
-          </div>
-        </div>
-
         <div class="utility-cell-wrap">
           <button
             type="button"
@@ -171,7 +133,7 @@ const formatUkDate = (d: Date) =>
               <a href="/working-mode/" class="schedule-pop-link">
                 <span>
                   <strong>Режим роботи та канікули</strong>
-                  <small>Семестри 2025/2026</small>
+                  <small>Навчальний рік</small>
                 </span>
                 <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="m9 18 6-6-6-6" />
@@ -181,12 +143,66 @@ const formatUkDate = (d: Date) =>
           </div>
         </div>
 
+        <div class="utility-cell-wrap utility-cell-wrap--wide">
+          <button
+            type="button"
+            id="bell-toggle"
+            class="utility-cell"
+            aria-expanded="false"
+            aria-controls="bell-popover"
+          >
+            <span class="utility-cell-label">
+              <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 17.7a.92.92 0 0 1-.76-1.5c2.01-2.24 2.18-4.61 2.32-7.45a6.45 6.45 0 1 1 12.9 0c.11 2.84.31 5.21 2.31 7.45a.92.92 0 0 1-.76 1.5ZM10 21q2 2.6 4 0"/>
+              </svg>
+              <span>
+                Дзвінки
+                <span id="dock-bell-headline" class="bell-sub">{initialBell.badgeText === 'Вихідний' ? 'Сьогодні вихідний' : initialBell.pillText}</span>
+              </span>
+            </span>
+            <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m18 15-6-6-6 6" />
+            </svg>
+          </button>
+
+          <div id="bell-popover" class="bell-popover" role="dialog" aria-label="Розклад дзвінків">
+            <div class="bell-pop-head">
+              <h3>Розклад дзвінків</h3>
+              <span id="bell-pop-badge" class="bell-pop-badge">{initialBell.badgeText}</span>
+            </div>
+            <div class="bell-progress" aria-hidden="true">
+              <div
+                id="bell-progress-fill"
+                class="bell-progress-fill"
+                style={`width: ${initialBell.progressPercent}%`}
+              />
+            </div>
+            <p id="dock-bell-sub">{initialBell.subtitle}</p>
+            <ul id="bell-list" class="bell-list tabular">
+              {
+                bellSchedule.lessons.map((lesson) => {
+                  const isNow = initialBell.currentLessonNumber === lesson.number;
+                  return (
+                    <li
+                      class:list={['bell-item', { 'is-now': isNow }]}
+                      data-lesson={lesson.number}
+                    >
+                      <span>{isNow ? `${lesson.label} (зараз)` : lesson.label}</span>
+                      <span>{lesson.start} – {lesson.end}</span>
+                    </li>
+                  );
+                })
+              }
+            </ul>
+          </div>
+        </div>
+
         <a href="/electronic-diary/" class="utility-cell">
           <span class="utility-cell-label">
             <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
             </svg>
-            <span>Нові знання</span>
+            <span>Щоденник<span class="bell-sub">Нові знання</span></span>
           </span>
           <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="m9 18 6-6-6-6" />
@@ -199,7 +215,7 @@ const formatUkDate = (d: Date) =>
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
               <path d="M14 2v6h6" />
             </svg>
-            <span>Прозорість</span>
+            <span>Документи<span class="bell-sub">Прозорість</span></span>
           </span>
           <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="m9 18 6-6-6-6" />
@@ -211,7 +227,7 @@ const formatUkDate = (d: Date) =>
             <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
             </svg>
-            <span>Звернення</span>
+            <span>Звернення<span class="bell-sub">Написати нам</span></span>
           </span>
           <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="m9 18 6-6-6-6" />
@@ -494,7 +510,7 @@ const formatUkDate = (d: Date) =>
   </section>
 
   <!-- Video Preview Modal (Click-to-load media) -->
-  <div
+  <dialog
     id="video-modal"
     class="modal-backdrop"
     role="dialog"
@@ -513,46 +529,19 @@ const formatUkDate = (d: Date) =>
       </div>
       <div id="video-stage" class="video-stage"></div>
     </div>
-  </div>
+  </dialog>
 </BaseLayout>
 
 <script>
   import { computeBellStatus, type BellScheduleConfig } from '../lib/bellSchedule';
 
   (function () {
-    // 1. Hero slideshow
-    const slides = document.querySelectorAll('.hero-slide');
-    const dots = document.querySelectorAll('.slide-dot');
-    let currentSlide = 0;
-
-    function showSlide(i: number) {
-      currentSlide = i;
-      slides.forEach((s, idx) => s.classList.toggle('is-active', idx === i));
-      dots.forEach((d, idx) => {
-        const active = idx === i;
-        d.classList.toggle('is-active', active);
-        d.setAttribute('aria-selected', String(active));
-      });
-    }
-
-    dots.forEach((d) =>
-      d.addEventListener('click', () => {
-        const idx = Number(d.getAttribute('data-slide') || '0');
-        showSlide(idx);
-      })
-    );
-
-    if (slides.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      window.setInterval(() => showSlide((currentSlide + 1) % slides.length), 6000);
-    }
-
     // 2. Live Bell Schedule Popover + Real-Time Europe/Kyiv Calculation
     const utilityDock = document.querySelector('.utility-dock');
     const bellToggle = document.getElementById('bell-toggle');
     const bellPopover = document.getElementById('bell-popover');
     const scheduleToggle = document.getElementById('schedule-toggle');
     const schedulePopover = document.getElementById('schedule-popover');
-    const dockDot = document.getElementById('dock-bell-dot');
     const dockHeadline = document.getElementById('dock-bell-headline');
     const dockSub = document.getElementById('dock-bell-sub');
     const popBadge = document.getElementById('bell-pop-badge');
@@ -569,8 +558,7 @@ const formatUkDate = (d: Date) =>
     function refreshDockBell() {
       if (!bellConfig) return;
       const status = computeBellStatus(bellConfig);
-      if (dockDot) dockDot.classList.toggle('is-idle', !status.isActiveLesson);
-      if (dockHeadline) dockHeadline.textContent = status.headline;
+      if (dockHeadline) dockHeadline.textContent = status.badgeText === 'Вихідний' ? 'Сьогодні вихідний' : status.pillText;
       if (dockSub) dockSub.textContent = status.subtitle;
       if (popBadge) popBadge.textContent = status.badgeText;
       if (popFill) popFill.style.width = `${status.progressPercent}%`;
@@ -635,6 +623,13 @@ const formatUkDate = (d: Date) =>
       }
     });
 
+    utilityDock?.addEventListener('focusout', (event) => {
+      if (event instanceof FocusEvent && event.relatedTarget instanceof Node && !utilityDock.contains(event.relatedTarget)) {
+        closeBellPopover();
+        closeSchedulePopover();
+      }
+    });
+
     // 3. News Filter Chips
     document.querySelectorAll('#news .chip').forEach((chip) => {
       chip.addEventListener('click', () => {
@@ -666,7 +661,7 @@ const formatUkDate = (d: Date) =>
     });
 
     // 5. Click-to-Load Video Modal
-    const videoModal = document.getElementById('video-modal');
+    const videoModal = document.querySelector<HTMLDialogElement>('#video-modal');
     const videoStage = document.getElementById('video-stage');
     const openVideoBtn = document.getElementById('open-video');
     const closeVideoBtn = document.getElementById('close-video');
@@ -717,16 +712,19 @@ const formatUkDate = (d: Date) =>
       }
 
       videoModal.classList.add('is-open');
+      videoModal.showModal();
       closeVideoBtn?.focus();
     }
 
     function closeVideoModal() {
       if (!videoModal || !videoStage) return;
+      videoModal.close();
       videoModal.classList.remove('is-open');
       videoStage.textContent = '';
       openVideoBtn?.focus();
     }
 
+    videoModal?.addEventListener('cancel', closeVideoModal);
     openVideoBtn?.addEventListener('click', openVideoModal);
     closeVideoBtn?.addEventListener('click', closeVideoModal);
     videoModal?.addEventListener('click', (e) => {
@@ -818,6 +816,8 @@ const formatUkDate = (d: Date) =>
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        if (bellPopover?.classList.contains('is-open')) bellToggle?.focus();
+        if (schedulePopover?.classList.contains('is-open')) scheduleToggle?.focus();
         closeBellPopover();
         closeSchedulePopover();
         if (videoModal?.classList.contains('is-open')) {

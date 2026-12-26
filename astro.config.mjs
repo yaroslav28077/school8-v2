@@ -5,6 +5,7 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://lubny-ukg.co.ua',
   output: 'static',
+  devToolbar: { enabled: false },
   trailingSlash: 'ignore',
   session: false,
   integrations: [sitemap()],
