@@ -23,6 +23,22 @@ cp .dev.vars.example .dev.vars
 npx wrangler dev
 ```
 
+## Перевірка публічних сторінок
+
+Запустіть `npm run dev -- --port 3000`. У другому терміналі з Python, Playwright та Chromium виконайте `python tests/design.py`. Для окремих перевірок можна додати аргументи `nav`, `hero` або `content`. Змінна `CHROMIUM` задає шлях до браузера. За замовчуванням використовується `/usr/bin/chromium`.
+
+Щоб перевірити стилі після `npm run build`, запустіть `python -m http.server 4316 --bind 127.0.0.1 --directory dist/client` та в іншому терміналі виконайте `SITE_URL=http://127.0.0.1:4316 python tests/design.py`. Перевірка охоплює статичні сторінки. Запити до зовнішніх сервісів заблоковано, форму звернення тест не надсилає.
+
+## Мініатюра гімназії
+
+Редагована сцена [design/campus.blend](design/campus.blend) створена у Blender 4.3.2. На кадрах 1, 7 та 13 камера показує три основні ракурси. Між ними є ще десять позицій для плавного повороту. Зображення для сайту лежать у `public/assets/campus/`. Для запуску Astro достатньо цих файлів.
+
+Щоб оновити мініатюру після редагування сцени, виконайте з кореня репозиторію команду нижче. Вона створить 13 WebP у вказаному каталозі та замінить файли з такими самими іменами.
+
+```bash
+blender -b design/campus.blend --python-exit-code 1 --python design/render.py -- public/assets/campus
+```
+
 ## Змінні середовища (Cloudflare Dashboard)
 
 - `PUBLIC_TURNSTILE_SITE_KEY` — публічний ключ віджета Turnstile (build-time).
