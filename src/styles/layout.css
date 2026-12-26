@@ -657,6 +657,11 @@ dialog::backdrop {
   min-width: 0;
 }
 
+.mnav-dir-main > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .mnav-dir-num {
   font-family: var(--font);
   font-weight: 800;
@@ -774,12 +779,13 @@ dialog::backdrop {
 
 .mnav-quick-row {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 
 .mnav-quick-btn {
   display: flex;
+  overflow-wrap: anywhere;
   align-items: center;
   justify-content: center;
   gap: 6px;
@@ -1260,6 +1266,21 @@ dialog::backdrop {
     display: none;
   }
 }
+@media (max-width: 420px) {
+  .mnav-quick-btn {
+    flex-direction: column;
+    gap: 3px;
+    padding: 7px 2px;
+    line-height: 1.22;
+  }
+  .mnav-appeal-cta {
+    text-align: center;
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+    padding: 5px;
+  }
+}
+
 @media (max-width: 360px) {
   .header-inner {
     padding-inline: 12px;
@@ -1269,6 +1290,9 @@ dialog::backdrop {
   }
   .mobile-menu-pill {
     padding-inline: 10px;
+  }
+  .mobile-menu-pill .svg-icon {
+    display: none;
   }
   .header-actions {
     gap: 3px;

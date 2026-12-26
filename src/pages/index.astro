@@ -542,11 +542,21 @@ const formatUkDate = (d: Date) =>
       scheduleToggle?.setAttribute('aria-expanded', 'false');
     }
 
+    // Popovers open upwards. Keep them clear of the sticky header when scrolled down.
+    function revealPanel(panel: HTMLElement | null) {
+      if (!panel) return;
+      const headerBottom = document.getElementById('site-header')?.getBoundingClientRect().bottom ?? 0;
+      if (panel.getBoundingClientRect().top < headerBottom || panel.getBoundingClientRect().bottom > innerHeight) {
+        panel.scrollIntoView({ block: 'nearest' });
+      }
+    }
+
     bellToggle?.addEventListener('click', (e) => {
       e.stopPropagation();
       closeSchedulePopover();
       const open = bellPopover?.classList.toggle('is-open') ?? false;
       bellToggle.setAttribute('aria-expanded', String(open));
+      if (open) revealPanel(bellPopover);
     });
 
     scheduleToggle?.addEventListener('click', (e) => {
@@ -554,6 +564,7 @@ const formatUkDate = (d: Date) =>
       closeBellPopover();
       const open = schedulePopover?.classList.toggle('is-open') ?? false;
       scheduleToggle.setAttribute('aria-expanded', String(open));
+      if (open) revealPanel(schedulePopover);
     });
 
     document.addEventListener('click', (e) => {
@@ -575,10 +586,11 @@ const formatUkDate = (d: Date) =>
     });
 
     // Show the filtered list as a single column when the leading story is excluded.
-    document.querySelectorAll('#news .chip').forEach((chip) => {
+    const newsFilters = document.querySelectorAll('#news [data-filter]');
+    newsFilters.forEach((chip) => {
       chip.addEventListener('click', () => {
         const cat = chip.getAttribute('data-filter') || 'all';
-        document.querySelectorAll('#news .chip').forEach((c) => {
+        newsFilters.forEach((c) => {
           const active = c === chip;
           c.classList.toggle('is-active', active);
           c.setAttribute('aria-pressed', String(active));

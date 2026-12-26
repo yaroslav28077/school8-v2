@@ -115,7 +115,7 @@
   position: absolute;
   pointer-events: none;
   width: 21%;
-  left: 29%;
+  left: 28%;
   top: 33%;
   transform: rotate(-36deg);
   color: #307c60;
@@ -289,6 +289,9 @@
   .hero-copy h1 {
     font-size: clamp(2.45rem, 12.5vw, 4.8rem);
   }
+  .hero-copy h1 span:last-child {
+    max-width: calc(100% - 0.73em);
+  }
   .hero-btns {
     gap: clamp(15px, 5vw, 30px);
     margin-top: clamp(27px, 7.1vw, 38px);
@@ -313,7 +316,7 @@
     top: 0;
   }
   .utility-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: 8px 3px;
     position: relative;
   }
@@ -327,6 +330,8 @@
     padding: 9px 3vw;
   }
   .utility-cell-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
     flex-direction: row;
     text-align: left;
     gap: 2.2vw;

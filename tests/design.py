@@ -26,12 +26,34 @@ def nav(page):
         assert desktop_visible != menu_visible, width
         assert width < 1181 or desktop_visible
         check_width(page)
+    page.set_viewport_size({"width": 320, "height": 640})
+    page.locator("#open-mobile-menu").click()
+    page.locator(".mnav-tool-btn.js-a11y-toggle").click()
+    assert page.locator(".mnav-quick-row").evaluate("(el) => el.scrollWidth <= el.clientWidth")
+    page.locator("#mnav-bell-trigger").click()
+    expect(page.locator("#bell-toggle")).to_be_focused()
+    expect(page.locator("#bell-popover")).to_be_visible()
+    page.keyboard.press("Escape")
+    page.locator(".header-actions .js-a11y-toggle").click()
     resize(page, 390)
     page.locator("#open-mobile-menu").click()
     expect(page.locator("#open-mobile-menu")).to_have_attribute("aria-expanded", "true")
+    for index in range(3):
+        section = page.locator(".js-mnav-drill").nth(index)
+        section.click()
+        expect(page.locator("#mnav-back-btn")).to_be_focused()
+        page.keyboard.press("Escape")
+        expect(page.locator("#mobile-nav-backdrop")).to_be_visible()
+        expect(section).to_be_focused()
+    # Some mobile browsers dismiss the dialog without a cancelable event.
+    page.locator("#mobile-nav-backdrop").evaluate("(el) => el.close()")
+    expect(page.locator("#open-mobile-menu")).to_have_attribute("aria-expanded", "false")
+    page.locator("#open-mobile-menu").click()
+    page.locator(".js-mnav-drill").first.click()
     resize(page, 1440)
     expect(page.locator("#open-mobile-menu")).to_have_attribute("aria-expanded", "false")
-    assert page.evaluate("document.body.style.overflow !== 'hidden'")
+    expect(page.locator(".brand")).to_be_focused()
+    assert page.evaluate("getComputedStyle(document.body).overflowY !== 'hidden'")
     assert "Onest" in page.evaluate("getComputedStyle(document.body).fontFamily")
     page.locator("#open-search").click()
     query = page.locator("#search-input")
@@ -62,10 +84,27 @@ def hero(page):
     expect(image).to_be_visible()
     assert image.evaluate("(i) => i.naturalWidth > 0")
     initial = image.get_attribute("src")
+    assert page.evaluate("""() => performance.getEntriesByType('resource')
+        .filter(r => r.name.includes('/assets/campus/')).length""") == 1
     next_view = model.locator("[data-next]")
-    page.emulate_media(reduced_motion="reduce")
+    resize(page, 390)
+    box = image.bounding_box()
+    x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x - 84, y, steps=6)
+    page.mouse.up()
+    expect(image).to_have_attribute("src", BASE + "/assets/campus/front.webp")
     next_view.click()
-    expect(image).not_to_have_attribute("src", initial)
+    expect(image).to_have_attribute("src", BASE + "/assets/campus/west.webp")
+    next_view.click()
+    expect(image).to_have_attribute("src", BASE + initial)
+    page.emulate_media(reduced_motion="reduce")
+    page.reload()
+    next_view.click()
+    expect(image).to_have_attribute("src", BASE + "/assets/campus/front.webp")
+    assert page.evaluate("""() => !performance.getEntriesByType('resource')
+        .some(r => r.name.includes('/assets/campus/frame-'))""")
     assert image.evaluate("(i) => i.getAnimations().length") == 0
     page.route("**/campus/*", lambda r: r.continue_() if r.request.url.endswith(initial) else r.abort())
     page.reload()
@@ -73,9 +112,13 @@ def hero(page):
     expect(model.locator('[role="status"]')).to_contain_text("Не вдалося")
     assert image.evaluate("(i) => i.naturalWidth > 0")
     page.unroute("**/campus/*")
-    for width in [390, 1440]:
+    page.reload()
+    for width in [320, 390, 768, 1440]:
         resize(page, width)
         check_width(page)
+        dock = page.locator(".utility-grid").bounding_box()
+        control = next_view.bounding_box()
+        assert control["y"] + control["height"] < dock["y"] and dock["x"] > 0, (width, dock)
         for key in ["schedule", "bell"]:
             button = page.locator("#" + key + "-toggle")
             button.click()
@@ -96,14 +139,20 @@ def content(page):
         expect(page.locator(f'main a[href="/{path}/"]').first).to_be_visible()
     page.locator('[data-year="2025"].year-tab').click()
     expect(page.locator("#docs-2025")).to_be_visible()
-    page.locator("#news .chip").last.click()
-    expect(page.locator("#news .chip").last).to_have_attribute("aria-pressed", "true")
+    docs = page.locator('#news [data-filter="docs"]')
+    docs.click()
+    for pressed in ("true", "false"):
+        page.locator("#fb-load-now").click()
+        expect(page.locator("#fb-load-now")).to_have_attribute("aria-expanded", pressed)
+        expect(docs).to_have_attribute("aria-pressed", "true")
+        expect(page.locator('.js-news-card:not([data-cat="docs"]):visible')).to_have_count(0)
+        expect(page.locator('.js-news-card[data-cat="docs"]').first).to_be_visible()
     page.goto(BASE + "/schedule/")
     expect(page.locator("#hub-bell-badge")).not_to_contain_text("натисніть", ignore_case=True)
     page.goto(BASE + "/appeal-success/")
     page.locator("#stay-here").click()
     expect(page.locator("#timer-label")).to_be_hidden()
-    page.goto(BASE + "/404/")
+    page.goto(BASE + "/404.html")
     page.locator("main button").click()
     expect(page.locator("#search-input")).to_be_focused()
     page.keyboard.press("Escape")
@@ -119,18 +168,29 @@ def content(page):
         page.keyboard.press("ArrowRight")
         expect(tabs.first).to_be_focused()
         expect(page.locator(".js-tab-panel").first).to_be_visible()
-    paths = ["/", "/schedule/", "/appeal/", "/appeal-success/", "/ostapenko/", "/404/"]
+    paths = ["/", "/schedule/", "/appeal/", "/appeal-success/", "/ostapenko/", "/404.html"]
     for file in (ROOT / "src/content/pages").glob("*.md"):
-        paths.append(next(x.split(":", 1)[1].strip().strip("\x27\x22") for x in file.read_text().splitlines() if x.startswith("permalink:")))
+        line = next(x for x in file.read_text().splitlines() if x.startswith("permalink:"))
+        paths.append(line.split(":", 1)[1].strip().strip('"').strip("'"))
     for path in paths:
         resize(page, 320)
-        response = page.goto(BASE+path)
-        assert response.ok or path == "/404/", path
+        response = page.goto(BASE + path)
+        assert response.ok or path == "/404.html", path
         expect(page.locator("h1").first).to_be_visible()
         page.evaluate("document.fonts.ready")
         for width in [320, 390, 768, 1280]:
             resize(page, width)
             check_width(page)
+    page.goto(BASE + "/")
+    resize(page, 320)
+    page.locator(".header-actions .js-a11y-toggle").click()
+    page.evaluate("document.documentElement.style.fontSize = '24px'")
+    check_width(page)
+    page.evaluate("document.documentElement.style.fontSize = ''")
+    page.locator("h1 span").last.evaluate("""(el) => {
+        el.firstChild.textContent = 'експериментальна';
+    }""")
+    check_width(page)
     print(len(paths), "public routes checked")
 
 

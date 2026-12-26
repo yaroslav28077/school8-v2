@@ -140,8 +140,8 @@ const initialBell = computeBellStatus(bellSchedule);
           <button
             type="button"
             class="mnav-tool-btn js-a11y-toggle"
-            aria-label="Версія для порушень зору"
-            title="Версія для порушень зору"
+            aria-label="Збільшити текст"
+            title="Збільшити текст"
             aria-pressed="false"
           >
             Аа
@@ -297,13 +297,15 @@ const initialBell = computeBellStatus(bellSchedule);
     }
 
     function closeMobileNav() {
+      if (backdrop.open) backdrop.close();
+      // A platform close can bypass cancel. Ignore stale events after a reopen.
+      if (!backdrop.classList.contains('is-open')) return;
       backdrop.classList.remove('is-open');
       rootLayer.inert = false;
       subLayer.inert = true;
       sheet.classList.remove('is-drilled');
       subLayer.setAttribute('aria-hidden', 'true');
       openBtn.setAttribute('aria-expanded', 'false');
-      backdrop.close();
       if (lastTrigger?.offsetWidth) lastTrigger.focus();
       else document.querySelector<HTMLElement>('.brand')?.focus();
     }
@@ -533,16 +535,16 @@ const initialBell = computeBellStatus(bellSchedule);
       searchInput.focus();
     });
 
-    bellTrigger?.addEventListener('click', () => {
+    bellTrigger?.addEventListener('click', (event) => {
+      event.stopPropagation();
       closeMobileNav();
       const dockBell = document.getElementById('bell-toggle');
-      const bellPopover = document.getElementById('bell-popover');
-      if (dockBell && bellPopover) {
-        dockBell.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        bellPopover.classList.add('is-open');
-        dockBell.setAttribute('aria-expanded', 'true');
+      if (dockBell) {
+        dockBell.focus({ preventScroll: true });
+        if (dockBell.getAttribute('aria-expanded') !== 'true') dockBell.click();
+        dockBell.scrollIntoView({ block: 'end' });
       } else {
-        window.location.href = '/schedule/';
+        window.location.href = '/schedule/#bells';
       }
     });
 
@@ -572,10 +574,19 @@ const initialBell = computeBellStatus(bellSchedule);
     window.matchMedia('(max-width: 1180px)').addEventListener('change', (event) => {
       if (!event.matches && backdrop.open) closeMobileNav();
     });
-    backdrop.addEventListener('cancel', (event) => {
+    backdrop.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !sheet.classList.contains('is-drilled')) return;
       event.preventDefault();
-      if (sheet.classList.contains('is-drilled')) backToRootLevel();
-      else closeMobileNav();
+      backToRootLevel();
+    });
+    backdrop.addEventListener('cancel', (event) => {
+      if (event.cancelable && sheet.classList.contains('is-drilled')) {
+        event.preventDefault();
+        backToRootLevel();
+      }
+    });
+    backdrop.addEventListener('close', () => {
+      if (!backdrop.open) closeMobileNav();
     });
   })();
 </script>

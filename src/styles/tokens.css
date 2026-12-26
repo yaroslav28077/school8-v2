@@ -157,7 +157,8 @@ body.a11y-mode .js-a11y-toggle {
   border-color: #0c352b !important;
 }
 
-.container {
+/* Shared defaults must also yield to page styles when Astro links this CSS last. */
+:where(.container) {
   width: 100%;
   max-width: var(--page);
   margin: 0 auto;
@@ -287,7 +288,7 @@ body.a11y-mode .js-a11y-toggle {
   max-width: 54ch;
 }
 
-.chips {
+:where(.chips) {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
