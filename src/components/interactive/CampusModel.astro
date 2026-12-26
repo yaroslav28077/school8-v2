@@ -2,7 +2,7 @@
   <img
     src="/assets/campus/entrance.webp"
     width="1536" height="960" fetchpriority="high" draggable="false"
-    alt="Мініатюра теракотового корпусу з білими пілястрами, березами та прапором України"
+    alt="Мініатюра гімназії з березами біля головного входу та довгим крилом актової зали"
   />
   <figcaption hidden>
     <button type="button" data-previous aria-label="Попередній ракурс">
@@ -18,10 +18,11 @@
 
 <script>
   // Three full resolution stills. The intermediate camera steps only load on demand.
+  // Zero-based positions correspond to markers 1, 7 and 25 in campus.blend.
   const views = [
-    { file: 'entrance', name: 'Вигляд справа' },
-    { file: 'front', name: 'Головний вхід' },
-    { file: 'west', name: 'Вигляд зліва' },
+    { frame: 0, file: 'entrance', name: 'Вигляд справа', alt: 'Мініатюра гімназії з березами біля головного входу та довгим крилом актової зали' },
+    { frame: 6, file: 'front', name: 'Головний вхід', alt: 'Головний вхід до гімназії з навісом і трьома вікнами над дверима' },
+    { frame: 24, file: 'west', name: 'Шкільне подвір’я', alt: 'Шкільне подвір’я з актовою залою ліворуч і двома входами по центру' },
   ];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -31,6 +32,7 @@
     const status = model.querySelector<HTMLElement>('[role=status]')!;
     controls.hidden = false;
     let selected = 0;
+    let settled = 0;
     let frame = 0;
     let request = 0;
     const frames = new Map<number, HTMLImageElement>([[0, picture.cloneNode() as HTMLImageElement]]);
@@ -39,7 +41,7 @@
       let img = frames.get(step);
       if (!img) {
         img = new Image();
-        const name = views[step / 6]?.file ?? 'frame-' + step;
+        const name = views.find((view) => view.frame === step)?.file ?? 'frame-' + step;
         img.src = '/assets/campus/' + name + '.webp';
         frames.set(step, img);
         img.onerror = () => frames.delete(step);
@@ -51,7 +53,7 @@
       const id = ++request;
       selected = (selected + delta + views.length) % views.length;
       const start = frame;
-      const end = selected * 6;
+      const end = views[selected].frame;
       const dest = load(end);
       const still = reduced.matches || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
       if (!still) {
@@ -61,18 +63,19 @@
         await dest.decode();
       } catch {
         if (id !== request) return;
-        selected = Math.round(frame / 6);
+        selected = settled;
+        frame = views[settled].frame;
+        picture.src = load(frame).src;
         status.textContent = 'Не вдалося завантажити ракурс. Спробуйте ще раз.';
         status.classList.remove('sr-only');
         return;
       }
       if (id !== request) return;
       status.classList.add('sr-only');
-      status.textContent = views[selected].name;
       const began = performance.now();
       function advance(now: number) {
         if (id !== request) return;
-        const duration = Math.abs(end - start) <= 6 ? 235 : 360;
+        const duration = Math.abs(end - start) <= 6 ? 235 : 550;
         const t = still || reduced.matches ? 1 : Math.min(1, (now - began) / duration);
         const step = Math.round(start + (end - start) * (1 - Math.cos(Math.PI * t)) / 2);
         const next = frames.get(step);
@@ -80,7 +83,13 @@
           picture.src = next.src;
           frame = step;
         }
-        if (t < 1) requestAnimationFrame(advance);
+        if (t < 1) {
+          requestAnimationFrame(advance);
+        } else {
+          settled = selected;
+          picture.alt = views[settled].alt;
+          status.textContent = views[settled].name;
+        }
       }
       advance(began);
     }
