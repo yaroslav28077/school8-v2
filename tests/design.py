@@ -98,7 +98,7 @@ def hero(page):
     next_view.click()
     expect(image).to_have_attribute("src", BASE + "/assets/campus/west.webp")
     expect(model.locator('[role="status"]')).to_contain_text("подвір’я")
-    expect(image).to_have_attribute("alt", "Шкільне подвір’я з актовою залою ліворуч і двома входами по центру")
+    expect(image).to_have_attribute("alt", "Шкільне подвір’я. Крайнє ліве крило — актова зала із зовнішніми сходами. По центру два входи.")
     assert page.evaluate("""() => performance.getEntriesByType('resource')
         .some(r => r.name.includes('/assets/campus/frame-23.webp'))""")
     next_view.click()
