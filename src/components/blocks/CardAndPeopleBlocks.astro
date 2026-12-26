@@ -207,7 +207,7 @@ function shouldShowHeading(title?: string) {
           <span class="staff-role-pill">Президент учнівського самоврядування</span>
           <h3 class="blk-heading">{block.president_name}</h3>
           {block.president_quote && (
-            <blockquote style="font-family:'Lora',Georgia,serif;font-style:italic;font-size:1.12rem;color:var(--pine-900);border-left:3px solid var(--brass-500);padding-left:16px;">
+            <blockquote style="font-family:Georgia,serif;font-style:italic;font-size:1.12rem;color:var(--pine-900);border-left:3px solid var(--brass-500);padding-left:16px;">
               «{block.president_quote}»
             </blockquote>
           )}
@@ -258,7 +258,7 @@ function shouldShowHeading(title?: string) {
                   {stripEmoji(c.badge_text)}
                 </span>
               )}
-              <h3 style="font-family:'Manrope',sans-serif;font-weight:800;font-size:1.18rem;">
+              <h3 style="font-family:var(--font);font-weight:800;font-size:1.18rem;">
                 {stripEmoji(c.title)}
               </h3>
               {c.subtitle && <p style="font-size:0.88rem;color:#C9DAD1;margin-top:4px;">{stripEmoji(c.subtitle)}</p>}

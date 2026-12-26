@@ -38,10 +38,15 @@ def nav(page):
     expect(query).to_be_focused()
     query.fill("розклад")
     expect(page.locator("#search-results a").first).to_be_visible()
+    resize(page, 320)
+    assert page.locator(".search-modal").evaluate("(el) => el.scrollWidth <= el.clientWidth")
     page.keyboard.press("Escape")
     expect(page.locator("#open-search")).to_be_focused()
     page.locator(".header-actions .js-a11y-toggle").click()
     assert page.locator("body.a11y-mode").count() == 1
+    for width in [320, 390, 741, 1181, 1440]:
+        resize(page, width)
+        check_width(page)
     page.locator(".header-actions .js-a11y-toggle").click()
     trigger = page.locator(".main-nav .js-menu-btn").first
     trigger.click()
@@ -93,9 +98,30 @@ def content(page):
     expect(page.locator("#docs-2025")).to_be_visible()
     page.locator("#news .chip").last.click()
     expect(page.locator("#news .chip").last).to_have_attribute("aria-pressed", "true")
+    page.goto(BASE + "/schedule/")
+    expect(page.locator("#hub-bell-badge")).not_to_contain_text("натисніть", ignore_case=True)
+    page.goto(BASE + "/appeal-success/")
+    page.locator("#stay-here").click()
+    expect(page.locator("#timer-label")).to_be_hidden()
+    page.goto(BASE + "/404/")
+    page.locator("main button").click()
+    expect(page.locator("#search-input")).to_be_focused()
+    page.keyboard.press("Escape")
+    expect(page.locator("main button")).to_be_focused()
+    for section in ["finances", "programs-primary", "scientific-works"]:
+        page.goto(f"{BASE}/{section}/")
+        tabs = page.locator(".js-tab-btn")
+        tabs.first.focus()
+        page.keyboard.press("End")
+        expect(tabs.last).to_be_focused()
+        expect(tabs.last).to_have_attribute("aria-selected", "true")
+        expect(page.locator(".js-tab-panel").last).to_be_visible()
+        page.keyboard.press("ArrowRight")
+        expect(tabs.first).to_be_focused()
+        expect(page.locator(".js-tab-panel").first).to_be_visible()
     paths = ["/", "/schedule/", "/appeal/", "/appeal-success/", "/ostapenko/", "/404/"]
     for file in (ROOT / "src/content/pages").glob("*.md"):
-        paths.append(next(x.split(":",1)[1].strip() for x in file.read_text().splitlines() if x.startswith("permalink:")))
+        paths.append(next(x.split(":", 1)[1].strip().strip("\x27\x22") for x in file.read_text().splitlines() if x.startswith("permalink:")))
     for path in paths:
         resize(page, 320)
         response = page.goto(BASE+path)

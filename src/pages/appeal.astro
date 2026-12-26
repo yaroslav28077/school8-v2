@@ -68,17 +68,17 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
             <div class="form-grid-2">
               <div class="v2-field">
                 <label for="name">Ім'я та прізвище *</label>
-                <input id="name" name="name" type="text" required placeholder="Іван Іваненко" />
+                <input id="name" name="name" type="text" autocomplete="name" required placeholder="Іван Іваненко" />
               </div>
               <div class="v2-field">
                 <label for="phone">Телефон</label>
-                <input id="phone" name="phone" type="tel" placeholder="+38 (0__) ___-__-__" />
+                <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+38 (0__) ___-__-__" />
               </div>
             </div>
 
             <div class="v2-field">
-              <label for="email">Email для зворотного зв'язку *</label>
-              <input id="email" name="email" type="email" required placeholder="example@email.com" />
+              <label for="email">Електронна пошта для відповіді *</label>
+              <input id="email" name="email" type="email" autocomplete="email" required placeholder="example@email.com" />
             </div>
 
             <div class="v2-field">

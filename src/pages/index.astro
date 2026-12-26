@@ -157,7 +157,7 @@ const formatUkDate = (d: Date) =>
               </svg>
               <span>
                 Дзвінки
-                <span id="dock-bell-headline" class="bell-sub">{initialBell.badgeText === 'Вихідний' ? 'Сьогодні вихідний' : initialBell.pillText}</span>
+                <span id="dock-bell-headline" class="bell-sub">{initialBell.pillText}</span>
               </span>
             </span>
             <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -177,7 +177,7 @@ const formatUkDate = (d: Date) =>
                 style={`width: ${initialBell.progressPercent}%`}
               />
             </div>
-            <p id="dock-bell-sub">{initialBell.subtitle}</p>
+            <p id="dock-bell-sub">{initialBell.subtitle || "Розклад на навчальний день"}</p>
             <ul id="bell-list" class="bell-list tabular">
               {
                 bellSchedule.lessons.map((lesson) => {
@@ -242,47 +242,45 @@ const formatUkDate = (d: Date) =>
     <div class="container">
       <div class="section-head">
         <div>
-          <h2>Новини та життя гімназії</h2>
-          <p class="section-lead">Жива стрічка дописів з офіційної сторінки Facebook та ключові оголошення гімназії.</p>
+          <h2>Життя гімназії</h2>
         </div>
-        <div class="chips" role="tablist" aria-label="Фільтр новин">
-          <button type="button" class="chip is-active" data-filter="all" aria-selected="true">Усі</button>
-          <button type="button" class="chip" data-filter="events" aria-selected="false">Події</button>
-          <button type="button" class="chip" data-filter="study" aria-selected="false">Навчання</button>
-          <button type="button" class="chip" data-filter="docs" aria-selected="false">Документи</button>
+        <div class="chips" role="group" aria-label="Фільтр новин">
+          <button type="button" class="chip is-active" data-filter="all" aria-pressed="true">Усі</button>
+          <button type="button" class="chip" data-filter="events" aria-pressed="false">Події</button>
+          <button type="button" class="chip" data-filter="study" aria-pressed="false">Навчання</button>
+          <button type="button" class="chip" data-filter="docs" aria-pressed="false">Документи</button>
         </div>
       </div>
 
       <div class="news-spread">
+        {leadNews && (
+          <article class="news-lead-card js-news-card" data-cat={leadNews.data.category}>
+            <div class="news-lead-media">
+              <img src={leadNews.data.image} alt="" width="720" height="480" loading="lazy" />
+            </div>
+            <div class="news-lead-body">
+              <div>
+                <span class="cat-pill">{leadNews.data.categoryLabel}</span>
+                <h3>{leadNews.data.title}</h3>
+                <p>{leadNews.data.excerpt}</p>
+              </div>
+              <div class="news-meta tabular">
+                <time datetime={leadNews.data.date.toISOString().slice(0, 10)}>
+                  {formatUkDate(leadNews.data.date)}
+                </time>
+                <a href={leadNews.data.linkUrl} class="link-inline">
+                  {leadNews.data.linkLabel || 'Читати детальніше'}
+                </a>
+              </div>
+            </div>
+          </article>
+        )}
         <div class="news-editorial-col">
-          {leadNews && (
-            <article class="news-lead-card js-news-card" data-cat={leadNews.data.category}>
-              <div class="news-lead-media">
-                <img src={leadNews.data.image} alt={leadNews.data.title} loading="lazy" />
-              </div>
-              <div class="news-lead-body">
-                <div>
-                  <span class="cat-pill">{leadNews.data.categoryLabel}</span>
-                  <h3>{leadNews.data.title}</h3>
-                  <p>{leadNews.data.excerpt}</p>
-                </div>
-                <div class="news-meta tabular">
-                  <time datetime={leadNews.data.date.toISOString().slice(0, 10)}>
-                    {formatUkDate(leadNews.data.date)}
-                  </time>
-                  <a href={leadNews.data.linkUrl} class="link-inline">
-                    {leadNews.data.linkLabel || 'Читати детальніше'}
-                  </a>
-                </div>
-              </div>
-            </article>
-          )}
-
           {sideNews.map((item) => (
             <a href={item.data.linkUrl} class="news-mini-card js-news-card" data-cat={item.data.category}>
-              <img src={item.data.image} alt={item.data.title} loading="lazy" />
+              <img src={item.data.image} alt="" width="240" height="180" loading="lazy" />
               <div>
-                <h4>{item.data.title}</h4>
+                <h3>{item.data.title}</h3>
                 <p>{item.data.excerpt}</p>
                 <time class="tabular" datetime={item.data.date.toISOString().slice(0, 10)}>
                   {formatUkDate(item.data.date)}
@@ -292,63 +290,20 @@ const formatUkDate = (d: Date) =>
           ))}
         </div>
 
-        <aside class="fb-feed-card" aria-label="Офіційна стрічка Facebook гімназії">
-          <div class="fb-feed-head">
-            <div class="fb-feed-brand">
-              <span class="fb-feed-dot" aria-hidden="true"></span>
-              <svg class="svg-icon fb-brand-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-              </svg>
-              <div>
-                <strong>Facebook гімназії</strong>
-                <span>Офіційна стрічка подій</span>
-              </div>
-            </div>
-            <a
-              href={site.facebookUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="fb-open-link"
-            >
-              <span>Відкрити</span>
-              <svg class="svg-icon" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M7 17 17 7M7 7h10v10" />
-              </svg>
-            </a>
-          </div>
-
-          <div
-            id="fb-feed-stage"
-            class="fb-feed-stage"
-            data-fb-url={site.facebookUrl}
-          >
-            <div id="fb-feed-skeleton" class="fb-feed-skeleton">
-              <div class="fb-skel-lines" aria-hidden="true">
-                <span class="fb-skel-bar is-short"></span>
-                <span class="fb-skel-bar"></span>
-                <span class="fb-skel-box"></span>
-                <span class="fb-skel-bar"></span>
-              </div>
-              <p class="fb-skel-note">Завантаження стрічки Facebook…</p>
-              <button type="button" id="fb-load-now" class="btn-outline">
-                Завантажити зараз
-              </button>
-            </div>
-          </div>
-
-          <div class="fb-feed-foot">
-            <span>Не відображається через блокувальник реклами?</span>
-            <a
-              href={site.facebookUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="link-inline"
-            >
-              Перейти на Facebook
-            </a>
-          </div>
-        </aside>
       </div>
+      <p hidden id="no-news" role="status">У цій категорії поки немає новин.</p>
+      <aside class="fb-feed-card" aria-label="Facebook гімназії">
+        <div class="fb-feed-head">
+          <a href={site.facebookUrl} target="_blank" rel="noopener noreferrer" class="link-inline">
+            Facebook гімназії
+            <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+          </a>
+          <button type="button" id="fb-load-now" class="chip" aria-expanded="false" aria-controls="fb-feed-stage">
+            Показати стрічку
+          </button>
+        </div>
+        <div id="fb-feed-stage" data-fb-url={site.facebookUrl} hidden></div>
+      </aside>
     </div>
   </section>
 
@@ -358,7 +313,6 @@ const formatUkDate = (d: Date) =>
       <div class="section-head">
         <div>
           <h2>Відкритість та документи</h2>
-          <p class="section-lead">Уся обов'язкова звітність закладу відсортована за роками, без довгих простирадл.</p>
         </div>
       </div>
 
@@ -366,9 +320,9 @@ const formatUkDate = (d: Date) =>
         <div class="director-card">
           <div>
             <div class="director-top">
-              <img src="/assets/img/director.jpg" alt={`Директор — ${site.name}`} loading="lazy" />
+              <img src="/assets/img/director.jpg" width="106" height="126" alt={`Директор — ${site.name}`} loading="lazy" />
               <div>
-                <h3>Слово директора та команда</h3>
+                <h3><a href="/director/">Слово директора</a></h3>
                 <span>Управління гімназією</span>
               </div>
             </div>
@@ -383,10 +337,10 @@ const formatUkDate = (d: Date) =>
         <div class="docs-panel">
           <div class="docs-head">
             <h3>Прозорість і фінанси</h3>
-            <div class="year-tabs tabular" role="tablist" aria-label="Рік документів">
-              <button type="button" class="year-tab is-active" data-year="2026" aria-selected="true">2026</button>
-              <button type="button" class="year-tab" data-year="2025" aria-selected="false">2025</button>
-              <button type="button" class="year-tab" data-year="2024" aria-selected="false">2024</button>
+            <div class="year-tabs tabular" role="group" aria-label="Рік документів">
+              <button type="button" class="year-tab is-active" data-year="2026" aria-pressed="true">2026</button>
+              <button type="button" class="year-tab" data-year="2025" aria-pressed="false">2025</button>
+              <button type="button" class="year-tab" data-year="2024" aria-pressed="false">2024</button>
             </div>
           </div>
 
@@ -521,13 +475,14 @@ const formatUkDate = (d: Date) =>
     <div class="video-modal">
       <div class="video-modal-bar">
         <span>{site.videoTour.title}</span>
-        <button type="button" id="close-video" style="color:#FFFFFF;padding:4px;" aria-label="Закрити відео">
+        <button type="button" id="close-video" aria-label="Закрити відео">
           <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M18 6 6 18M6 6l12 12" />
           </svg>
         </button>
       </div>
       <div id="video-stage" class="video-stage"></div>
+      <p class="video-caption">{site.videoTour.caption} {site.heroDescription}</p>
     </div>
   </dialog>
 </BaseLayout>
@@ -536,7 +491,7 @@ const formatUkDate = (d: Date) =>
   import { computeBellStatus, type BellScheduleConfig } from '../lib/bellSchedule';
 
   (function () {
-    // 2. Live Bell Schedule Popover + Real-Time Europe/Kyiv Calculation
+    // School day in the configured time zone.
     const utilityDock = document.querySelector('.utility-dock');
     const bellToggle = document.getElementById('bell-toggle');
     const bellPopover = document.getElementById('bell-popover');
@@ -558,8 +513,8 @@ const formatUkDate = (d: Date) =>
     function refreshDockBell() {
       if (!bellConfig) return;
       const status = computeBellStatus(bellConfig);
-      if (dockHeadline) dockHeadline.textContent = status.badgeText === 'Вихідний' ? 'Сьогодні вихідний' : status.pillText;
-      if (dockSub) dockSub.textContent = status.subtitle;
+      if (dockHeadline) dockHeadline.textContent = status.pillText;
+      if (dockSub) dockSub.textContent = status.subtitle || 'Розклад на навчальний день';
       if (popBadge) popBadge.textContent = status.badgeText;
       if (popFill) popFill.style.width = `${status.progressPercent}%`;
 
@@ -577,23 +532,14 @@ const formatUkDate = (d: Date) =>
     refreshDockBell();
     window.setInterval(refreshDockBell, 30000);
 
-    function syncDockZIndex() {
-      const anyOpen =
-        Boolean(bellPopover?.classList.contains('is-open')) ||
-        Boolean(schedulePopover?.classList.contains('is-open'));
-      utilityDock?.classList.toggle('has-open-popover', anyOpen);
-    }
-
     function closeBellPopover() {
       bellPopover?.classList.remove('is-open');
       bellToggle?.setAttribute('aria-expanded', 'false');
-      syncDockZIndex();
     }
 
     function closeSchedulePopover() {
       schedulePopover?.classList.remove('is-open');
       scheduleToggle?.setAttribute('aria-expanded', 'false');
-      syncDockZIndex();
     }
 
     bellToggle?.addEventListener('click', (e) => {
@@ -601,7 +547,6 @@ const formatUkDate = (d: Date) =>
       closeSchedulePopover();
       const open = bellPopover?.classList.toggle('is-open') ?? false;
       bellToggle.setAttribute('aria-expanded', String(open));
-      syncDockZIndex();
     });
 
     scheduleToggle?.addEventListener('click', (e) => {
@@ -609,7 +554,6 @@ const formatUkDate = (d: Date) =>
       closeBellPopover();
       const open = schedulePopover?.classList.toggle('is-open') ?? false;
       scheduleToggle.setAttribute('aria-expanded', String(open));
-      syncDockZIndex();
     });
 
     document.addEventListener('click', (e) => {
@@ -630,29 +574,31 @@ const formatUkDate = (d: Date) =>
       }
     });
 
-    // 3. News Filter Chips
+    // Show the filtered list as a single column when the leading story is excluded.
     document.querySelectorAll('#news .chip').forEach((chip) => {
       chip.addEventListener('click', () => {
         const cat = chip.getAttribute('data-filter') || 'all';
         document.querySelectorAll('#news .chip').forEach((c) => {
           const active = c === chip;
           c.classList.toggle('is-active', active);
-          c.setAttribute('aria-selected', String(active));
+          c.setAttribute('aria-pressed', String(active));
         });
+        const empty = document.getElementById('no-news');
         document.querySelectorAll('.js-news-card').forEach((card) => {
           card.classList.toggle('is-hidden', cat !== 'all' && card.getAttribute('data-cat') !== cat);
         });
+        if (empty) empty.hidden = !!document.querySelector('.js-news-card:not(.is-hidden)');
       });
     });
 
-    // 4. Year Tabs in Openness
+    // Filter documents by year.
     document.querySelectorAll('.year-tab').forEach((tab) => {
       tab.addEventListener('click', () => {
         const year = tab.getAttribute('data-year');
         document.querySelectorAll('.year-tab').forEach((t) => {
           const active = t === tab;
           t.classList.toggle('is-active', active);
-          t.setAttribute('aria-selected', String(active));
+          t.setAttribute('aria-pressed', String(active));
         });
         document.querySelectorAll('.docs-list').forEach((list) => {
           list.classList.toggle('is-active', list.id === 'docs-' + year);
@@ -660,7 +606,7 @@ const formatUkDate = (d: Date) =>
       });
     });
 
-    // 5. Click-to-Load Video Modal
+    // Load the school tour on demand.
     const videoModal = document.querySelector<HTMLDialogElement>('#video-modal');
     const videoStage = document.getElementById('video-stage');
     const openVideoBtn = document.getElementById('open-video');
@@ -731,7 +677,7 @@ const formatUkDate = (d: Date) =>
       if (e.target === videoModal) closeVideoModal();
     });
 
-    // 6. Lazy-Loaded Facebook Page Plugin Iframe (zero JS SDK bloat)
+    // Load Facebook only when a visitor requests it.
     const fbStage = document.getElementById('fb-feed-stage');
     const fbLoadBtn = document.getElementById('fb-load-now');
     const fbUrl = fbStage?.getAttribute('data-fb-url') || '';
@@ -773,34 +719,22 @@ const formatUkDate = (d: Date) =>
       iframe.referrerPolicy = 'strict-origin-when-cross-origin';
       iframe.allow = 'autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share';
       iframe.src = buildFbPluginUrl(width, height);
-      iframe.addEventListener('load', () => {
-        fbStage.classList.add('is-loaded');
-      });
 
       fbIframe = iframe;
       fbStage.appendChild(iframe);
     }
 
-    fbLoadBtn?.addEventListener('click', mountFacebookFeed);
-
-    if (fbStage && 'IntersectionObserver' in window) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          if (entries.some((entry) => entry.isIntersecting)) {
-            mountFacebookFeed();
-            observer.disconnect();
-          }
-        },
-        { rootMargin: '260px 0px' }
-      );
-      observer.observe(fbStage);
-    } else {
-      mountFacebookFeed();
-    }
+    fbLoadBtn?.addEventListener('click', () => {
+      if (!fbStage) return;
+      fbStage.hidden = !fbStage.hidden;
+      fbLoadBtn.setAttribute('aria-expanded', String(!fbStage.hidden));
+      fbLoadBtn.textContent = fbStage.hidden ? 'Показати стрічку' : 'Сховати стрічку';
+      if (!fbStage.hidden) mountFacebookFeed();
+    });
 
     let fbResizeTimer: number | undefined;
     window.addEventListener('resize', () => {
-      if (!fbIframe || !fbStage) return;
+      if (!fbIframe || !fbStage || fbStage.hidden) return;
       window.clearTimeout(fbResizeTimer);
       fbResizeTimer = window.setTimeout(() => {
         if (!fbIframe) return;

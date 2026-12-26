@@ -68,7 +68,10 @@ function shouldShowHeading(title?: string) {
             <button
               type="button"
               class:list={['tab-btn', 'js-tab-btn', { 'is-active': idx === 0 }]}
-              data-tab-target={`tabs-docs-${blockIndex}-${idx}`}
+              role="tab"
+              id={`tab-tabs-docs-${blockIndex}-${idx}`}
+              tabindex={idx === 0 ? 0 : -1}
+              aria-controls={`tabs-docs-${blockIndex}-${idx}`}
               aria-selected={idx === 0 ? 'true' : 'false'}
             >
               {tab.year}
@@ -85,6 +88,8 @@ function shouldShowHeading(title?: string) {
 
       {(block.tabs || []).map((tab: any, idx: number) => (
         <div
+          role="tabpanel"
+          aria-labelledby={`tab-tabs-docs-${blockIndex}-${idx}`}
           id={`tabs-docs-${blockIndex}-${idx}`}
           class:list={['tab-panel', 'js-tab-panel', { 'is-active': idx === 0 }]}
         >
@@ -131,7 +136,10 @@ function shouldShowHeading(title?: string) {
             <button
               type="button"
               class:list={['tab-btn', 'js-tab-btn', { 'is-active': idx === 0 }]}
-              data-tab-target={`finance-${blockIndex}-${idx}`}
+              role="tab"
+              id={`tab-finance-${blockIndex}-${idx}`}
+              tabindex={idx === 0 ? 0 : -1}
+              aria-controls={`finance-${blockIndex}-${idx}`}
               aria-selected={idx === 0 ? 'true' : 'false'}
             >
               {tab.year}
@@ -148,6 +156,8 @@ function shouldShowHeading(title?: string) {
 
       {(block.tabs || []).map((tab: any, idx: number) => (
         <div
+          role="tabpanel"
+          aria-labelledby={`tab-finance-${blockIndex}-${idx}`}
           id={`finance-${blockIndex}-${idx}`}
           class:list={['tab-panel', 'js-tab-panel', { 'is-active': idx === 0 }]}
         >
@@ -263,7 +273,10 @@ function shouldShowHeading(title?: string) {
             <button
               type="button"
               class:list={['tab-btn', 'js-tab-btn', { 'is-active': idx === 0 }]}
-              data-tab-target={`programs-${blockIndex}-${idx}`}
+              role="tab"
+              id={`tab-programs-${blockIndex}-${idx}`}
+              tabindex={idx === 0 ? 0 : -1}
+              aria-controls={`programs-${blockIndex}-${idx}`}
               aria-selected={idx === 0 ? 'true' : 'false'}
             >
               {tab.tab_name}
@@ -280,6 +293,8 @@ function shouldShowHeading(title?: string) {
 
       {(block.tabs || []).map((tab: any, idx: number) => (
         <div
+          role="tabpanel"
+          aria-labelledby={`tab-programs-${blockIndex}-${idx}`}
           id={`programs-${blockIndex}-${idx}`}
           class:list={['tab-panel', 'js-tab-panel', { 'is-active': idx === 0 }]}
         >

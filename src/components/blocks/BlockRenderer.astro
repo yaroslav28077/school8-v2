@@ -82,16 +82,31 @@ const PROCESS_TYPES = new Set([
   (function () {
     // 1. Tab switching for tabs_docs_block, finance_block, programs_block
     document.querySelectorAll('.js-tabs-scope').forEach((scope) => {
-      const tabBtns = scope.querySelectorAll('.js-tab-btn');
+      const tabBtns = scope.querySelectorAll<HTMLButtonElement>('.js-tab-btn');
       const panels = scope.querySelectorAll('.js-tab-panel');
       const filterInput = scope.querySelector('.js-scope-filter') as HTMLInputElement | null;
 
-      tabBtns.forEach((btn) => {
+      tabBtns.forEach((btn, index) => {
+        btn.addEventListener('keydown', (event) => {
+          const count = tabBtns.length;
+          let next: number;
+          switch (event.key) {
+            case 'Home': next = 0; break;
+            case 'End': next = count - 1; break;
+            case 'ArrowRight': next = (index + 1) % count; break;
+            case 'ArrowLeft': next = (index + count - 1) % count; break;
+            default: return;
+          }
+          event.preventDefault();
+          tabBtns[next].focus();
+          tabBtns[next].click();
+        });
         btn.addEventListener('click', () => {
-          const targetId = btn.getAttribute('data-tab-target');
+          const targetId = btn.getAttribute('aria-controls');
           tabBtns.forEach((b) => {
             const active = b === btn;
             b.classList.toggle('is-active', active);
+            b.tabIndex = active ? 0 : -1;
             b.setAttribute('aria-selected', String(active));
           });
           panels.forEach((panel) => {

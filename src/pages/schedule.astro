@@ -15,7 +15,7 @@ const initialBell = computeBellStatus(bellSchedule);
 >
   <PageHero
     title="Розклад уроків і дзвінків"
-    description="Оберіть вікову групу класів для перегляду актуального розкладу уроків або перевірте поточний урок за дзвінками гімназії."
+    description="Оберіть класи, щоб відкрити розклад уроків. Нижче можна перевірити час дзвінків."
     parentSection="Освітній процес"
   />
 
@@ -31,7 +31,7 @@ const initialBell = computeBellStatus(bellSchedule);
                 <path d="M8 2v4M16 2v4M3 10h18" />
               </svg>
             </div>
-            <h2>Початкова школа (1–4 класи)</h2>
+            <h2>Початкова школа</h2>
             <p>
               Розклад уроків за програмою НУШ, графік дзвінків для 1–2 та 3–4 класів і посилання на актуальні таблиці класів.
             </p>
@@ -50,7 +50,7 @@ const initialBell = computeBellStatus(bellSchedule);
                 <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
               </svg>
             </div>
-            <h2>Середня школа (5–9 класи)</h2>
+            <h2>Середня школа</h2>
             <p>
               Розклад занять основної школи (5–8 класи НУШ та 9 клас), розклад дзвінків і перехід до навчальних програм.
             </p>
@@ -74,7 +74,7 @@ const initialBell = computeBellStatus(bellSchedule);
           <div class="schedule-bell-head">
             <div>
               <h2>Розклад дзвінків</h2>
-              <p class="schedule-bell-note">Час вказано за київським часом (Europe/Kyiv) для стандартного навчального дня.</p>
+              <p class="schedule-bell-note">Стандартний навчальний день за київським часом.</p>
             </div>
             <div class="schedule-bell-status tabular">
               <span
@@ -82,7 +82,7 @@ const initialBell = computeBellStatus(bellSchedule);
                 class:list={['schedule-bell-dot', { 'is-idle': !initialBell.isActiveLesson }]}
                 aria-hidden="true"
               />
-              <span id="hub-bell-badge">{initialBell.headline} · {initialBell.subtitle}</span>
+              <span id="hub-bell-badge">{[initialBell.headline, initialBell.subtitle].filter(Boolean).join(' · ')}</span>
             </div>
           </div>
 
@@ -147,7 +147,7 @@ const initialBell = computeBellStatus(bellSchedule);
       if (!bellConfig) return;
       const status = computeBellStatus(bellConfig);
       if (dot) dot.classList.toggle('is-idle', !status.isActiveLesson);
-      if (badge) badge.textContent = `${status.headline} · ${status.subtitle}`;
+      if (badge) badge.textContent = [status.headline, status.subtitle].filter(Boolean).join(' · ');
       if (fill) fill.style.width = `${status.progressPercent}%`;
 
       rows.forEach((row) => {

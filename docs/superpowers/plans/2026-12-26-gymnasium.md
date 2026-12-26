@@ -30,9 +30,9 @@ Preserve content, destinations, current CMS and external service contracts. Keep
 
 **Interface** — Retain the current header triggers and CMS menuItems. The desktop navigation and #open-mobile-menu have mutually exclusive visibility.
 
-- [ ] Add and run the navigation test before changing the layout. Require `assert desktop_visible != menu_visible`, local Onest and an unlocked page after changing from 390 to 1440 with the menu open.
-- [ ] Bundle the font and license, style header and footer, adjust focus and resize handling, and check search and accessibility mode.
-- [ ] Run `python tests/design.py nav` against port 3000. Require no assertion failures. Commit the checked changes by path.
+- [x] Add and run the navigation test before changing the layout. Require `assert desktop_visible != menu_visible`, local Onest and an unlocked page after changing from 390 to 1440 with the menu open.
+- [x] Bundle the font and license, style header and footer, adjust focus and resize handling, and check search and accessibility mode.
+- [x] Run `python tests/design.py nav` against port 3000. Require no assertion failures. Commit the checked changes by path.
 
 ### Task 2 • Main entrance
 
@@ -40,10 +40,10 @@ Preserve content, destinations, current CMS and external service contracts. Keep
 
 **Interface** — CampusModel renders with no props. Keep #open-video, #bell-toggle, #schedule-toggle and the configured school destinations. Provide real buttons for different angles.
 
-- [ ] Add and run the hero test against the old hero. Require `assert image.evaluate('(i) => i.naturalWidth > 0')` even when a secondary view is blocked. Verify switching under reduced motion.
-- [ ] Render wider wings, a more accurate entrance and birches in Blender. Encode local WebP views. Serve the initial view without waiting on scripts and swap only after successful loading.
-- [ ] Rebuild the hero and quick links. Keep the title, admission, video, diary, bell and schedule actions usable without scrolling through effects.
-- [ ] Run `python tests/design.py hero` and inspect screenshots at 390 and 1440. Commit changed paths.
+- [x] Add and run the hero test against the old hero. Require `assert image.evaluate('(i) => i.naturalWidth > 0')` even when a secondary view is blocked. Verify switching under reduced motion.
+- [x] Render wider wings, a more accurate entrance and birches in Blender. Encode local WebP views. Serve the initial view without waiting on scripts and swap only after successful loading.
+- [x] Rebuild the hero and quick links. Keep the title, admission, video, diary, bell and schedule actions usable without scrolling through effects.
+- [x] Run `python tests/design.py hero` and inspect screenshots at 390 and 1440. Commit changed paths.
 
 ### Task 3 • Editorial content and service pages
 
@@ -51,6 +51,6 @@ Preserve content, destinations, current CMS and external service contracts. Keep
 
 **Interface** — Preserve news category filters, year controls, all block types and existing URLs. Use the shared visual language with a quieter memorial variant.
 
-- [ ] Add tests for mobile overflow and service reachability after banner dismissal. Require `assert scroll_width <= viewport_width + 1` across public pages. Run on the baseline.
-- [ ] Implement the news layout, real photography, transparency and team sections, restrained memorial, page hierarchy, list, portrait and form styling. Retain CMS content and keyboard access.
-- [ ] Run `npm run check`, `npm run build`, `python tests/design.py`. Require zero errors and passing browser checks. Inspect final screenshots. Commit scoped changes, leave local only.
+- [x] Add tests for mobile overflow and service reachability after banner dismissal. Require `assert scroll_width <= viewport_width + 1` across public pages. Run on the baseline.
+- [x] Implement the news layout, real photography, transparency and team sections, restrained memorial, page hierarchy, list, portrait and form styling. Retain CMS content and keyboard access.
+- [x] Run `npm run check`, `npm run build`, `python tests/design.py`. Require zero errors and passing browser checks. Inspect final screenshots. Commit scoped changes, leave local only.

@@ -18,25 +18,27 @@
   --font: 'Onest', system-ui, sans-serif;
   --page: 1540px;
   --gutter: clamp(20px, 5.1vw, 78px);
-  --ease-out: cubic-bezier(.23, 1, .32, 1);
-  --pine-950: #082F27;
-  --pine-900: #103E32;
-  --pine-800: #075D41;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --pine-950: #082f27;
+  --pine-900: #103e32;
+  --pine-800: #075d41;
   --pine-700: #087048;
-  --brass-500: #FFC432;
+  --brass-500: #ffc432;
   --brass-600: #936315;
-  --brass-100: #FFF2C5;
-  --surface-white: #FFFFFF;
-  --surface-sage: #F4F8F2;
-  --surface-mist: #E5F1E9;
-  --ink-900: #0C352B;
-  --ink-700: #31564A;
-  --ink-500: #50695E;
-  --border-soft: #D7E5DC;
-  --rose-600: #B91C1C;
+  --brass-100: #fff2c5;
+  --surface-white: #ffffff;
+  --surface-sage: #f4f8f2;
+  --surface-mist: #e5f1e9;
+  --ink-900: #0c352b;
+  --ink-700: #31564a;
+  --ink-500: #50695e;
+  --border-soft: #d7e5dc;
+  --rose-600: #b91c1c;
 }
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -81,7 +83,7 @@ button {
 
 ::selection {
   background: var(--pine-900);
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
 :focus-visible {
@@ -96,7 +98,7 @@ button {
   top: 12px;
   z-index: 200;
   background: var(--pine-950);
-  color: #FFFFFF;
+  color: #ffffff;
   padding: 10px 16px;
   border-radius: 8px;
   font-family: var(--font);
@@ -140,17 +142,19 @@ body.a11y-mode {
   font-size: 118%;
 }
 
-html:has(body.a11y-mode) { font-size: 112.5%; }
+html:has(body.a11y-mode) {
+  font-size: 112.5%;
+}
 
 body.a11y-mode .btn-brass,
 body.a11y-mode .btn-pine {
-  outline: 2px solid #0C352B;
+  outline: 2px solid #0c352b;
 }
 
 body.a11y-mode .js-a11y-toggle {
-  background: #0C352B !important;
-  color: #FFFFFF !important;
-  border-color: #0C352B !important;
+  background: #0c352b !important;
+  color: #ffffff !important;
+  border-color: #0c352b !important;
 }
 
 .container {
@@ -167,24 +171,27 @@ body.a11y-mode .js-a11y-toggle {
   justify-content: center;
   gap: 10px;
   background: var(--brass-500);
-  color: #0C352B;
+  color: #0c352b;
   font-family: var(--font);
   font-weight: 700;
   font-size: 0.95rem;
   padding: 14px 22px;
-  border-radius: 10px;
-  white-space: nowrap;
-  transition: background-color 0.15s ease, transform 0.15s ease;
+  border-radius: 100px;
+  white-space: normal;
+  text-align: center;
+  transition:
+    background-color 0.15s ease,
+    transform 0.15s ease;
 }
 
 .btn-brass:hover {
-  background: #D9A74E;
+  background: #d9a74e;
   transform: translateY(-1px);
 }
 
 .btn-pine,
 .btn-pine span {
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
 .btn-pine {
@@ -193,13 +200,14 @@ body.a11y-mode .js-a11y-toggle {
   justify-content: center;
   gap: 8px;
   background: var(--pine-900);
-  color: #FFFFFF;
+  color: #ffffff;
   font-family: var(--font);
   font-weight: 700;
   font-size: 0.88rem;
   padding: 11px 18px;
   border-radius: 100px;
-  white-space: nowrap;
+  white-space: normal;
+  text-align: center;
   transition: background-color 0.15s ease;
 }
 
@@ -213,13 +221,14 @@ body.a11y-mode .js-a11y-toggle {
   justify-content: center;
   gap: 8px;
   border: 1px solid rgba(255, 255, 255, 0.42);
-  color: #FFFFFF;
+  color: #ffffff;
   font-family: var(--font);
   font-weight: 600;
   font-size: 0.95rem;
   padding: 14px 20px;
-  border-radius: 10px;
-  white-space: nowrap;
+  border-radius: 100px;
+  white-space: normal;
+  text-align: center;
   transition: background-color 0.15s ease;
 }
 
@@ -267,7 +276,7 @@ body.a11y-mode .js-a11y-toggle {
   font-weight: 680;
   font-size: clamp(1.9rem, 3.45vw, 3.3rem);
   line-height: 1.12;
-  letter-spacing: -.052em;
+  letter-spacing: -0.052em;
   color: var(--pine-900);
 }
 
@@ -289,12 +298,14 @@ body.a11y-mode .js-a11y-toggle {
   padding: 8px 16px;
   border-radius: 999px;
   border: 1px solid var(--border-soft);
-  background: #FFFFFF;
+  background: #ffffff;
   font-family: var(--font);
   font-weight: 700;
   font-size: 0.86rem;
   color: var(--ink-700);
-  transition: background-color .15s ease, color .15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .chip:hover {
@@ -305,28 +316,40 @@ body.a11y-mode .js-a11y-toggle {
 .chip.is-active {
   background: var(--pine-900);
   border-color: var(--pine-900);
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
 .sr-only {
-  position:absolute;
-  width:1px;
-  height:1px;
-  padding:0;
-  margin:-1px;
-  overflow:hidden;
-  clip-path:inset(50%);
-  white-space:nowrap;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-h1,h2,h3,h4 { text-wrap: balance; overflow-wrap:anywhere }
-body:has(dialog[open]) { overflow:hidden }
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
 @media (prefers-reduced-motion: no-preference) {
-  :where(button,.btn-pine,.btn-brass,.hdr-appeal-btn):active { transform:scale(.97) }
+  :where(button, .btn-pine, .btn-brass, .hdr-appeal-btn):active {
+    transform: scale(0.97);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  *,*::after,*::before {
-    animation:none !important;
-    transition:none !important;
-    scroll-behavior:auto !important;
+  *,
+  *::after,
+  *::before {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }

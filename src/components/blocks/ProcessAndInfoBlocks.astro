@@ -70,7 +70,7 @@ function shouldShowHeading(title?: string) {
         {(block.steps || []).map((step: any) => (
           <article class="algo-step-v2">
             <span class="algo-step-num tabular">{step.number || step.label}</span>
-            <h3 style="font-family:'Manrope',sans-serif;font-weight:800;font-size:1.04rem;color:var(--pine-900);margin-bottom:8px;">
+            <h3 style="font-family:var(--font);font-weight:800;font-size:1.04rem;color:var(--pine-900);margin-bottom:8px;">
               {stripEmoji(step.title)}
             </h3>
             <div class="prose" set:html={renderMarkdown(step.content)} />
@@ -110,7 +110,7 @@ function shouldShowHeading(title?: string) {
       {shouldShowHeading(block.title) && <h2 class="blk-heading">{stripEmoji(block.title)}</h2>}
       <div class="contacts-grid-v2">
         <div class="contact-box-v2">
-          <h3 style="font-family:'Manrope',sans-serif;font-weight:800;font-size:1.15rem;color:var(--pine-900);">
+          <h3 style="font-family:var(--font);font-weight:800;font-size:1.15rem;color:var(--pine-900);">
             {String(block.gymnasia_name || '').replace(/\n/g, ' ')}
           </h3>
           <div style="display:flex;gap:10px;align-items:flex-start;">

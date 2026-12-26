@@ -75,8 +75,8 @@ export function computeBellStatus(config: BellScheduleConfig, now = new Date()):
       currentLessonNumber: null,
       progressPercent: 0,
       headline: 'Сьогодні вихідний день',
-      subtitle: 'Натисніть для перегляду розкладу дзвінків',
-      pillText: 'Вихідний · 08:30–14:50',
+      subtitle: '',
+      pillText: 'Сьогодні вихідний',
       badgeText: 'Вихідний',
     };
   }
@@ -92,7 +92,7 @@ export function computeBellStatus(config: BellScheduleConfig, now = new Date()):
       currentLessonNumber: null,
       progressPercent: 0,
       headline: `Перший урок о ${lessons[0].start}`,
-      subtitle: `До початку ${minsLeft} хв — натисніть для розкладу`,
+      subtitle: `До початку ${minsLeft} хв`,
       pillText: `1 урок о ${lessons[0].start}`,
       badgeText: 'До початку',
     };
@@ -105,7 +105,7 @@ export function computeBellStatus(config: BellScheduleConfig, now = new Date()):
       currentLessonNumber: null,
       progressPercent: 100,
       headline: 'Уроки на сьогодні завершено',
-      subtitle: 'Натисніть для перегляду розкладу дзвінків',
+      subtitle: '',
       pillText: 'Уроки завершено',
       badgeText: 'Завершено',
     };
@@ -127,7 +127,7 @@ export function computeBellStatus(config: BellScheduleConfig, now = new Date()):
         currentLessonNumber: lesson.number,
         progressPercent: pct,
         headline: `Зараз: ${lesson.number}-й урок (${lesson.start}–${lesson.end})`,
-        subtitle: `До перерви ${left} хв — натисніть для розкладу`,
+        subtitle: `До перерви ${left} хв`,
         pillText: `${lesson.number}-й урок · ${lesson.start}–${lesson.end}`,
         badgeText: `${lesson.number}-й урок`,
       };
@@ -145,8 +145,8 @@ export function computeBellStatus(config: BellScheduleConfig, now = new Date()):
           currentLessonNumber: null,
           progressPercent: pct,
           headline: `Перерва перед ${next.number}-м уроком`,
-          subtitle: `До дзвінка ${left} хв (${next.start}) — натисніть для розкладу`,
-          pillText: `Перерва · ${next.number} урок о ${next.start}`,
+          subtitle: `До дзвінка ${left} хв (${next.start})`,
+          pillText: `Перерва · ${next.number}-й урок о ${next.start}`,
           badgeText: 'Перерва',
         };
       }
@@ -159,7 +159,7 @@ export function computeBellStatus(config: BellScheduleConfig, now = new Date()):
     currentLessonNumber: null,
     progressPercent: 0,
     headline: 'Розклад дзвінків',
-    subtitle: 'Натисніть для перегляду розкладу',
+    subtitle: 'Час за Києвом',
     pillText: 'Розклад дзвінків',
     badgeText: 'Графік',
   };

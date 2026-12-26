@@ -21,7 +21,7 @@ const fallbackItems = getAllNavigationLinks().filter((item) => !item.external);
       <input
         id="search-input"
         type="search"
-        placeholder="Шукати сторінку (наприклад: розклад, фінанси, вступ, хакатон)..."
+        placeholder="Пошук по сайту…"
         autocomplete="off"
         aria-label="Пошук по сайту"
       />
@@ -29,7 +29,6 @@ const fallbackItems = getAllNavigationLinks().filter((item) => !item.external);
         type="button"
         id="close-search"
         class="hdr-icon-btn"
-        style="width:44px;height:44px;border:1px solid var(--border-soft);color:var(--ink-900);border-radius:7px;"
         aria-label="Закрити пошук"
       >
         <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
