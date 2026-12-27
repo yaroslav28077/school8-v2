@@ -1,5 +1,17 @@
 ---
+import { getCollection } from 'astro:content';
+import banner from '../../data/urgentBanner.json';
+import bells from '../../data/bellSchedule.json';
+import '../../styles/tokens.css';
 export const prerender = true;
+const pages = (await getCollection('pages')).sort((a,b) => a.data.title.localeCompare(b.data.title, 'uk'));
+const news = (await getCollection('news')).sort((a,b) => b.data.date.getTime() - a.data.date.getTime());
+const editor = '/admin/editor/#/collections/';
+const shortcuts = [
+  ['Оголошення', banner.enabled ? 'Банер увімкнено' : 'Банер вимкнено', 'settings/entries/urgentBanner'],
+  ['Розклад дзвінків', bells.lessons.length ? bells.lessons[0].start + ' — початок занять' : 'Уроки й робочі дні', 'settings/entries/bellSchedule'],
+  ['Дані гімназії', 'Головна, контакти й відео', 'settings/entries/site'],
+];
 ---
 
 <!doctype html>
@@ -11,6 +23,104 @@ export const prerender = true;
     <title>Керування сайтом — Українська класична гімназія</title>
   </head>
   <body>
-    <script is:inline src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+    <script is:inline>
+      if (location.hash.startsWith('#/')) location.replace('/admin/editor/' + location.hash);
+    </script>
+    <header>
+      <img src="/assets/img/logo.png" width="46" height="46" alt="" />
+      <strong>Українська класична гімназія</strong>
+      <a href="/">На сайт ↗</a>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <h1>Керування сайтом</h1>
+          <p>Виберіть матеріал і увійдіть у редактор через GitHub.</p>
+        </div>
+        <a class="create" href={editor+'news/new'}>＋ Додати новину</a>
+      </div>
+      <nav aria-label="Швидке редагування">
+        {shortcuts.map(([title, label, path]) => (
+          <a href={editor+path}><strong>{title}</strong><span>{label}</span></a>
+        ))}
+      </nav>
+      <div class="columns">
+        <section>
+          <h2>Сторінки</h2>
+          <input type="search" placeholder="Знайти за назвою або адресою" aria-label="Пошук сторінок" />
+          <ul id="pages">
+            {pages.map(({id, data}) => (
+              <li data-url={data.permalink}><a href={editor+'pages/entries/'+encodeURIComponent(id)}>{data.title}</a></li>
+            ))}
+          </ul>
+          <p id="empty" hidden>Сторінку не знайдено. Спробуйте частину назви.</p>
+        </section>
+        <aside>
+          <h2>Останні новини</h2>
+          <ul>
+            {news.slice(0,4).map(({id,data}) => (
+              <li><a href={editor+'news/entries/'+encodeURIComponent(id)}>
+                <time datetime={data.date.toISOString()}>{data.date.toLocaleDateString('uk-UA', { timeZone: 'Europe/Kyiv' })}</time>
+                {data.title}
+              </a></li>
+            ))}
+          </ul>
+          <a class="all" href={editor+'news'}>Усі новини →</a>
+          <details>
+            <summary>Як опублікувати зміни</summary>
+            <p>Для публікації потрібен обліковий запис GitHub із правом запису до репозиторію гімназії. Перевірте текст, дати й посилання перед збереженням. Збереження в основній гілці запускає оновлення сайту за наявності автоматичного розгортання.</p>
+          </details>
+        </aside>
+      </div>
+    </main>
+    <script>
+      const input = document.querySelector('input[type="search"]') as HTMLInputElement;
+      const items = document.querySelectorAll<HTMLElement>('#pages li');
+      const normalize = (s: string) => s.toLowerCase().replace(/[’'ʼ]/g, '');
+      input.addEventListener('input', () => {
+        const query = normalize(input.value.trim());
+        let count = 0;
+        items.forEach(item => {
+          item.hidden = !normalize(item.textContent + ' ' + item.dataset.url).includes(query);
+          if (!item.hidden) count++;
+        });
+        document.getElementById('empty')!.hidden = count !== 0;
+      });
+    </script>
   </body>
 </html>
+<style>
+  body { background: #f6f8f4; color: var(--pine-900); min-height: 100vh; }
+  header, main { width: min(1140px, 91%); margin: auto; }
+  header, .intro { display: flex; align-items: center; gap: 16px; }
+  header { padding: 22px 0; border-bottom: 1px solid #ceded5; }
+  header a { margin-left: auto; white-space: nowrap; }
+  .intro { justify-content: space-between; flex-wrap: wrap; margin: 42px 0 26px; }
+  h1 { font-size: clamp(2rem, 5vw, 3.7rem); line-height: 1.1; letter-spacing: -.05em; }
+  p { margin-top: 10px; color: var(--ink-700); }
+  a { color: inherit; text-decoration: none; }
+  .create { background: #ffcf52; font-weight: 700; padding: 15px 23px; border-radius: 30px; }
+  nav, .columns { display: grid; gap: 18px; grid-template-columns: repeat(3,1fr); }
+  nav a { background: var(--pine-900); color: white; padding: 24px; border-radius: 18px; font-size: 1.18rem; }
+  nav span, time { display: block; color: #cae7dc; font-size: .9rem; margin-top: 6px; }
+  nav a::after, li a::after { content: '↗'; position: absolute; right: 18px; top: 18px; }
+  nav a, li a { position: relative; padding-right: 42px; }
+  .columns { grid-template-columns: 1.4fr 1fr; margin: 24px 0 60px; align-items: start; }
+  section, aside { padding: clamp(17px, 3vw, 32px); background: white; border-radius: 20px; border: 1px solid #dde7e0; }
+  h2 { font-size: 1.55rem; letter-spacing: -.035em; margin-bottom: 16px; }
+  input { background: #f6f8f4; border: 1px solid #bfd0c6; padding: 13px; border-radius: 12px; width: 100%; font: inherit; }
+  ul { list-style: none; }
+  #pages { max-height: 55vh; overflow: auto; margin-top: 12px; }
+  li a { display: block; padding-block: 16px; border-bottom: 1px solid #e3ebe6; font-weight: 560; }
+  time { color: var(--ink-500); margin: 0 0 4px; }
+  li a:hover, .create:hover { background: #ffedbd; }
+  nav a:hover { background: #126047; }
+  summary, .all { font-weight: 650; cursor: pointer; }
+  .all { display: inline-block; margin: 20px 0; }
+  @media(max-width:760px) {
+    nav,.columns { grid-template-columns: 1fr; gap: 10px; }
+    nav a { padding-block: 14px; }
+    header { font-size: .9rem; }
+    .intro { margin-top: 26px; }
+  }
+</style>

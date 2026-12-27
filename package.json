@@ -13,6 +13,7 @@
     "@astrojs/check": "^0.9.12",
     "@astrojs/cloudflare": "^14.4.10",
     "@astrojs/sitemap": "^3.7.7",
+    "@sveltia/cms": "5.25.0",
     "astro": "^7.4.14",
     "marked": "^18.4.0",
     "typescript": "^6.0.3"

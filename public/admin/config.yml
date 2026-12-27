@@ -5,7 +5,8 @@ backend:
   base_url: https://lubny-ukg.co.ua
   auth_endpoint: /api/auth
 
-local_backend: true
+logo:
+  src: /assets/img/logo.png
 
 site_url: https://lubny-ukg.co.ua
 display_url: https://lubny-ukg.co.ua
@@ -35,7 +36,7 @@ collections:
           - { label: "Показувати банер", name: "enabled", widget: "boolean", default: false }
           - { label: "Текст оголошення", name: "text", widget: "string" }
           - { label: "Текст посилання", name: "linkLabel", widget: "string", required: false }
-          - { label: "URL посилання", name: "linkUrl", widget: "string", required: false }
+          - { label: "Адреса посилання", name: "linkUrl", widget: "string", required: false, hint: "Наприклад, /admission/ або повна адреса з https://" }
 
       - name: "bellSchedule"
         label: "Розклад дзвінків"
@@ -45,15 +46,15 @@ collections:
           - label: "Робочі дні (1=Пн .. 5=Пт)"
             name: "workdays"
             widget: "list"
-            field: { label: "День", name: "day", widget: "number", value_type: "int" }
+            field: { label: "День", name: "day", widget: "number", value_type: "int", min: 1, max: 7 }
           - label: "Уроки"
             name: "lessons"
             widget: "list"
             fields:
               - { label: "Номер уроку", name: "number", widget: "number", value_type: "int" }
               - { label: "Підпис", name: "label", widget: "string" }
-              - { label: "Початок (HH:MM)", name: "start", widget: "string" }
-              - { label: "Кінець (HH:MM)", name: "end", widget: "string" }
+              - { label: "Початок", name: "start", widget: "string", pattern: ['^([01][0-9]|2[0-3]):[0-5][0-9]$', 'Введіть час у форматі 08:30'] }
+              - { label: "Кінець", name: "end", widget: "string", pattern: ['^([01][0-9]|2[0-3]):[0-5][0-9]$', 'Введіть час у форматі 09:15'] }
 
       - name: "site"
         label: "Загальні дані та відео-тур"
@@ -105,20 +106,22 @@ collections:
       - { label: "Мітка категорії", name: "categoryLabel", widget: "string" }
       - { label: "Обкладинка", name: "image", widget: "image" }
       - { label: "Короткий опис", name: "excerpt", widget: "text" }
-      - { label: "Посилання на сторінку", name: "linkUrl", widget: "string" }
+      - { label: "Куди веде новина", name: "linkUrl", widget: "string", hint: "Картка відкриває цю адресу. Наприклад, /contacts/ або https://…", pattern: ['^(https?://|/(?!/))\S*$', 'Почніть з / або https://'] }
       - { label: "Текст посилання", name: "linkLabel", widget: "string", required: false }
       - { label: "Головна новина (велика картка)", name: "featured", widget: "boolean", default: false }
-      - { label: "Текст новини", name: "body", widget: "markdown", minimal: true }
+      - { label: "Додатковий текст у файлі", name: "body", widget: "markdown", minimal: true, required: false, hint: "На головній показується короткий опис. Цей текст зберігається у файлі новини." }
 
   - name: "pages"
     label: "Сторінки сайту"
     folder: "src/content/pages"
     create: false
+    delete: false
     summary: "{{title}} ({{permalink}})"
     fields:
       - { label: "Заголовок сторінки", name: "title", widget: "string" }
       - { label: "SEO опис", name: "description", widget: "text", required: false }
-      - { label: "URL адреса", name: "permalink", widget: "string" }
+      - { label: "Адреса сторінки", name: "permalink", widget: "hidden" }
+      - { label: "Редагування", name: "editable", widget: "hidden", default: true }
       - label: "Оформлення"
         name: "theme"
         widget: "select"
@@ -230,7 +233,17 @@ collections:
             fields:
               - { label: "Заголовок", name: "title", widget: "string", required: false }
               - { label: "Підзаголовок", name: "subtitle", widget: "string", required: false }
-              - { label: "Стиль (link / teacher / admin_director / admin_deputies / class_teacher / info)", name: "card_style", widget: "string" }
+              - label: "Оформлення карток"
+                name: "card_style"
+                widget: "select"
+                options:
+                  - { label: "Посилання", value: "link" }
+                  - { label: "Напрями", value: "direction" }
+                  - { label: "Учителі", value: "teacher" }
+                  - { label: "Директор", value: "admin_director" }
+                  - { label: "Заступники", value: "admin_deputies" }
+                  - { label: "Класні керівники", value: "class_teacher" }
+                  - { label: "Інформація", value: "info" }
               - label: "Картки"
                 name: "cards"
                 widget: "list"

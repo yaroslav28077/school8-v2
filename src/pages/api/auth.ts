@@ -5,8 +5,11 @@ export const prerender = false;
 
 export const GET: APIRoute = async ({ request }) => {
   const clientId = getRuntimeEnv('GITHUB_CLIENT_ID');
-  if (!clientId) {
-    return new Response('GITHUB_CLIENT_ID is not configured.', { status: 500 });
+  if (!clientId || !getRuntimeEnv('GITHUB_CLIENT_SECRET')) {
+    return new Response('Вхід через GitHub ще не налаштовано. Зверніться до адміністратора сайту для підключення GitHub OAuth.', {
+      status: 503,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+    });
   }
 
   const reqUrl = new URL(request.url);

@@ -57,5 +57,6 @@ blender -b design/campus.blend --python-exit-code 1 --python design/render.py --
 - `src/content/news/` — стрічка новин гімназії.
 - `src/data/` — конфігурація сайту (`site.json`, `navigation.json`, `bellSchedule.json`, `urgentBanner.json`).
 - `src/pages/api/` — серверні ендпоінти Cloudflare (`appeal.ts`, `auth.ts`, `callback.ts`).
-- `public/admin/` — Sveltia CMS з українським інтерфейсом і авто-конвертацією зображень у WebP.
+- `/admin/` — панель швидкого доступу. Пошук працює за назвою й адресою сторінки. Прямий вхід у Sveltia CMS — `/admin/editor/`. Редактор завантажується з цього сайту, а мова залежить від налаштувань браузера.
+- `public/admin/config.yml` — форми редактора та налаштування конвертації зображень у WebP. Для локальної роботи в Chromium виберіть «Працювати з локальним репозиторієм» і відкрийте корінь копії проєкту з текою `.git`. Збереження в цьому режимі змінює локальні файли. Для публікації через GitHub використовуйте сайт на домені з налаштованим OAuth і доступ до запису в гілку `main`.
 - `public/assets/`, `public/books/` — статичні ресурси (кожний файл менше 25 MiB).

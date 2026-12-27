@@ -8,7 +8,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
   trailingSlash: 'ignore',
   session: false,
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: url => !new URL(url).pathname.startsWith('/admin/') })],
   adapter: cloudflare({
     imageService: 'compile',
     prerenderEnvironment: 'node',

@@ -1,0 +1,40 @@
+---
+export const prerender = true;
+---
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="cms-config-url" type="application/yaml" href="/admin/config.yml" />
+    <title>Редактор гімназії</title>
+  </head>
+  <body>
+    <div id="loading" role="status">
+      <p>Завантажуємо редактор гімназії…</p>
+      <noscript>Увімкніть JavaScript для роботи з редактором.</noscript>
+      <a href="/admin/">Повернутися до панелі</a>
+    </div>
+    <div id="nc-root"></div>
+    <script is:inline>window.CMS_MANUAL_INIT = true;</script>
+    <script>
+      const loading = document.getElementById('loading')!;
+      async function openEditor() {
+        try {
+          const { init } = await import('@sveltia/cms');
+          await init();
+          loading.remove();
+        } catch (error) {
+          loading.querySelector('p')!.textContent = 'Редактор не завантажився. Оновіть сторінку або поверніться до панелі.';
+          console.error(error);
+        }
+      }
+      openEditor();
+    </script>
+  </body>
+</html>
+<style>
+  #loading { max-width: 32rem; margin: 15vh auto; padding: 24px; font: 18px/1.5 system-ui; color: #073f31; }
+  #loading a { color: inherit; }
+</style>
