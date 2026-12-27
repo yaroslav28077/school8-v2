@@ -1,0 +1,72 @@
+---
+interface Props { cover: string; caption: string; photos: {image:string; caption:string}[] }
+const { cover, caption, photos } = Astro.props;
+const slides = [{ image: cover, caption }, ...photos];
+---
+<school-gallery data-slides={JSON.stringify(slides)}>
+  <a class="cover" href={cover} aria-label={`Відкрити галерею. ${caption}`}>
+    <img src={cover} alt={caption} />
+    <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>Переглянути фото ({slides.length})</span>
+  </a>
+  <dialog aria-label="Фотогалерея">
+    <form method="dialog"><button aria-label="Закрити галерею" autofocus>×</button></form>
+    <img alt="" />
+    <div class="controls">
+      <button aria-label="Попереднє фото" data-direction="-1">←</button>
+      <p aria-live="polite" aria-atomic="true"></p>
+      <button aria-label="Наступне фото" data-direction="1">→</button>
+    </div>
+  </dialog>
+</school-gallery>
+<script>
+  class SchoolGallery extends HTMLElement {
+    connectedCallback() {
+      const slides: {image:string; caption:string}[] = JSON.parse(this.dataset.slides!);
+      const dialog = this.querySelector('dialog')!;
+      const image = dialog.querySelector('img')!;
+      let current = 0;
+      const show = (step: number) => {
+        current = (current + step + slides.length) % slides.length;
+        const slide = slides[current];
+        image.src = slide.image;
+        image.alt = slide.caption;
+        dialog.querySelector('p')!.textContent = `${current + 1} / ${slides.length} · ${slide.caption}`;
+      };
+      this.querySelector('a')!.onclick = event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        show(0);
+        dialog.showModal();
+      };
+      dialog.querySelectorAll<HTMLButtonElement>('[data-direction]').forEach(button => {
+        button.onclick = () => show(Number(button.dataset.direction));
+      });
+      dialog.onkeydown = event => {
+        if (event.key === 'ArrowLeft') show(-1);
+        if (event.key === 'ArrowRight') show(1);
+      };
+      let start = 0;
+      image.ontouchstart = e => { start = e.touches[0].clientX; };
+      image.ontouchend = e => {
+        const delta = start - e.changedTouches[0].clientX;
+        if (Math.abs(delta) > 50 && !e.touches.length) show(Math.sign(delta));
+      };
+    }
+  }
+  if (!customElements.get('school-gallery')) customElements.define('school-gallery', SchoolGallery);
+</script>
+<style>
+  school-gallery, .cover { display: block; position: relative; }
+  .cover img { aspect-ratio: 4/3; object-position: center; border-radius: 18px; }
+  .cover span, button, .controls { display: flex; align-items: center; justify-content: center; }
+  .cover span { position: absolute; bottom: 14px; left: 14px; gap: 9px; background: white; padding: 10px 16px; border-radius: 40px; font-size: .9rem; font-weight: 620; }
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+  dialog { margin: auto; width: min(94vw,1150px); border: 0; padding: 0; border-radius: 18px; color: white; background: var(--pine-950); }
+  dialog::backdrop { background: #021612dc; }
+  dialog img { height: min(70dvh,70vw,800px); object-fit: contain; object-position: center; background: #031814; border-radius: 0; touch-action: pan-y pinch-zoom; }
+  form { position: absolute; right: 14px; top: 14px; }
+  button { width: 44px; height: 44px; flex: none; background: white; color: var(--pine-900); font-size: 1.5rem; border-radius: 50%; }
+  .controls { padding: 12px; gap: 12px; font-size: .92rem; line-height: 1.4; }
+  p { flex: 1; }
+  button:hover, .cover:hover span { background: var(--brass-500); }
+</style>

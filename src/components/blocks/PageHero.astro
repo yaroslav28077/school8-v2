@@ -4,9 +4,12 @@ interface Props {
   description?: string;
   theme?: 'default' | 'memorial';
   parentSection?: string;
+  parentUrl?: string;
+  reception?: boolean;
+  illustration?: 'book' | 'schedule' | 'documents';
 }
 
-const { title, description, theme = 'default', parentSection } = Astro.props;
+const { title, description, theme = 'default', parentSection, parentUrl, reception, illustration } = Astro.props;
 ---
 
 <section class:list={['page-hero', { 'page-hero--memorial': theme === 'memorial' }]}>
@@ -17,16 +20,50 @@ const { title, description, theme = 'default', parentSection } = Astro.props;
         {parentSection && (
           <>
             <span aria-hidden="true">/</span>
-            <span>{parentSection}</span>
+            {parentUrl ? <a href={parentUrl}>{parentSection}</a> : <span>{parentSection}</span>}
           </>
         )}
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{title}</span>
+        {!parentSection && <>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{title}</span>
+        </>}
       </nav>
       <h1>{title}</h1>
+      {reception && <a class="reception-link" href="#reception">Графік особистого прийому <span aria-hidden="true">↓</span></a>}
       {description && <p class="page-hero-desc">{description}</p>}
     </div>
-    {theme !== 'memorial' && (
+    {theme !== 'memorial' && (illustration === 'documents' || illustration === 'schedule') && (
+      <svg class="book" viewBox="0 0 406 224" fill="none" aria-hidden="true">
+        <path d="M20 172Q85 220 112 145T224 133" stroke="#0f9068" stroke-width="2" stroke-dasharray="6 7"/>
+        <path d="m72 71-24-6m37-12L69 30m35 10-4-21" stroke="#ffb823" stroke-linecap="round" stroke-width="7"/>
+        {illustration === 'documents' ? (
+          <g transform="rotate(-7 230 112)">
+            <path d="M109 177V55q0-14 14-14h59l22 20h127q14 0 14 14v102q0 14-14 14H123q-14 0-14-14" fill="#075d41"/>
+            <rect x="151" y="20" width="151" height="149" rx="9" fill="#f9c334" transform="rotate(-6 220 90)"/>
+            <g transform="rotate(10 227 110)">
+              <rect x="163" y="19" width="148" height="145" rx="8" fill="#fffef7" stroke="#dceae3"/>
+              <path d="M185 44h48" stroke="#075d41" stroke-width="8" stroke-linecap="round"/>
+              <path d="M185 64h103m-103 15h77m-77 15h96" stroke="#bdcebf" stroke-width="5" stroke-linecap="round"/>
+            </g>
+            <path d="M110 178l16-68q3-12 16-12h211q12 0 9 13l-17 68q-3 13-16 13H123q-15 0-13-14" fill="#169564"/>
+            <path d="M146 119h57" stroke="#fff5ce" stroke-width="10" stroke-linecap="round"/>
+          </g>
+        ) : (
+          <g transform="rotate(-6 220 110)">
+            <rect x="111" y="41" width="215" height="162" rx="18" fill="#075d41"/>
+            <rect x="118" y="33" width="215" height="162" rx="18" fill="#fffef8"/>
+            <path d="M118 79V51q0-18 18-18h179q18 0 18 18v28Z" fill="#169564"/>
+            <path d="M164 18v30m122-30v30" stroke="#103e32" stroke-width="12" stroke-linecap="round"/>
+            {[0,1,2].map(row => [0,1,2,3,4].map(col => (
+              <rect x={142+col*36} y={96+row*30} width="22" height="17" rx="5" fill={row===1 && col===2 ? '#ffc432' : '#d9e8dd'}/>
+            )))}
+            <circle cx="318" cy="163" r="46" fill="#ffc432"/>
+            <path d="M318 136v27l19 9" stroke="#103e32" stroke-width="7" stroke-linecap="round"/>
+          </g>
+        )}
+      </svg>
+    )}
+    {theme !== 'memorial' && (!illustration || illustration === 'book') && (
       <svg class="book" viewBox="0 0 406 224" fill="none" aria-hidden="true">
         <defs>
           <linearGradient id="pages-left" x1="0" y1="0" x2="1" y2=".25">

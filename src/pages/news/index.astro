@@ -1,0 +1,38 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/blocks/PageHero.astro';
+import { newsDate, newsUrl } from '../../lib/news';
+import '../../styles/blocks.css';
+import '../../styles/sections.css';
+
+export const prerender = true;
+const posts = (await getCollection('news')).sort((a,b) => +b.data.date - +a.data.date);
+---
+<BaseLayout title="Новини гімназії" canonicalPath="/news/">
+  <PageHero title="Новини гімназії" />
+  <section class="container archive">
+    {!posts.length && <p>Публікацій поки немає.</p>}
+    {posts.map(post => (
+      <a href={newsUrl(post)}>
+        <img src={post.data.image} alt="" loading="lazy" />
+        <div>
+          <div class="meta"><strong>{post.data.categoryLabel}</strong><time datetime={post.data.date.toISOString()}>{newsDate(post.data.date)}</time></div>
+          <h2>{post.data.title}</h2>
+          <p>{post.data.excerpt}</p>
+        </div>
+      </a>
+    ))}
+  </section>
+</BaseLayout>
+<style>
+  .archive { padding-block: 1rem 5rem; max-width: 1040px; }
+  .archive a { display: grid; grid-template-columns: 28% 1fr; align-items: center; gap: clamp(1rem, 4vw, 3rem); border-bottom: 1px solid #d4e2db; padding-block: 2rem; overflow-wrap: anywhere; }
+  img { width: 100%; aspect-ratio: 3/2; object-fit: cover; border-radius: 1rem; }
+  h2 { color: var(--pine-900); margin: .55rem 0; font-size: clamp(1.35rem, 3vw, 2rem); line-height: 1.15; }
+  .meta { display: flex; align-items: center; gap: 14px; font-size: .92rem; color: var(--ink-500); flex-wrap: wrap; }
+  .meta strong { font-weight: 650; color: var(--pine-800); }
+  p { color: var(--ink-700); }
+  a:hover h2, a:focus-visible h2 { text-decoration: underline; text-underline-offset: .15em; text-decoration-thickness: .07em; }
+  @media(max-width:600px) { .archive { padding-top: 0; } .archive a { grid-template-columns: 1fr; padding-block: 1.5rem; } }
+</style>

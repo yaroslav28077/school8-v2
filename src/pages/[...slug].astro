@@ -11,8 +11,15 @@ export async function getStaticPaths() {
   const entries = await getCollection('pages');
   const navLinks = getAllNavigationLinks();
 
+  const paths = new Set<string>();
   return entries.map((entry) => {
     const cleanSlug = entry.data.permalink.replace(/^\/+|\/+$/g, '');
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(cleanSlug) ||
+        /^(admin|api|news|appeal|appeal-success|schedule|404|ostapenko|yaroslav|assets)$/.test(cleanSlug) ||
+        paths.has(cleanSlug)) {
+      throw new Error('Недоступна або повторна адреса сторінки: ' + entry.data.permalink);
+    }
+    paths.add(cleanSlug);
     const navMatch = navLinks.find((l) => l.url === entry.data.permalink);
     return {
       params: { slug: cleanSlug },
@@ -30,7 +37,9 @@ const isSchedulePage = permalink === '/schedule-primary/' || permalink === '/sch
 ---
 
 <BaseLayout title={title} description={description} canonicalPath={permalink}>
-  <PageHero title={title} description={description} theme={theme} parentSection={parentSection} />
+  <PageHero title={title} description={description} theme={theme} parentSection={parentSection}
+    reception={permalink === '/management/' && blocks.some(b => b.type === 'table_block')}
+    illustration={isSchedulePage ? 'schedule' : blocks[0]?.type === 'docs_block' ? 'documents' : 'book'} />
   {isSchedulePage && (
     <div class="schedule-switcher-bar">
       <div class="container">
@@ -40,17 +49,17 @@ const isSchedulePage = permalink === '/schedule-primary/' || permalink === '/sch
             class:list={['schedule-switcher-tab', { 'is-active': permalink === '/schedule-primary/' }]}
             aria-current={permalink === '/schedule-primary/' ? 'page' : undefined}
           >
-            1–4 класи (Початкова школа)
+            1–4 класи
           </a>
           <a
             href="/schedule-middle/"
             class:list={['schedule-switcher-tab', { 'is-active': permalink === '/schedule-middle/' }]}
             aria-current={permalink === '/schedule-middle/' ? 'page' : undefined}
           >
-            5–9 класи (Середня школа)
+            5–9 класи
           </a>
           <a href="/schedule/" class="schedule-switcher-tab">
-            Усі розклади та дзвінки
+            Усі розклади
           </a>
         </nav>
       </div>

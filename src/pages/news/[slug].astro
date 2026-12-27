@@ -1,0 +1,43 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/blocks/PageHero.astro';
+import { newsDate, newsUrl } from '../../lib/news';
+import '../../styles/blocks.css';
+import '../../styles/sections.css';
+
+export const prerender = true;
+export async function getStaticPaths() {
+  return (await getCollection('news'))
+    .filter(post => post.body?.trim() || !post.data.linkUrl)
+    .map(post => ({ params: { slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const { title, excerpt, categoryLabel, date, image, linkUrl, linkLabel } = post.data;
+---
+<BaseLayout title={title} description={excerpt} canonicalPath={newsUrl(post)}>
+  <PageHero title={title} parentSection="Новини" parentUrl="/news/" />
+  <article class="container">
+    <div class="meta"><strong>{categoryLabel}</strong><time datetime={date.toISOString()}>{newsDate(date)}</time></div>
+    <img class="cover" src={image} alt="" />
+    <p><strong>{excerpt}</strong></p>
+    <Content />
+    {linkUrl && <a class="link-inline" href={linkUrl}>{linkLabel || 'Детальніше'} →</a>}
+    <footer><a class="link-inline" href="/news/">← Усі новини</a></footer>
+  </article>
+</BaseLayout>
+<style>
+  article { max-width: 800px; padding-block: 2rem 5rem; font-size: 1.125rem; line-height: 1.7; overflow-wrap: anywhere; }
+  .meta { display: flex; gap: 14px; align-items: center; font-size: .92rem; color: var(--ink-500); flex-wrap: wrap; }
+  .meta strong { color: var(--pine-800); font-weight: 650; }
+  .cover { width: 100%; max-height: 65vh; object-fit: contain; background: var(--surface-sage); }
+  article :global(img) { max-width: 100%; height: auto; border-radius: 1rem; margin-block: 1.5rem; }
+  article :global(p), article :global(ul), article :global(ol) { margin-bottom: 1.2rem; }
+  article :global(h2), article :global(h3) { margin-block: 2rem .7rem; line-height: 1.25; }
+  article :global(blockquote) { border-left: 4px solid var(--brass-500); padding-left: 1rem; }
+  article :global(pre), article :global(table) { display: block; overflow: auto; }
+  article :global(li) { margin-left: 1.5rem; }
+  article :global(a) { text-decoration: underline; }
+  article footer { margin-top: 2rem; border-top: 1px solid #d4e2db; padding-top: 1.5rem; }
+</style>

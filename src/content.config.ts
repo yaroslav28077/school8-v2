@@ -27,7 +27,7 @@ const news = defineCollection({
     categoryLabel: z.string(),
     image: z.string(),
     excerpt: z.string(),
-    linkUrl: z.string(),
+    linkUrl: z.string().default(''),
     linkLabel: z.string().optional(),
     featured: z.boolean().default(false),
   }),

@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { getAllNavigationLinks } from '../lib/navigation';
+import { newsUrl } from '../lib/news';
 import { stripEmoji } from '../lib/markdown';
 
 export const prerender = true;
@@ -47,15 +48,16 @@ export const GET: APIRoute = async () => {
 
   const newsItems = await getCollection('news');
   for (const item of newsItems) {
-    if (!map.has(item.data.linkUrl)) {
-      map.set(item.data.linkUrl, {
+    const url = newsUrl(item);
+    if (!map.has(url)) {
+      map.set(url, {
         title: item.data.title,
-        url: item.data.linkUrl,
+        url,
         section: `Новини · ${item.data.categoryLabel}`,
         keywords: `${item.data.title} ${item.data.excerpt}`.toLowerCase(),
       });
     } else {
-      const prev = map.get(item.data.linkUrl)!;
+      const prev = map.get(url)!;
       prev.keywords = `${prev.keywords} ${item.data.title} ${item.data.excerpt}`.toLowerCase();
     }
   }

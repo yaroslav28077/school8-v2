@@ -1,9 +1,11 @@
 ---
 import site from '../../data/site.json';
 import bellSchedule from '../../data/bellSchedule.json';
-import { getMobileSections } from '../../lib/navigation';
+import { menuItems, getMobileSections } from '../../lib/navigation';
 import { computeBellStatus } from '../../lib/bellSchedule';
 
+const direct = menuItems.filter(item => item.dropdownType === 'none');
+const appeal = direct.find(item => item.id === 'appeal');
 const sections = getMobileSections();
 const initialBell = computeBellStatus(bellSchedule);
 ---
@@ -67,18 +69,19 @@ const initialBell = computeBellStatus(bellSchedule);
 
       <div class="mnav-root-scroll">
         <div id="mnav-directory-view">
-          <a href="/" class="mnav-home-row js-mnav-jump">
+          {direct.filter(item => item.id !== 'appeal').map(item => (
+          <a href={item.url} class="mnav-home-row js-mnav-jump">
             <span class="mnav-home-left">
               <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M3 10.5 12 3l9 7.5" />
                 <path d="M5 9.5V20h14V9.5" />
               </svg>
-              <span>Головна</span>
+              <span>{item.label}</span>
             </span>
             <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="m9 18 6-6-6-6" />
             </svg>
-          </a>
+          </a>))}
 
           <div class="mnav-dir-list">
             {
@@ -131,12 +134,12 @@ const initialBell = computeBellStatus(bellSchedule);
           </a>
         </div>
         <div class="mnav-cta-row">
-          <a href="/appeal/" class="mnav-appeal-cta js-mnav-jump">
+          {appeal && <a href={appeal.url} class="mnav-appeal-cta js-mnav-jump">
             <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
             </svg>
-            <span>Надіслати звернення</span>
-          </a>
+            <span>{appeal.label}</span>
+          </a>}
           <button
             type="button"
             class="mnav-tool-btn js-a11y-toggle"
@@ -445,6 +448,16 @@ const initialBell = computeBellStatus(bellSchedule);
         }))
       )
     );
+
+    backdrop.querySelectorAll<HTMLAnchorElement>('.mnav-home-row, .mnav-appeal-cta').forEach(link => {
+      flatItems.push({
+        label: link.textContent?.trim() || '',
+        url: link.getAttribute('href') || '/',
+        external: false,
+        danger: false,
+        crumb: 'Навігація',
+      });
+    });
 
     function renderMobileSearch(rawQuery: string) {
       const q = rawQuery.trim().toLowerCase();

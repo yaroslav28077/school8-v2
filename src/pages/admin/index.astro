@@ -1,5 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
+import site from '../../data/site.json';
+import { newsDate } from '../../lib/news';
 import banner from '../../data/urgentBanner.json';
 import bells from '../../data/bellSchedule.json';
 import '../../styles/tokens.css';
@@ -8,9 +10,11 @@ const pages = (await getCollection('pages')).sort((a,b) => a.data.title.localeCo
 const news = (await getCollection('news')).sort((a,b) => b.data.date.getTime() - a.data.date.getTime());
 const editor = '/admin/editor/#/collections/';
 const shortcuts = [
-  ['Оголошення', banner.enabled ? 'Банер увімкнено' : 'Банер вимкнено', 'settings/entries/urgentBanner'],
-  ['Розклад дзвінків', bells.lessons.length ? bells.lessons[0].start + ' — початок занять' : 'Уроки й робочі дні', 'settings/entries/bellSchedule'],
-  ['Дані гімназії', 'Головна, контакти й відео', 'settings/entries/site'],
+  ['Головна сторінка', 'Кнопки, директор, документи й меморіал', 'home', 'M3 10 12 3l9 7v11h-6v-7H9v7H3Z'],
+  ['Меню сайту', 'Розділи, групи й посилання', 'navigation', 'M3 5h18M3 12h12M3 19h18'],
+  ['Оголошення', banner.enabled ? 'Банер увімкнено' : 'Банер вимкнено', 'urgentBanner', 'M3 9h5l12-5v15L8 14H3ZM8 9v5m-3 0 2 6h3l-2-6'],
+  ['Розклад дзвінків', bells.lessons.length ? bells.lessons[0].start + ' — початок занять' : 'Уроки й робочі дні', 'bellSchedule', 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l3 2'],
+  ['Дані гімназії', 'Назва, контакти й відео', 'site', 'M2 9 12 3l10 6ZM5 12v6m5-6v6m4-6v6m5-6v6M2 21h20'],
 ];
 ---
 
@@ -20,7 +24,7 @@ const shortcuts = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
-    <title>Керування сайтом — Українська класична гімназія</title>
+    <title>Керування сайтом — {site.name}</title>
   </head>
   <body>
     <script is:inline>
@@ -28,8 +32,8 @@ const shortcuts = [
     </script>
     <header>
       <img src="/assets/img/logo.png" width="46" height="46" alt="" />
-      <strong>Українська класична гімназія</strong>
-      <a href="/">На сайт ↗</a>
+      <strong>{site.name}</strong>
+      <a href="/">На сайт <span aria-hidden="true">↗</span></a>
     </header>
     <main>
       <div class="intro">
@@ -37,37 +41,52 @@ const shortcuts = [
           <h1>Керування сайтом</h1>
           <p>Виберіть матеріал і увійдіть у редактор через GitHub.</p>
         </div>
-        <a class="create" href={editor+'news/new'}>＋ Додати новину</a>
+        <div class="actions">
+          <a href={editor+'pages/new'}><span aria-hidden="true">+</span> Нова сторінка</a>
+          <a class="create" href={editor+'news/new'}><span aria-hidden="true">+</span> Додати новину</a>
+        </div>
       </div>
       <nav aria-label="Швидке редагування">
-        {shortcuts.map(([title, label, path]) => (
-          <a href={editor+path}><strong>{title}</strong><span>{label}</span></a>
+        {shortcuts.map(([title, label, name, icon]) => (
+          <a href={editor+'settings/entries/'+name}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon}/></svg>
+            <strong>{title}</strong>
+            <span>{label}</span>
+          </a>
         ))}
       </nav>
       <div class="columns">
         <section>
-          <h2>Сторінки</h2>
-          <input type="search" placeholder="Знайти за назвою або адресою" aria-label="Пошук сторінок" />
+          <h2>Сторінки <span id="count" aria-live="polite" aria-atomic="true">{pages.length}</span></h2>
+          <div class="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input type="search" placeholder="Назва або адреса…" aria-label="Пошук сторінок" autocomplete="off" />
+          </div>
           <ul id="pages">
             {pages.map(({id, data}) => (
-              <li data-url={data.permalink}><a href={editor+'pages/entries/'+encodeURIComponent(id)}>{data.title}</a></li>
+              <li data-url={data.permalink}><a href={editor+'pages/entries/'+encodeURIComponent(id)}><span>{data.title}<small>{data.permalink}</small></span></a></li>
             ))}
           </ul>
-          <p id="empty" hidden>Сторінку не знайдено. Спробуйте частину назви.</p>
+          <p id="empty" role="status" hidden>Сторінку не знайдено. Спробуйте частину назви.</p>
         </section>
         <aside>
-          <h2>Останні новини</h2>
+          <div class="news-heading">
+            <h2>Останні новини</h2>
+            <a class="all" href={editor+'news'}>Усі новини →</a>
+          </div>
+          {!news.length && <p>Ще немає новин.</p>}
           <ul>
             {news.slice(0,4).map(({id,data}) => (
               <li><a href={editor+'news/entries/'+encodeURIComponent(id)}>
-                <time datetime={data.date.toISOString()}>{data.date.toLocaleDateString('uk-UA', { timeZone: 'Europe/Kyiv' })}</time>
-                {data.title}
+                <img src={data.image} alt="" width="84" height="68" loading="lazy" />
+                <span><time datetime={data.date.toISOString()}>{newsDate(data.date)}</time>{data.title}</span>
               </a></li>
             ))}
           </ul>
-          <a class="all" href={editor+'news'}>Усі новини →</a>
           <details>
             <summary>Як опублікувати зміни</summary>
+            <p>Для нової сторінки задайте унікальну адресу, наприклад /robotics/, і додайте блоки. Після збереження відкрийте «Меню сайту» і додайте цю адресу до потрібної групи.</p>
+            <p>Контакти для всього сайту змінюйте в «Даних гімназії». Карту можна змінити на сторінці «Контакти».</p>
             <p>Для публікації потрібен обліковий запис GitHub із правом запису до репозиторію гімназії. Перевірте текст, дати й посилання перед збереженням. Збереження в основній гілці запускає оновлення сайту за наявності автоматичного розгортання.</p>
           </details>
         </aside>
@@ -84,43 +103,83 @@ const shortcuts = [
           item.hidden = !normalize(item.textContent + ' ' + item.dataset.url).includes(query);
           if (!item.hidden) count++;
         });
+        document.getElementById('count')!.textContent = String(count);
         document.getElementById('empty')!.hidden = count !== 0;
       });
     </script>
   </body>
 </html>
 <style>
-  body { background: #f6f8f4; color: var(--pine-900); min-height: 100vh; }
-  header, main { width: min(1140px, 91%); margin: auto; }
-  header, .intro { display: flex; align-items: center; gap: 16px; }
-  header { padding: 22px 0; border-bottom: 1px solid #ceded5; }
-  header a { margin-left: auto; white-space: nowrap; }
-  .intro { justify-content: space-between; flex-wrap: wrap; margin: 42px 0 26px; }
-  h1 { font-size: clamp(2rem, 5vw, 3.7rem); line-height: 1.1; letter-spacing: -.05em; }
-  p { margin-top: 10px; color: var(--ink-700); }
-  a { color: inherit; text-decoration: none; }
-  .create { background: #ffcf52; font-weight: 700; padding: 15px 23px; border-radius: 30px; }
-  nav, .columns { display: grid; gap: 18px; grid-template-columns: repeat(3,1fr); }
-  nav a { background: var(--pine-900); color: white; padding: 24px; border-radius: 18px; font-size: 1.18rem; }
-  nav span, time { display: block; color: #cae7dc; font-size: .9rem; margin-top: 6px; }
-  nav a::after, li a::after { content: '↗'; position: absolute; right: 18px; top: 18px; }
-  nav a, li a { position: relative; padding-right: 42px; }
-  .columns { grid-template-columns: 1.4fr 1fr; margin: 24px 0 60px; align-items: start; }
-  section, aside { padding: clamp(17px, 3vw, 32px); background: white; border-radius: 20px; border: 1px solid #dde7e0; }
-  h2 { font-size: 1.55rem; letter-spacing: -.035em; margin-bottom: 16px; }
-  input { background: #f6f8f4; border: 1px solid #bfd0c6; padding: 13px; border-radius: 12px; width: 100%; font: inherit; }
+  body { background: var(--surface-sage); color: var(--pine-900); min-height: 100vh; }
+  header, main { width: min(1180px, 92%); margin: auto; }
+  header, .intro, .actions, .actions a, .news-heading, li a, h2 { display: flex; align-items: center; gap: 12px; }
+  header { padding-block: 16px; border-bottom: 1px solid var(--border-soft); line-height: 1.25; }
+  header a, .all { white-space: nowrap; font-weight: 600; margin-left: auto; color: var(--pine-800); padding-block: 11px; }
+  header a:hover, .all:hover, summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .intro { justify-content: space-between; flex-wrap: wrap; margin: 36px 0 24px; gap: 20px; }
+  h1 { font-size: clamp(1.9rem, 4vw, 3.2rem); line-height: 1.1; letter-spacing: -.04em; }
+  p { margin-top: 8px; color: var(--ink-700); }
+  .actions a { font-weight: 650; padding: 11px 19px; border: 1px solid #aec8b9; border-radius: 30px; gap: 7px; justify-content: center; }
+  .actions span { font-size: 1.4rem; line-height: 1; font-weight: 450; }
+  .actions .create { background: var(--brass-500); border-color: transparent; color: var(--pine-950); }
+  a { transition: background-color 160ms var(--ease-out), transform 160ms var(--ease-out); }
+  .actions a:hover { background: var(--surface-mist); }
+  .actions .create:hover { background: #ffd568; }
+  .actions a:active { transform: scale(.98); }
+  nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: var(--pine-900); border-radius: 18px; padding: 10px; color: white; }
+  nav a { padding: 14px 16px; border-radius: 11px; line-height: 1.3; }
+  nav a:hover, nav a:focus-visible { background: var(--pine-800); }
+  svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  nav svg { color: #ffcf52; display: block; margin-bottom: 12px; }
+  nav strong { font-size: 1.07rem; font-weight: 630; }
+  nav span, time, small { display: block; font-size: .875rem; font-weight: 450; color: var(--ink-500); }
+  nav span { margin-top: 5px; color: #c1dcce; }
+  .columns { display: grid; gap: 20px; grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); margin: 22px 0 60px; align-items: start; }
+  section, aside { padding: clamp(16px, 2.2vw, 30px); background: white; border-radius: 18px; border: 1px solid var(--border-soft); }
+  h2 { font-size: 1.55rem; line-height: 1.25; letter-spacing: -.03em; }
+  #count { padding: 3px 9px; font-size: .9rem; font-weight: 600; font-variant-numeric: tabular-nums; background: var(--surface-mist); color: var(--pine-800); border-radius: 16px; }
+  .search { position: relative; margin: 18px 0 8px; }
+  .search svg { position: absolute; top: 50%; left: 15px; transform: translateY(-50%); color: var(--ink-500); pointer-events: none; }
+  input { background: #f7faf7; border: 1px solid #bfd0c6; padding: 11px 12px 11px 46px; border-radius: 12px; width: 100%; font: inherit; color: inherit; }
+  input::placeholder { color: var(--ink-500); }
   ul { list-style: none; }
-  #pages { max-height: 55vh; overflow: auto; margin-top: 12px; }
-  li a { display: block; padding-block: 16px; border-bottom: 1px solid #e3ebe6; font-weight: 560; }
-  time { color: var(--ink-500); margin: 0 0 4px; }
-  li a:hover, .create:hover { background: #ffedbd; }
-  nav a:hover { background: #126047; }
-  summary, .all { font-weight: 650; cursor: pointer; }
-  .all { display: inline-block; margin: 20px 0; }
-  @media(max-width:760px) {
-    nav,.columns { grid-template-columns: 1fr; gap: 10px; }
-    nav a { padding-block: 14px; }
-    header { font-size: .9rem; }
-    .intro { margin-top: 26px; }
+  #pages { max-height: 53vh; overflow: auto; scrollbar-color: #92ad9f transparent; scrollbar-width: thin; }
+  li a { padding: 15px 5px; line-height: 1.38; font-weight: 580; overflow-wrap: anywhere; }
+  li + li { border-top: 1px solid var(--border-soft); }
+  li a:hover { background: var(--surface-sage); }
+  li a:focus-visible { outline-offset: -3px; }
+  small { margin-top: 3px; }
+  #pages a::after { content: ''; margin: 0 9px 0 auto; flex: 0 0 7px; height: 7px; border: solid var(--ink-500); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+  .news-heading { flex-wrap: wrap; gap: 4px; }
+  .all { font-size: .92rem; }
+  li img { object-fit: cover; border-radius: 9px; flex: none; }
+  time { margin-bottom: 4px; }
+  details { border-top: 1px solid var(--border-soft); padding-top: 8px; }
+  summary { font-weight: 640; cursor: pointer; padding-block: 10px; }
+  @media(max-width: 980px) {
+    nav { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    nav a { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; padding: 12px; align-items: center; }
+    nav a:last-child { grid-column: 1/-1; }
+    nav svg { margin: 0; width: 19px; height: 19px; }
+    nav span { grid-column: 2; margin: 0; }
+    .columns { grid-template-columns: 1fr; }
+  }
+  @media(max-width: 620px) {
+    header { font-size: .87rem; gap: 9px; padding-block: 9px; }
+    header img { width: 36px; height: 36px; }
+    .intro { margin: 23px 0 16px; gap: 14px; }
+    .intro p { font-size: .91rem; line-height: 1.4; }
+    .actions { width: 100%; gap: 7px; }
+    .actions a { flex: 1; padding: 10px 2px; font-size: clamp(.81rem,3.7vw,.97rem); gap: 3px; min-height: 45px; text-align: center; }
+    nav { padding: 6px; border-radius: 14px; }
+    nav a { font-size: .91rem; gap: 7px; padding: 13px 6px; }
+    nav strong { font-size: inherit; }
+    nav span { display: none; }
+    nav a:last-child { grid-template-columns: auto auto 1fr; }
+    nav a:last-child span { display: block; grid-column: 3; font-size: .78rem; }
+    .columns { margin-top: 14px; gap: 14px; }
+    h2 { font-size: 1.3rem; }
+    li img { width: 66px; height: 60px; }
+    li a { padding-inline: 2px; font-size: .96rem; }
   }
 </style>

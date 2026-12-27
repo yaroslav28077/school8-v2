@@ -60,7 +60,7 @@ const PROCESS_TYPES = new Set([
 ---
 
 <div data-page={permalink} class:list={['page-blocks', { 'page-blocks--memorial': theme === 'memorial' }]}>
-  {reception && <Reception block={reception} />}
+
   {rules.length > 1 && <nav class="container rule-links" aria-label="Розділи правил">
     {rules.map((rule, i) => <a href={`#rule-${i}`}>{rule.title}</a>)}
   </nav>}
@@ -95,6 +95,7 @@ const PROCESS_TYPES = new Set([
       return null;
     })
   }
+  {reception && <Reception block={reception} />}
 </div>
 
 <script>

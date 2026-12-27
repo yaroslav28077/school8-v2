@@ -8,6 +8,25 @@ blocks:
     title: ""
     image: /assets/img/hero-slide-1.jpg
     image_caption: Українська класична гімназія в Лубнах
+    photos:
+      - image: /assets/img/hero-slide-2.jpg
+        caption: Вхід до гімназії
+      - image: /assets/img/hero-slide-3.jpg
+        caption: Гімназія з боку подвір’я
+      - image: /assets/img/hero-slide-4.jpg
+        caption: Бічний фасад корпусу
+      - image: /assets/img/hero-slide-5.jpg
+        caption: Шкільне подвір’я влітку
+      - image: /assets/img/hero-slide-6.jpg
+        caption: Ґанок під кронами дерев
+      - image: /assets/img/hero-slide-7.jpg
+        caption: Вхід з боку саду
+      - image: /assets/img/hero-slide-8.jpg
+        caption: Алея до головного входу
+      - image: /assets/img/hero-slide-9.jpg
+        caption: Подвір’я біля актової зали
+      - image: /assets/img/hero-slide-10.jpg
+        caption: Фасад з боку вулиці
     align_right: false
     content: |
       ## Від залізничного училища до гімназії

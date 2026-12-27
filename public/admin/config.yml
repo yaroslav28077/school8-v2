@@ -29,6 +29,130 @@ collections:
   - name: "settings"
     label: "Налаштування сайту"
     files:
+      - name: navigation
+        label: Меню сайту
+        file: src/data/navigation.json
+        fields:
+          - name: menuItems
+            label: Розділи
+            widget: list
+            min: 1
+            typeKey: dropdownType
+            summary: "{{fields.label}}"
+            hint: Для нової сторінки додайте посилання в потрібну групу. Перетягніть пункти, щоб змінити порядок.
+            types:
+              - name: none
+                label: Пряме посилання
+                widget: object
+                fields:
+                  - &navId {name: id, widget: hidden, required: false}
+                  - &navLabel {name: label, label: Назва, widget: string}
+                  - &navUrl {name: url, label: Адреса, widget: string, pattern: ['^(https?://|/(?!/))\S*$', 'Почніть з / або https://']}
+              - name: simple
+                label: Звичайне меню
+                widget: object
+                fields:
+                  - *navId
+                  - *navLabel
+                  - &navHint {name: hint, label: Підказка на телефоні, widget: string, required: false}
+                  - &navGroups
+                    name: groups
+                    label: Групи
+                    widget: list
+                    min: 1
+                    fields:
+                      - *navId
+                      - {name: title, label: Заголовок групи, widget: string}
+                      - {name: chip, label: Коротка назва для телефону, widget: string}
+                      - name: links
+                        label: Посилання
+                        widget: list
+                        min: 1
+                        summary: "{{fields.label}}"
+                        fields:
+                          - *navLabel
+                          - *navUrl
+                          - {name: targetBlank, label: Відкрити в новій вкладці, widget: boolean, default: false}
+                          - {name: isDanger, label: Виділити крапкою, widget: boolean, default: false}
+              - name: mega
+                label: Меню з колонками
+                widget: object
+                fields:
+                  - *navId
+                  - *navLabel
+                  - *navHint
+                  - name: columns
+                    label: Колонки
+                    widget: list
+                    min: 1
+                    max: 4
+                    fields:
+                      - *navGroups
+
+      - name: home
+        label: Головна сторінка
+        file: src/data/home.json
+        fields:
+          - { label: "Місто й область", name: location, widget: string }
+          - { label: "Кнопка вступу", name: admission, widget: string }
+          - { label: "Посилання для вступу", name: admissionUrl, widget: string, pattern: ['^(https?://|/(?!/))\S*$', 'Почніть з / або https://'] }
+          - { label: "Кнопка відео", name: videoLabel, widget: string }
+          - { label: "Початкова школа · адреса", name: primaryUrl, widget: string, pattern: ['^(https?://|/(?!/))\S*$', 'Почніть з / або https://'] }
+          - { label: "Початкова школа · назва", name: primary, widget: string }
+          - { label: "Початкова школа · підпис", name: primarySub, widget: string }
+          - { label: "Середня школа · адреса", name: middleUrl, widget: string, pattern: ['^(https?://|/(?!/))\S*$', 'Почніть з / або https://'] }
+          - { label: "Середня школа · назва", name: middle, widget: string }
+          - { label: "Середня школа · підпис", name: middleSub, widget: string }
+          - { label: "Усі розклади та дзвінки · адреса", name: allSchedulesUrl, widget: string, pattern: ['^(https?://|/(?!/))\S*$', 'Почніть з / або https://'] }
+          - { label: "Усі розклади та дзвінки · назва", name: allSchedules, widget: string }
+          - { label: "Усі розклади та дзвінки · підпис", name: allSchedulesSub, widget: string }
+          - { label: "Режим роботи та канікули · адреса", name: workingUrl, widget: string, pattern: ['^(https?://|/(?!/))\S*$', 'Почніть з / або https://'] }
+          - { label: "Режим роботи та канікули · назва", name: working, widget: string }
+          - { label: "Режим роботи та канікули · підпис", name: workingSub, widget: string }
+          - { label: "Щоденник · адреса", name: diaryUrl, widget: string, pattern: ['^(https?://|/(?!/))\S*$', 'Почніть з / або https://'] }
+          - { label: "Щоденник · назва", name: diary, widget: string }
+          - { label: "Щоденник · підпис", name: diarySub, widget: string }
+          - { label: "Документи · адреса", name: docsUrl, widget: string, pattern: ['^(https?://|/(?!/))\S*$', 'Почніть з / або https://'] }
+          - { label: "Документи · назва", name: docs, widget: string }
+          - { label: "Документи · підпис", name: docsSub, widget: string }
+          - { label: "Звернення · адреса", name: appealUrl, widget: string, pattern: ['^(https?://|/(?!/))\S*$', 'Почніть з / або https://'] }
+          - { label: "Звернення · назва", name: appeal, widget: string }
+          - { label: "Звернення · підпис", name: appealSub, widget: string }
+          - { label: "Заголовок новин", name: newsTitle, widget: string }
+          - { label: "Заголовок розділу відкритості", name: openTitle, widget: string }
+          - { label: "Фото директора", name: directorPhoto, widget: image }
+          - { label: "Назва картки директора", name: directorTitle, widget: string }
+          - { label: "Сторінка директора", name: directorUrl, widget: string, pattern: ['^(https?://|/(?!/))\S*$', 'Почніть з / або https://'] }
+          - { label: "Підпис картки", name: directorRole, widget: string }
+          - { label: "Текст картки", name: message, widget: text }
+          - { label: "Кнопка звернення", name: contactLabel, widget: string }
+          - { label: "Посилання звернення", name: contactUrl, widget: string, pattern: ['^(https?://|/(?!/))\S*$', 'Почніть з / або https://'] }
+          - { label: "Посилання на колектив", name: staffLabel, widget: string }
+          - { label: "Адреса сторінки колективу", name: staffUrl, widget: string, pattern: ['^(https?://|/(?!/))\S*$', 'Почніть з / або https://'] }
+          - { label: "Заголовок документів", name: financeTitle, widget: string }
+          - label: Документи за роками
+            name: years
+            widget: list
+            min: 1
+            summary: "{{fields.year}}"
+            hint: Перший рік у списку відкривається автоматично.
+            fields:
+              - {label: Рік, name: year, widget: string, pattern: ['^[0-9]{4}$', 'Вкажіть чотири цифри']}
+              - label: Документи
+                name: documents
+                widget: list
+                min: 1
+                fields:
+                  - {label: Назва, name: title, widget: string}
+                  - {label: Розділ, name: section, widget: string}
+                  - {label: Адреса, name: url, widget: string, pattern: ['^(https?://|/(?!/))\S*$', 'Почніть з / або https://']}
+          - { label: "Назва меморіалу", name: memoryTitle, widget: string }
+          - { label: "Текст меморіалу", name: memoryText, widget: text }
+          - { label: "Кнопка меморіалу", name: memoryLabel, widget: string }
+          - { label: "Адреса меморіалу", name: memoryUrl, widget: string, pattern: ['^(https?://|/(?!/))\S*$', 'Почніть з / або https://'] }
+          - { label: "Цитата", name: quote, widget: text }
+          - { label: "Підпис цитати", name: attribution, widget: string }
+
       - name: "urgentBanner"
         label: "Терміновий банер (зверху сайту)"
         file: "src/data/urgentBanner.json"
@@ -106,21 +230,26 @@ collections:
       - { label: "Мітка категорії", name: "categoryLabel", widget: "string" }
       - { label: "Обкладинка", name: "image", widget: "image" }
       - { label: "Короткий опис", name: "excerpt", widget: "text" }
-      - { label: "Куди веде новина", name: "linkUrl", widget: "string", hint: "Картка відкриває цю адресу. Наприклад, /contacts/ або https://…", pattern: ['^(https?://|/(?!/))\S*$', 'Почніть з / або https://'] }
+      - { label: "Додаткове посилання", name: "linkUrl", widget: "string", required: false, hint: "Залиште порожнім для окремої сторінки новини. Якщо тексту немає, картка відкриє це посилання.", pattern: ['^(https?://|/(?!/))\S*$', 'Почніть з / або https://'] }
       - { label: "Текст посилання", name: "linkLabel", widget: "string", required: false }
       - { label: "Головна новина (велика картка)", name: "featured", widget: "boolean", default: false }
-      - { label: "Додатковий текст у файлі", name: "body", widget: "markdown", minimal: true, required: false, hint: "На головній показується короткий опис. Цей текст зберігається у файлі новини." }
+      - { label: "Текст новини", name: "body", widget: "markdown", minimal: true, required: false, hint: "На головній показується короткий опис. Повний текст відкривається на сторінці новини." }
 
   - name: "pages"
     label: "Сторінки сайту"
     folder: "src/content/pages"
-    create: false
+    create: true
+    slug: "{{fields.permalink}}"
     delete: false
     summary: "{{title}} ({{permalink}})"
     fields:
       - { label: "Заголовок сторінки", name: "title", widget: "string" }
       - { label: "SEO опис", name: "description", widget: "text", required: false }
-      - { label: "Адреса сторінки", name: "permalink", widget: "hidden" }
+      - label: Адреса сторінки
+        name: permalink
+        widget: string
+        hint: "Наприклад, /robotics/. Оберіть унікальну адресу латиницею. Зміна старої адреси зламає наявні посилання."
+        pattern: ['^/(?!admin/|api/|news/|appeal/|appeal-success/|schedule/|404/|ostapenko/|yaroslav/|assets/)[a-z0-9]+(?:-[a-z0-9]+)*/$', 'Вкажіть вільну адресу у форматі /school-club/']
       - { label: "Редагування", name: "editable", widget: "hidden", default: true }
       - label: "Оформлення"
         name: "theme"
@@ -147,6 +276,14 @@ collections:
             fields:
               - { label: "Заголовок", name: "title", widget: "string", required: false }
               - { label: "Фото", name: "image", widget: "image" }
+              - label: Додаткові фото галереї
+                name: photos
+                widget: list
+                required: false
+                summary: "{{fields.caption}}"
+                fields:
+                  - {label: Фото, name: image, widget: image}
+                  - {label: Підпис, name: caption, widget: string}
               - { label: "Підпис фото", name: "image_caption", widget: "string", required: false }
               - { label: "Посада / уточнення", name: "image_subcaption", widget: "string", required: false }
               - { label: "Фото справа", name: "align_right", widget: "boolean", default: false, required: false }
@@ -512,10 +649,6 @@ collections:
             widget: "object"
             fields:
               - { label: "Заголовок", name: "title", widget: "string" }
-              - { label: "Назва закладу", name: "gymnasia_name", widget: "string" }
-              - { label: "Адреса", name: "address", widget: "text" }
-              - { label: "Телефон", name: "phone", widget: "string" }
-              - { label: "Email", name: "email", widget: "string" }
               - { label: "Embed URL карти", name: "map_url", widget: "string" }
 
           - label: "Зарахування до 1 класу"

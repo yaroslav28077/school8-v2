@@ -548,9 +548,10 @@
   gap: 22px;
 }
 .news-lead-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 18px;
   align-items: stretch;
 }
 .news-lead-media {
@@ -577,34 +578,24 @@
   font-size: 1.01rem;
   line-height: 1.57;
 }
-.news-meta {
+.news-meta { margin-top: 10px; }
+.news-meta a { min-height: 44px; }
+.news-meta a::after { content: ''; position: absolute; inset: 0; border-radius: 18px; }
+.news-lead-card:hover h3, .news-lead-card:focus-within h3 { color: var(--pine-700); }
+.story-date {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 15px;
-  justify-content: space-between;
-  margin-top: 18px;
-}
-.news-meta a {
-  padding: 7px 0;
-  border-bottom: 1px solid currentColor;
-  font-size: 1rem;
-}
-.news-meta a:hover {
-  text-decoration: none;
-  color: var(--pine-700);
-}
-.news-meta time,
-.news-mini-card time {
-  font-size: 0.87rem;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: .875rem;
+  line-height: 1.4;
+  margin-bottom: 8px;
   color: var(--ink-500);
 }
-.cat-pill {
-  color: var(--pine-800);
-  font-size: 0.79rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+.story-date span { color: var(--pine-800); font-weight: 650; }
+.news-lead-media img { transition: transform .38s var(--ease-out); }
+@media (hover:hover) {
+  .news-lead-card:hover img { transform: scale(1.025); }
 }
 .news-mini-card {
   display: grid;
@@ -631,10 +622,7 @@
 .news-mini-card p {
   font-size: 0.93rem;
 }
-.news-mini-card time {
-  display: block;
-  margin-top: 12px;
-}
+.news-mini-card:last-child { border-bottom: 0; padding-bottom: 0; }
 .news-mini-card:hover h3,
 .director-top a:hover {
   color: var(--pine-700);
@@ -663,6 +651,7 @@
   margin-top: 34px;
   padding-top: 18px;
 }
+.fb-feed-head .archive-link { margin-right: auto; min-height: 44px; }
 .fb-feed-head {
   display: flex;
   align-items: center;
@@ -979,6 +968,7 @@
   .memorial-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+  .fb-feed-head .archive-link { flex-basis: 100%; }
   .fb-feed-card {
     position: static;
   }
@@ -1027,6 +1017,8 @@
   .news-mini-card p {
     font-size: 0.87rem;
   }
+  .story-date { font-size: .81rem; gap: 3px 8px; }
+  .news-mini-card p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .news-lead-card {
     gap: 16px;
   }

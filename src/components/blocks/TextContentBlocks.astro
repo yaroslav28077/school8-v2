@@ -1,4 +1,5 @@
 ---
+import PhotoGallery from './PhotoGallery.astro';
 import Icon from '../ui/Icon.astro';
 import { renderInline, renderMarkdown, stripEmoji } from '../../lib/markdown';
 
@@ -31,11 +32,13 @@ function shouldShowHeading(title?: string) {
       {shouldShowHeading(block.title) && <h2 class="blk-heading">{stripEmoji(block.title)}</h2>}
       <div class:list={['split-media', { 'split-media--right': Boolean(block.align_right) }]}>
         <figure class="split-media-figure">
-          <img
+          {block.photos?.length ? (
+            <PhotoGallery cover={block.image} caption={block.image_caption || pageTitle} photos={block.photos} />
+          ) : <img
             src={block.image || '/assets/img/logo.png'}
             alt={block.image_alt || stripEmoji(block.image_caption) || pageTitle || 'Фото'}
             loading="lazy"
-          />
+          />}
           {block.image_caption && <figcaption class="split-caption">{block.image_caption}</figcaption>}
           {block.image_subcaption && <div class="split-subcaption">{block.image_subcaption}</div>}
         </figure>

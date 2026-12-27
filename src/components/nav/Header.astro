@@ -153,7 +153,7 @@ const navItems = menuItems.filter((item) => item.id !== 'appeal' && item.id !== 
       role="region"
       aria-label={`Меню ${item.label}`}
     >
-      <div class={item.megaCols === 3 ? 'mega-cols-3' : 'mega-cols-4'}>
+      <div class={item.megaCols === 3 ? 'mega-cols-3' : 'mega-cols-4'} style={{ gridTemplateColumns: `repeat(${item.megaCols}, minmax(0, 1fr))` }}>
         {item.columns?.map((col) => (
           <div class="mega-col">
             {col.groups.map((grp) => (

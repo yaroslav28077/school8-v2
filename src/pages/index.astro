@@ -2,6 +2,8 @@
 import { getCollection } from 'astro:content';
 import CampusModel from '../components/interactive/CampusModel.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { newsUrl } from '../lib/news';
+import home from '../data/home.json';
 import site from '../data/site.json';
 import bellSchedule from '../data/bellSchedule.json';
 import { computeBellStatus } from '../lib/bellSchedule';
@@ -31,7 +33,7 @@ const formatUkDate = (d: Date) =>
           <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M20 10c0 5.3-8 12-8 12S4 15.3 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.65"/>
           </svg>
-          Лубни · Полтавщина
+          {home.location}
         </p>
         <h1 aria-label={site.name}>{site.name.split(' ').map((word, i, words) =>
           <span>{word}{" "}{i === words.length-1 && (<>
@@ -44,12 +46,12 @@ const formatUkDate = (d: Date) =>
           </>)}</span>
         )}</h1>
         <div class="hero-btns">
-          <a href="/admission/" class="admit">Вступ до 1 класу
+          <a href={home.admissionUrl} class="admit">{home.admission}
             <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>
           </a>
           <button type="button" id="open-video">
             <span><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.4 4.7a.62.62 0 0 1 1-.45l11 7.2a.7.7 0 0 1 0 1.1l-11 7.2a.62.62 0 0 1-1-.45Z"/></svg></span>
-            Відеотур
+            {home.videoLabel}
           </button>
         </div>
       </div>
@@ -103,37 +105,37 @@ const formatUkDate = (d: Date) =>
               <span class="bell-pop-badge tabular">1–9 класи</span>
             </div>
             <div class="schedule-pop-list">
-              <a href="/schedule-primary/" class="schedule-pop-link">
+              <a href={home.primaryUrl} class="schedule-pop-link">
                 <span>
-                  <strong>Початкова школа</strong>
-                  <small>1–4 класи · НУШ</small>
+                  <strong>{home.primary}</strong>
+                  <small>{home.primarySub}</small>
                 </span>
                 <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="m9 18 6-6-6-6" />
                 </svg>
               </a>
-              <a href="/schedule-middle/" class="schedule-pop-link">
+              <a href={home.middleUrl} class="schedule-pop-link">
                 <span>
-                  <strong>Середня школа</strong>
-                  <small>5–9 класи</small>
+                  <strong>{home.middle}</strong>
+                  <small>{home.middleSub}</small>
                 </span>
                 <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="m9 18 6-6-6-6" />
                 </svg>
               </a>
-              <a href="/schedule/" class="schedule-pop-link">
+              <a href={home.allSchedulesUrl} class="schedule-pop-link">
                 <span>
-                  <strong>Усі розклади та дзвінки</strong>
-                  <small>Огляд і розклад дзвінків</small>
+                  <strong>{home.allSchedules}</strong>
+                  <small>{home.allSchedulesSub}</small>
                 </span>
                 <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="m9 18 6-6-6-6" />
                 </svg>
               </a>
-              <a href="/working-mode/" class="schedule-pop-link">
+              <a href={home.workingUrl} class="schedule-pop-link">
                 <span>
-                  <strong>Режим роботи та канікули</strong>
-                  <small>Навчальний рік</small>
+                  <strong>{home.working}</strong>
+                  <small>{home.workingSub}</small>
                 </span>
                 <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="m9 18 6-6-6-6" />
@@ -197,37 +199,37 @@ const formatUkDate = (d: Date) =>
           </div>
         </div>
 
-        <a href="/electronic-diary/" class="utility-cell">
+        <a href={home.diaryUrl} class="utility-cell">
           <span class="utility-cell-label">
             <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
             </svg>
-            <span>Щоденник<span class="bell-sub">Нові знання</span></span>
+            <span>{home.diary}<span class="bell-sub">{home.diarySub}</span></span>
           </span>
           <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="m9 18 6-6-6-6" />
           </svg>
         </a>
 
-        <a href="/prozorist/" class="utility-cell">
+        <a href={home.docsUrl} class="utility-cell">
           <span class="utility-cell-label">
             <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
               <path d="M14 2v6h6" />
             </svg>
-            <span>Документи<span class="bell-sub">Прозорість</span></span>
+            <span>{home.docs}<span class="bell-sub">{home.docsSub}</span></span>
           </span>
           <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="m9 18 6-6-6-6" />
           </svg>
         </a>
 
-        <a href="/appeal/" class="utility-cell">
+        <a href={home.appealUrl} class="utility-cell">
           <span class="utility-cell-label">
             <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
             </svg>
-            <span>Звернення<span class="bell-sub">Написати нам</span></span>
+            <span>{home.appeal}<span class="bell-sub">{home.appealSub}</span></span>
           </span>
           <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="m9 18 6-6-6-6" />
@@ -242,7 +244,7 @@ const formatUkDate = (d: Date) =>
     <div class="container">
       <div class="section-head">
         <div>
-          <h2>Життя гімназії</h2>
+          <h2>{home.newsTitle}</h2>
         </div>
         <div class="chips" role="group" aria-label="Фільтр новин">
           <button type="button" class="chip is-active" data-filter="all" aria-pressed="true">Усі</button>
@@ -260,16 +262,16 @@ const formatUkDate = (d: Date) =>
             </div>
             <div class="news-lead-body">
               <div>
-                <span class="cat-pill">{leadNews.data.categoryLabel}</span>
+                <div class="story-date">
+                  <span>{leadNews.data.categoryLabel}</span>
+                  <time datetime={leadNews.data.date.toISOString().slice(0, 10)}>{formatUkDate(leadNews.data.date)}</time>
+                </div>
                 <h3>{leadNews.data.title}</h3>
                 <p>{leadNews.data.excerpt}</p>
               </div>
               <div class="news-meta tabular">
-                <time datetime={leadNews.data.date.toISOString().slice(0, 10)}>
-                  {formatUkDate(leadNews.data.date)}
-                </time>
-                <a href={leadNews.data.linkUrl} class="link-inline">
-                  {leadNews.data.linkLabel || 'Читати детальніше'}
+                <a href={newsUrl(leadNews)} class="link-inline" aria-label={leadNews.data.title}>
+                  {(!leadNews.body?.trim() && leadNews.data.linkLabel) || 'Читати детальніше'} <span aria-hidden="true">→</span>
                 </a>
               </div>
             </div>
@@ -277,14 +279,15 @@ const formatUkDate = (d: Date) =>
         )}
         <div class="news-editorial-col">
           {sideNews.map((item) => (
-            <a href={item.data.linkUrl} class="news-mini-card js-news-card" data-cat={item.data.category}>
+            <a href={newsUrl(item)} class="news-mini-card js-news-card" data-cat={item.data.category}>
               <img src={item.data.image} alt="" width="240" height="180" loading="lazy" />
               <div>
+                <div class="story-date">
+                  <span>{item.data.categoryLabel}</span>
+                  <time datetime={item.data.date.toISOString().slice(0, 10)}>{formatUkDate(item.data.date)}</time>
+                </div>
                 <h3>{item.data.title}</h3>
                 <p>{item.data.excerpt}</p>
-                <time class="tabular" datetime={item.data.date.toISOString().slice(0, 10)}>
-                  {formatUkDate(item.data.date)}
-                </time>
               </div>
             </a>
           ))}
@@ -292,8 +295,10 @@ const formatUkDate = (d: Date) =>
 
       </div>
       <p hidden id="no-news" role="status">У цій категорії поки немає новин.</p>
+
       <aside class="fb-feed-card" aria-label="Facebook гімназії">
         <div class="fb-feed-head">
+          <a class="link-inline archive-link" href="/news/">Усі новини <span aria-hidden="true">→</span></a>
           <a href={site.facebookUrl} target="_blank" rel="noopener noreferrer" class="link-inline">
             Facebook гімназії
             <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
@@ -312,7 +317,7 @@ const formatUkDate = (d: Date) =>
     <div class="container">
       <div class="section-head">
         <div>
-          <h2>Відкритість та документи</h2>
+          <h2>{home.openTitle}</h2>
         </div>
       </div>
 
@@ -320,128 +325,45 @@ const formatUkDate = (d: Date) =>
         <div class="director-card">
           <div>
             <div class="director-top">
-              <img src="/assets/img/director.jpg" width="106" height="126" alt={`Директор — ${site.name}`} loading="lazy" />
+              <img src={home.directorPhoto} width="106" height="126" alt={`Директор — ${site.name}`} loading="lazy" />
               <div>
-                <h3><a href="/director/">Слово директора</a></h3>
-                <span>Управління гімназією</span>
+                <h3><a href={home.directorUrl}>{home.directorTitle}</a></h3>
+                <span>{home.directorRole}</span>
               </div>
             </div>
-            <p>Ми відкриті до діалогу з батьками та громадою. Усі звернення розглядаються адміністрацією впродовж 1–3 робочих днів, а звіти про діяльність закладу публікуються у відкритому доступі.</p>
+            <p>{home.message}</p>
           </div>
           <div class="director-actions">
-            <a href="/appeal/" class="btn-pine">Надіслати звернення</a>
-            <a href="/staff/" class="link-inline">Кадровий склад та вчителі</a>
+            <a href={home.contactUrl} class="btn-pine">{home.contactLabel}</a>
+            <a href={home.staffUrl} class="link-inline">{home.staffLabel}</a>
           </div>
         </div>
 
         <div class="docs-panel">
           <div class="docs-head">
-            <h3>Прозорість і фінанси</h3>
+            <h3>{home.financeTitle}</h3>
             <div class="year-tabs tabular" role="group" aria-label="Рік документів">
-              <button type="button" class="year-tab is-active" data-year="2026" aria-pressed="true">2026</button>
-              <button type="button" class="year-tab" data-year="2025" aria-pressed="false">2025</button>
-              <button type="button" class="year-tab" data-year="2024" aria-pressed="false">2024</button>
+              {home.years.map(({year}, i) => (
+                <button type="button" class:list={['year-tab', {'is-active': !i}]} data-year={year} aria-pressed={!i}>{year}</button>
+              ))}
             </div>
           </div>
-
-          <div id="docs-2026" class="docs-list is-active">
-            <a href="/finances/" class="doc-row">
-              <span class="doc-row-title">
-                <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
-                  <path d="M14 2v6h6" />
-                </svg>
-                <span>Річний план закупівель на 2026 рік</span>
-              </span>
-              <span class="tabular doc-row-meta">Фінанси</span>
-            </a>
-            <a href="/prozorist/" class="doc-row">
-              <span class="doc-row-title">
-                <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
-                  <path d="M14 2v6h6" />
-                </svg>
-                <span>Кошторис гімназії та фінансова звітність</span>
-              </span>
-              <span class="tabular doc-row-meta">Прозорість</span>
-            </a>
-            <a href="/samoanaliz/" class="doc-row">
-              <span class="doc-row-title">
-                <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
-                  <path d="M14 2v6h6" />
-                </svg>
-                <span>Самоаналіз освітньої діяльності 2025/2026 н.р.</span>
-              </span>
-              <span class="tabular doc-row-meta">Розділ</span>
-            </a>
-            <a href="/admission/" class="doc-row">
-              <span class="doc-row-title">
-                <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
-                  <path d="M14 2v6h6" />
-                </svg>
-                <span>Територія обслуговування та умови вступу</span>
-              </span>
-              <span class="tabular doc-row-meta">Сторінка</span>
-            </a>
-          </div>
-
-          <div id="docs-2025" class="docs-list">
-            <a href="/prozorist/" class="doc-row">
-              <span class="doc-row-title">
-                <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
-                  <path d="M14 2v6h6" />
-                </svg>
-                <span>Звіт директора про діяльність закладу за 2025 рік</span>
-              </span>
-              <span class="tabular doc-row-meta">Прозорість</span>
-            </a>
-            <a href="/finances/" class="doc-row">
-              <span class="doc-row-title">
-                <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
-                  <path d="M14 2v6h6" />
-                </svg>
-                <span>Фінансовий звіт про виконання кошторису 2025</span>
-              </span>
-              <span class="tabular doc-row-meta">Фінанси</span>
-            </a>
-            <a href="/antibullying/" class="doc-row">
-              <span class="doc-row-title">
-                <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
-                  <path d="M14 2v6h6" />
-                </svg>
-                <span>План заходів із протидії булінгу 2024/2025</span>
-              </span>
-              <span class="tabular doc-row-meta">Сторінка</span>
-            </a>
-          </div>
-
-          <div id="docs-2024" class="docs-list">
-            <a href="/documents/" class="doc-row">
-              <span class="doc-row-title">
-                <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
-                  <path d="M14 2v6h6" />
-                </svg>
-                <span>Установчі та нормативні документи закладу</span>
-              </span>
-              <span class="tabular doc-row-meta">Документи</span>
-            </a>
-            <a href="/finances/" class="doc-row">
-              <span class="doc-row-title">
-                <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
-                  <path d="M14 2v6h6" />
-                </svg>
-                <span>Річний кошторис та закупівлі 2024</span>
-              </span>
-              <span class="tabular doc-row-meta">Фінанси</span>
-            </a>
-          </div>
+          {home.years.map(({year, documents}, i) => (
+            <div id={`docs-${year}`} class:list={['docs-list', {'is-active': !i}]}>
+              {documents.map(doc => (
+                <a href={doc.url} class="doc-row">
+                  <span class="doc-row-title">
+                    <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                      <path d="M14 2v6h6" />
+                    </svg>
+                    <span>{doc.title}</span>
+                  </span>
+                  <span class="tabular doc-row-meta">{doc.section}</span>
+                </a>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
     </div>
@@ -451,14 +373,14 @@ const formatUkDate = (d: Date) =>
   <section id="memorial" class="memorial-band">
     <div class="container memorial-grid">
       <div>
-        <h2>Сторінка пам'яті</h2>
+        <h2>{home.memoryTitle}</h2>
         <div class="memorial-rule" aria-hidden="true"></div>
-        <p>Випускники та захисники України, які віддали життя за свободу та незалежність нашої держави. Ми бережемо світлу пам'ять про кожного Героя в історії гімназії.</p>
-        <a href="/memory/" class="btn-memorial">Відкрити меморіал</a>
+        <p>{home.memoryText}</p>
+        <a href={home.memoryUrl} class="btn-memorial">{home.memoryLabel}</a>
       </div>
       <div class="memorial-quote-card">
-        <blockquote>«Герої не вмирають, доки живе пам'ять про їхню мужність у серцях учнів та вчителів.»</blockquote>
-        <span>Віртуальний меморіал Української класичної гімназії та Лубенської громади</span>
+        <blockquote>{home.quote}</blockquote>
+        <span>{home.attribution}</span>
       </div>
     </div>
   </section>

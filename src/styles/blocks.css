@@ -1,7 +1,7 @@
 /* ===== INNER PAGE HERO & BREADCRUMBS ===== */
 .page-hero {
   background: linear-gradient(112deg, #fafbf4, #e6f6ee 58%, #d2eff2);
-  padding: clamp(34px, 4.4vw, 68px) 0;
+  padding: clamp(26px, 3.2vw, 56px) 0;
 }
 .page-intro {
   display: flex;
@@ -13,7 +13,7 @@
   min-width: 0;
 }
 .page-intro .book {
-  width: clamp(190px, 27vw, 380px);
+  width: clamp(190px, 24vw, 350px);
   flex: none;
   filter: drop-shadow(0 12px 12px #30562515);
 }
@@ -63,7 +63,7 @@
   font-weight: 680;
   font-size: clamp(2.18rem, 4.72vw, 4.65rem);
   line-height: 1.03;
-  letter-spacing: -0.058em;
+  letter-spacing: -.04em;
   color: var(--pine-900);
   max-width: 26ch;
   text-wrap: balance;
@@ -743,11 +743,14 @@
   vertical-align: top;
 }
 
-.v2-table th {
-  background: var(--surface-sage);
+.v2-table tbody tr:nth-child(even) { background: #f5f9f6; }
+.v2-table tbody tr:hover { background: var(--brass-100); }
+.v2-table td:first-child { font-weight: 620; }
+.v2-table thead th {
+  background: var(--pine-900);
+  color: white;
   font-family: var(--font);
   font-weight: 680;
-  color: var(--pine-900);
 }
 
 .v2-table tr.is-head-row td {
@@ -1443,9 +1446,15 @@ a.v2-link-card:hover h3 {
   .tab-btn {
     padding-inline: 10px;
   }
+  .schedule-switcher-tabs { gap: 5px; }
   .schedule-switcher-tab {
-    width: 100%;
+    flex: 1 1 auto;
+    min-height: 44px;
+    justify-content: center;
+    padding: 6px;
+    font-size: clamp(.82rem,3.6vw,.94rem);
   }
+  .v2-table td, .v2-table th { padding: 12px 7px; font-size: .85rem; }
   .filter-toolbar > * {
     max-width: 100%;
   }

@@ -40,7 +40,23 @@ export interface MobileNavSection {
   groups: NavGroup[];
 }
 
-export const menuItems = navigationData.menuItems as MenuItem[];
+// CMS entries may be duplicated or reordered. Keep DOM IDs unique in both menus.
+let sectionNumber = 0;
+const reserved = new Set(['home', 'appeal']);
+export const menuItems = (navigationData.menuItems as MenuItem[]).map((item, i) => {
+  if (item.dropdownType === 'none') {
+    const special = (item.id !== 'home' || item.url === '/') && reserved.delete(item.id);
+    return { ...item, id: special ? item.id : 'link-' + i };
+  }
+  const groups = getGroupsForItem(item);
+  groups.forEach((group, j) => { group.id = 'group-' + i + '-' + j; });
+  return {
+    ...item,
+    id: 'section-' + i,
+    num: String(++sectionNumber).padStart(2, '0'),
+    megaCols: item.columns?.length,
+  };
+});
 
 export function getGroupsForItem(item: MenuItem): NavGroup[] {
   if (item.dropdownType === 'mega' && item.columns) {

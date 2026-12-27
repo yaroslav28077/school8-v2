@@ -23,6 +23,15 @@ function shouldShowHeading(title?: string) {
       {shouldShowHeading(block.title) && <h2 class="blk-heading">{stripEmoji(block.title)}</h2>}
       {block.intro && <p class="blk-sub">{stripEmoji(block.intro)}</p>}
 
+      {block.documents?.length >= 6 && (
+        <div class="document-search" hidden>
+          <label>
+            <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <input type="search" name="document" autocomplete="off" aria-label="Пошук документа" placeholder="Пошук документа…" />
+          </label>
+          <span role="status"></span>
+        </div>
+      )}
       <div class="doc-list-v2">
         {(block.documents || []).map((doc: any) => {
           const isExternal = String(doc.url || '').startsWith('http');
@@ -34,7 +43,7 @@ function shouldShowHeading(title?: string) {
               class="doc-item-v2"
             >
               <span class="doc-item-main">
-                <Icon hint={doc.icon || doc.name || 'doc'} size={18} />
+                <span class="doc-symbol"><Icon hint={doc.icon || doc.name || 'doc'} size={20} /></span>
                 <span>
                   <span class="doc-item-title">{stripEmoji(doc.name)}</span>
                   {doc.desc && <span class="doc-item-desc">{stripEmoji(doc.desc)}</span>}
@@ -332,11 +341,11 @@ function shouldShowHeading(title?: string) {
         const headers = String(block.headers_csv).split(',');
         const tableEl = (
           <div class="table-scroll-v2">
-            <table class="v2-table tabular">
+            <table class="v2-table tabular" aria-label={stripEmoji(block.title) || pageTitle}>
               <thead>
                 <tr>
                   {headers.map((h) => (
-                    <th>{stripEmoji(h)}</th>
+                    <th scope="col">{stripEmoji(h)}</th>
                   ))}
                 </tr>
               </thead>
@@ -393,3 +402,24 @@ function shouldShowHeading(title?: string) {
     </div>
   </section>
 )}
+<script>
+  for (const search of document.querySelectorAll<HTMLElement>('.document-search')) {
+    const input = search.querySelector('input')!;
+    const status = search.querySelector<HTMLElement>('[role=status]')!;
+    const items = search.nextElementSibling!.querySelectorAll('a');
+    const normalize = (s: string) => s.toLowerCase().replace(/[’ʼ']/g, '').replace(/\s+/g, ' ').trim();
+    const filter = () => {
+      const query = normalize(input.value);
+      let count = 0;
+      items.forEach(item => {
+        const matched = normalize(item.textContent || '').includes(query);
+        item.classList.toggle('is-hidden', !matched);
+        if (matched) count++;
+      });
+      status.textContent = count ? `Документів: ${count} з ${items.length}` : 'Нічого не знайдено';
+    };
+    search.hidden = false;
+    input.addEventListener('input', filter);
+    filter();
+  }
+</script>
