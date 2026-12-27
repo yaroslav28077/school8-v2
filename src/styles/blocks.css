@@ -1441,11 +1441,31 @@ a.v2-link-card:hover h3 {
     gap: 9px;
   }
   .tab-strip {
-    gap: 1px;
+    width: 100%;
+    border: 0;
+    gap: 5px;
   }
   .tab-btn {
-    padding-inline: 10px;
+    flex: 1 1 auto;
+    padding: 8px 4px;
+    font-size: .875rem;
+    line-height: 1.25;
+    text-wrap: balance;
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    background-color: var(--surface-sage);
+    transition: background-color .16s, color .16s;
   }
+  .tab-btn.is-active {
+    background-color: var(--pine-900);
+    border-color: var(--pine-900);
+    color: white;
+  }
+  .tab-strip:has(:nth-child(3):last-child) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0,1fr));
+  }
+  .tab-strip:has(:nth-child(3):last-child) .tab-btn { overflow-wrap: anywhere; }
   .schedule-switcher-tabs { gap: 5px; }
   .schedule-switcher-tab {
     flex: 1 1 auto;

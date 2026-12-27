@@ -1,0 +1,26 @@
+---
+interface Props {
+  label: string;
+  links: { id: string; text: string }[];
+}
+const { label, links } = Astro.props;
+---
+<details>
+  <summary>{label}</summary>
+  <nav aria-label={label}>
+    {links.map(({ id, text }) => <a href={'#' + id}>{text}</a>)}
+  </nav>
+</details>
+<style>
+  details { border-block: 1px solid var(--border-soft); }
+  :global(.page-blocks--memorial) details {
+    border-color: #ffffff38;
+    margin-bottom: 26px;
+  }
+  summary { padding: 14px 0; font-weight: 650; cursor: pointer; }
+  summary::marker { color: var(--brass-600); }
+  :global(.page-blocks--memorial) summary::marker { color: var(--brass-500); }
+  nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 0 24px; padding-bottom: 14px; }
+  a { padding: 10px 0; line-height: 1.5; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
+  a:hover { text-decoration-color: currentColor; }
+</style>

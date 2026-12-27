@@ -209,7 +209,7 @@ body.a11y-mode .js-a11y-toggle {
   border-radius: 100px;
   white-space: normal;
   text-align: center;
-  transition: background-color 0.15s ease;
+  transition: background-color 0.15s ease, transform .14s var(--ease-out);
 }
 
 .btn-pine:hover {
@@ -306,7 +306,7 @@ body.a11y-mode .js-a11y-toggle {
   color: var(--ink-700);
   transition:
     background-color 0.15s ease,
-    color 0.15s ease;
+    color 0.15s ease, border-color .15s, transform .14s var(--ease-out);
 }
 
 .chip:hover {

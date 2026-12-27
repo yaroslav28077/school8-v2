@@ -1,5 +1,5 @@
 ---
-title: Антибулінгова компанія
+title: Антибулінгова кампанія
 permalink: /antibullying/
 editable: true
 theme: default

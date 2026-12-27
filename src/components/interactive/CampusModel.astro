@@ -8,7 +8,9 @@
     <button type="button" data-previous aria-label="Попередній ракурс">
       <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
     </button>
-    <span aria-hidden="true">3D</span>
+    <span class="angle" aria-hidden="true">3D
+      <span class="stops"><i class="current"></i><i></i><i></i></span>
+    </span>
     <button type="button" data-next aria-label="Наступний ракурс">
       <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
     </button>
@@ -30,7 +32,15 @@
     const picture = model.querySelector('img')!;
     const controls = model.querySelector('figcaption')!;
     const status = model.querySelector<HTMLElement>('[role=status]')!;
+    const stops = controls.querySelectorAll('.stops i');
     controls.hidden = false;
+    const stillOnly = () => reduced.matches ||
+      Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
+    const wrap = (index: number) => (index + views.length) % views.length;
+
+    function indicate(index: number) {
+      stops.forEach((dot, i) => dot.classList.toggle('current', i === index));
+    }
     let selected = 0;
     let settled = 0;
     let frame = 0;
@@ -51,11 +61,13 @@
 
     async function turn(delta: number) {
       const id = ++request;
-      selected = (selected + delta + views.length) % views.length;
+      selected = wrap(selected + delta);
+      indicate(selected);
+      controls.setAttribute('aria-busy', 'true');
       const start = frame;
       const end = views[selected].frame;
       const dest = load(end);
-      const still = reduced.matches || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+      const still = stillOnly();
       if (!still) {
         for (let i = Math.min(start,end)+1; i < Math.max(start,end); i++) load(i);
       }
@@ -64,6 +76,8 @@
       } catch {
         if (id !== request) return;
         selected = settled;
+        controls.removeAttribute('aria-busy');
+        indicate(settled);
         frame = views[settled].frame;
         picture.src = load(frame).src;
         status.textContent = 'Не вдалося завантажити ракурс. Спробуйте ще раз.';
@@ -75,8 +89,8 @@
       const began = performance.now();
       function advance(now: number) {
         if (id !== request) return;
-        const duration = Math.abs(end - start) <= 6 ? 235 : 550;
-        const t = still || reduced.matches ? 1 : Math.min(1, (now - began) / duration);
+        const duration = Math.min(520, 100 + Math.abs(end - start) * 20);
+        const t = start === end || still || reduced.matches ? 1 : Math.min(1, (now - began) / duration);
         const step = Math.round(start + (end - start) * (1 - Math.cos(Math.PI * t)) / 2);
         const next = frames.get(step);
         if (step !== frame && next?.naturalWidth) {
@@ -87,6 +101,7 @@
           requestAnimationFrame(advance);
         } else {
           settled = selected;
+          controls.removeAttribute('aria-busy');
           picture.alt = views[settled].alt;
           status.textContent = views[settled].name;
         }
@@ -96,16 +111,54 @@
 
     controls.querySelector('[data-next]')?.addEventListener('click', () => turn(1));
     controls.querySelector('[data-previous]')?.addEventListener('click', () => turn(-1));
-    let origin = 0;
-    picture.addEventListener('pointerdown', (event) => {
-      if (!event.isPrimary || event.button !== 0) return;
-      origin = event.clientX;
+    controls.addEventListener('keydown', event => {
+      if (event.altKey || event.metaKey || event.ctrlKey || event.repeat) return;
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      turn(event.key === 'ArrowLeft' ? -1 : 1);
+    });
+
+    // Preview only the requested camera step. Stale decodes cannot replace a newer view.
+    let drag: { id: number; x: number; y: number; width: number; step?: number } | undefined;
+    picture.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0 || drag) return;
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, width: picture.clientWidth };
       picture.setPointerCapture(event.pointerId);
     });
-    picture.addEventListener('pointerup', (event) => {
-      if (!picture.hasPointerCapture(event.pointerId)) return;
-      const dx = event.clientX - origin;
-      if (Math.abs(dx) > 35) turn(dx < 0 ? 1 : -1);
+    picture.addEventListener('pointermove', async event => {
+      if (!drag || event.pointerId !== drag.id || stillOnly()) return;
+      const dx = drag.x - event.clientX;
+      if (drag.step === undefined && (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(drag.y - event.clientY))) return;
+      const from = views[selected].frame;
+      const to = views[wrap(selected + Math.sign(dx))].frame;
+      const progress = Math.min(1, Math.abs(dx) / (drag.width * .35));
+      const step = Math.round(from + (to - from) * progress);
+      if (step === drag.step) return;
+      drag.step = step;
+      const id = ++request;
+      const preview = load(step);
+      try {
+        await preview.decode();
+      } catch {
+        return; // Keep the previous frame if an intermediate image is missing.
+      }
+      if (id !== request || !drag || reduced.matches) return;
+      picture.src = preview.src;
+      frame = step;
+    });
+    picture.addEventListener('pointerup', event => {
+      if (event.pointerId !== drag?.id) return;
+      const dx = drag.x - event.clientX;
+      const commit = Math.abs(dx) > Math.max(35, Math.abs(drag.y - event.clientY));
+      const previewed = drag.step !== undefined;
+      drag = undefined;
+      if (commit || previewed) turn(commit ? Math.sign(dx) : 0);
+    });
+    picture.addEventListener('lostpointercapture', event => {
+      if (event.pointerId !== drag?.id) return;
+      const previewed = drag.step !== undefined;
+      drag = undefined;
+      if (previewed) turn(0);
     });
   }
   document.querySelectorAll<HTMLElement>('.campus-model').forEach(installViewer);
@@ -161,7 +214,21 @@
     border-radius:50%;
     transition:background .14s, transform .13s var(--ease-out);
   }
-  button svg { stroke-width:2 }
+  .angle { display:grid; justify-items:center; line-height:1; gap:5px; }
+  .stops { display:flex; gap:3px; }
+  .stops i {
+    width:4px;
+    height:4px;
+    border-radius:4px;
+    background:#94b7a7;
+    transition:width .2s var(--ease-out), background-color .15s;
+  }
+  .stops .current { width:10px; background:var(--pine-800); }
+  button svg { stroke-width:2; transition:translate .16s var(--ease-out); }
+  @media (hover:hover) and (prefers-reduced-motion:no-preference) {
+    [data-previous]:hover svg { translate:-2px 0; }
+    [data-next]:hover svg { translate:2px 0; }
+  }
   @media(hover:hover) { button:hover { background:#fff } }
   [role=status]:not(.sr-only) {
     position:absolute;

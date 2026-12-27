@@ -4,6 +4,8 @@ import CardAndPeopleBlocks from './CardAndPeopleBlocks.astro';
 import DocsAndTabsBlocks from './DocsAndTabsBlocks.astro';
 import ProcessAndInfoBlocks from './ProcessAndInfoBlocks.astro';
 import MemoryBlock from './MemoryBlock.astro';
+import SectionIndex from './SectionIndex.astro';
+import { stripEmoji } from '../../lib/markdown';
 import Reception from './Reception.astro';
 
 interface Props {
@@ -57,11 +59,23 @@ const PROCESS_TYPES = new Set([
   'hackathon_block',
   'day_cards_block',
 ]);
+
+const sectionLinks = permalink === '/academic-integrity/' ? blocks.flatMap((block, index) => {
+  const type = String(block.type);
+  if (!TEXT_TYPES.has(type) && !PROCESS_TYPES.has(type)) return [];
+  const text = typeof block.title === 'string' ? stripEmoji(block.title) : '';
+  return text ? [{ id: 'section-' + index, text }] : [];
+}) : [];
 ---
 
 <div data-page={permalink} class:list={['page-blocks', { 'page-blocks--memorial': theme === 'memorial' }]}>
 
-  {rules.length > 1 && <nav class="container rule-links" aria-label="Розділи правил">
+  {sectionLinks.length > 1 && <div class="blk-section">
+    <div class="container">
+      <SectionIndex label="Зміст сторінки" links={sectionLinks} />
+    </div>
+  </div>}
+  {sectionLinks.length <= 1 && rules.length > 1 && <nav class="container rule-links" aria-label="Розділи правил">
     {rules.map((rule, i) => <a href={`#rule-${i}`}>{rule.title}</a>)}
   </nav>}
   {
@@ -74,8 +88,17 @@ const PROCESS_TYPES = new Set([
         }} />;
       }
       const type = String(block?.type || '');
-      if (TEXT_TYPES.has(type)) {
-        return <TextContentBlocks block={block} pageTitle={pageTitle} />;
+      if (TEXT_TYPES.has(type) || PROCESS_TYPES.has(type)) {
+        const content = TEXT_TYPES.has(type)
+          ? <TextContentBlocks block={block} pageTitle={pageTitle} />
+          : <ProcessAndInfoBlocks block={block} pageTitle={pageTitle} />;
+        if (sectionLinks.length > 1) {
+          return <div id={`section-${idx}`} tabindex="-1">{content}</div>;
+        }
+        if (rules.length > 1 && rules.includes(block)) {
+          return <div id={`rule-${rules.indexOf(block)}`}>{content}</div>;
+        }
+        return content;
       }
       if (CARD_TYPES.has(type)) {
         return <CardAndPeopleBlocks block={block} pageTitle={pageTitle} />;
@@ -83,14 +106,8 @@ const PROCESS_TYPES = new Set([
       if (DOC_TYPES.has(type)) {
         return <DocsAndTabsBlocks block={block} pageTitle={pageTitle} blockIndex={idx} />;
       }
-      if (PROCESS_TYPES.has(type)) {
-        if (rules.length > 1 && rules.includes(block)) {
-          return <div id={`rule-${rules.indexOf(block)}`}><ProcessAndInfoBlocks block={block} pageTitle={pageTitle} /></div>;
-        }
-        return <ProcessAndInfoBlocks block={block} pageTitle={pageTitle} />;
-      }
       if (type === 'memory_block') {
-        return <MemoryBlock block={block} />;
+        return <MemoryBlock block={block} index={idx} />;
       }
       return null;
     })

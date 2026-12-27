@@ -103,6 +103,16 @@
   width: 1.27em;
   height: 1.27em;
   stroke-width: 1.9;
+  transition: translate .18s var(--ease-out);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .admit:active { transform: scale(.97); }
+  .utility-cell-label .svg-icon { transition: transform .16s var(--ease-out); }
+  .utility-cell[aria-expanded="true"] .utility-cell-label .svg-icon { transform: scale(1.07); }
+  @media (hover: hover) {
+    .admit:hover svg { translate: 2px -2px; }
+    .utility-cell:hover .utility-cell-label .svg-icon { transform: translateY(-2px); }
+  }
 }
 #open-video span {
   width: clamp(44px, 3.28vw, 56px);

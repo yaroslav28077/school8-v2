@@ -127,6 +127,7 @@
   font-size: clamp(0.88rem, 1.08vw, 1.025rem);
   letter-spacing: -0.02em;
   font-weight: 550;
+  transition: background-color .15s, color .15s, transform .15s var(--ease-out);
 }
 .nav-trigger .svg-icon {
   stroke-width: 2;
@@ -188,7 +189,13 @@
 .js-menu-panel.is-open,
 .modal-backdrop.is-open > div {
   transform-origin: top center;
-  animation: disclose 0.19s var(--ease-out);
+  animation: disclose 0.18s var(--ease-out);
+}
+.js-menu-panel.is-open {
+  animation-name: menu-enter;
+}
+@keyframes menu-enter {
+  from { opacity: 0; translate: 0 -6px; }
 }
 @keyframes disclose {
   from {
@@ -405,13 +412,18 @@ dialog::backdrop {
   }
 }
 
+/* Native dialogs start at display:none. Give the first visible paint a start state. */
+@starting-style {
+  .mnav-backdrop.is-open { opacity: 0; }
+  .mnav-backdrop.is-open .mnav-sheet { transform: translateY(18px); }
+}
+
 .mnav-layer {
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
-  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
+  transition: transform .25s var(--ease-out);
 }
 
 .mnav-layer-root {
@@ -698,6 +710,11 @@ dialog::backdrop {
   gap: 8px;
   flex-shrink: 0;
   color: #b9c8c0;
+}
+
+.mnav-dir-right svg { transition: translate .16s var(--ease-out); }
+@media (prefers-reduced-motion: no-preference) {
+  .mnav-dir-btn:is(:active, :focus-visible) .mnav-dir-right svg { translate: 3px 0; }
 }
 
 .mnav-count-badge {

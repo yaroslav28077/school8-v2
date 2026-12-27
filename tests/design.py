@@ -95,6 +95,9 @@ def hero(page):
     x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
     page.mouse.move(x, y)
     page.mouse.down()
+    page.mouse.move(x - 48, y, steps=4)
+    # The building should follow a horizontal drag before the pointer is released.
+    page.wait_for_function("""document.querySelector('.campus-model img').src.includes('/frame-')""")
     page.mouse.move(x - 84, y, steps=6)
     page.mouse.up()
     expect(image).to_have_attribute("src", BASE + "/assets/campus/front.webp")
@@ -105,6 +108,12 @@ def hero(page):
     assert page.evaluate("""() => performance.getEntriesByType('resource')
         .some(r => r.name.includes('/assets/campus/frame-23.webp'))""")
     next_view.click()
+    expect(image).to_have_attribute("src", BASE + initial)
+    next_view.focus()
+    page.keyboard.press("ArrowRight")
+    expect(image).to_have_attribute("src", BASE + "/assets/campus/front.webp")
+    expect(model.locator(".stops i").nth(1)).to_have_class("current")
+    page.keyboard.press("ArrowLeft")
     expect(image).to_have_attribute("src", BASE + initial)
     page.emulate_media(reduced_motion="reduce")
     page.reload()
@@ -176,6 +185,21 @@ def content(page):
         expect(tabs.first).to_be_focused()
         expect(page.locator(".js-tab-panel").first).to_be_visible()
     resize(page, 390)
+    for path in ["memory", "academic-integrity"]:
+        page.goto(BASE + "/" + path + "/")
+        index = page.locator(".page-blocks details").first
+        index.locator("summary").click()
+        link = index.locator("nav a").last
+        target = page.locator(link.get_attribute("href"))
+        link.click()
+        expect(target).to_be_in_viewport()
+    for path in ["programs-middle", "samoanaliz"]:
+        page.goto(BASE + "/" + path + "/")
+        for width in [320, 390]:
+            resize(page, width)
+            assert page.locator(".tab-strip").first.evaluate(
+                "el=>new Set([...el.children].map(t=>t.offsetTop)).size===1"
+            )
     page.goto(BASE + "/history/")
     gallery = page.locator("school-gallery")
     cover = gallery.locator(".cover")

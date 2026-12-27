@@ -1,11 +1,16 @@
 ---
+import SectionIndex from './SectionIndex.astro';
 import { renderMarkdown } from '../../lib/markdown';
 
 interface Props {
+  index: number;
   block: Record<string, any>;
 }
 
-const { block } = Astro.props;
+const { block, index } = Astro.props;
+const links = (block.heroes || []).map((hero: { name: string }, i: number) => ({
+  id: `tribute-${index}-${i}`, text: hero.name,
+}));
 ---
 
 <section class="blk-section">
@@ -20,9 +25,10 @@ const { block } = Astro.props;
       </blockquote>
     )}
 
+    {links.length > 1 && <SectionIndex label="Перейти до імені" links={links} />}
     <div class="heroes-grid-v2">
-      {(block.heroes || []).map((hero: any) => (
-        <article class="hero-tribute-card">
+      {(block.heroes || []).map((hero: any, i: number) => (
+        <article id={links[i].id} tabindex="-1" class="hero-tribute-card">
           <div class="hero-tribute-media">
             <img
               src={hero.image || '/assets/img/logo.png'}
