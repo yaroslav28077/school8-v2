@@ -1,5 +1,5 @@
 ---
-title: Права та обов'язки | Правила поведінки
+title: Права, обов’язки та правила поведінки учнів
 permalink: /rights-students/
 editable: true
 theme: default

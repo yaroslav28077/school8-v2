@@ -23,10 +23,11 @@ function shouldShowHeading(title?: string) {
       {block.subtitle && <p class="blk-sub">{stripEmoji(block.subtitle)}</p>}
 
       {block.card_style === 'link' || block.card_style === 'direction' ? (
-        <div class="card-grid-v2">
+        <div class="card-grid-v2 community-links">
           {(block.cards || []).map((card: any) => {
             const inner = (
               <>
+                {card.url && <span class="community-arrow" aria-hidden="true">→</span>}
                 <span class="v2-card-icon">
                   <Icon hint={card.icon || card.title || 'doc'} size={20} />
                 </span>
@@ -70,22 +71,24 @@ function shouldShowHeading(title?: string) {
               block.card_style === 'admin_deputies' ||
               block.card_style === 'class_teacher';
             const displayName = String(card.name || '').replace(/\n/g, ' ');
-            const roleText = card.subject || card.subtitle || (block.card_style === 'class_teacher' ? 'Класний керівник' : '');
+            const roleText = card.subject || card.subtitle;
+            const isClassTeacher = block.card_style === 'class_teacher';
             return (
               <article class:list={['teacher-card-v2', { 'teacher-card-v2--highlight': isHighlight }]}>
-                <div class="teacher-photo-wrap">
+                {isClassTeacher && card.class_name && <strong class="class-label">{card.class_name}</strong>}
+                <a class="teacher-photo-wrap" href={card.photo || '/assets/img/logo.png'} aria-label={`Відкрити фото — ${displayName}`}>
                   <img
                     src={card.photo || '/assets/img/logo.png'}
                     alt={displayName}
                     loading="lazy"
                   />
-                </div>
+                </a>
                 <div class="teacher-body">
                   <h3 class="teacher-name">{displayName}</h3>
-                  {roleText && <div class="teacher-role">{roleText}</div>}
-                  {(card.class_name || card.category || card.title_badge) && (
+                  {roleText && !(isClassTeacher && roleText === 'Класний керівник') && <div class="teacher-role">{roleText}</div>}
+                  {((!isClassTeacher && card.class_name) || card.category || card.title_badge) && (
                     <div class="teacher-badges">
-                      {card.class_name && <span class="v2-badge v2-badge--brass tabular">{card.class_name}</span>}
+                      {!isClassTeacher && card.class_name && <span class="v2-badge v2-badge--brass tabular">{card.class_name}</span>}
                       {card.category && <span class="v2-badge">{card.category}</span>}
                       {card.title_badge && <span class="v2-badge">{card.title_badge}</span>}
                     </div>
@@ -249,10 +252,10 @@ function shouldShowHeading(title?: string) {
   <section class="blk-section">
     <div class="container">
       {shouldShowHeading(block.title) && <h2 class="blk-heading">{stripEmoji(block.title)}</h2>}
-      <div class="card-grid-v2 card-grid-v2--wide">
+      <div class="card-grid-v2 club-list">
         {(block.circles || []).map((c: any) => (
           <article class="teacher-card-v2">
-            <div style="background:var(--pine-900);color:#FFFFFF;padding:20px 22px;">
+            <div class="club-heading">
               {c.badge_text && (
                 <span class="v2-badge v2-badge--brass" style="margin-bottom:8px;">
                   {stripEmoji(c.badge_text)}
@@ -261,12 +264,12 @@ function shouldShowHeading(title?: string) {
               <h3 style="font-family:var(--font);font-weight:800;font-size:1.18rem;">
                 {stripEmoji(c.title)}
               </h3>
-              {c.subtitle && <p style="font-size:0.88rem;color:#C9DAD1;margin-top:4px;">{stripEmoji(c.subtitle)}</p>}
+              {c.subtitle && <p>{stripEmoji(c.subtitle)}</p>}
             </div>
             <div class="teacher-body" style="gap:12px;">
               {c.for_who && <div class="prose" set:html={renderInline(c.for_who)} />}
               {c.schedule_desc && (
-                <div class="callout-card callout-card--sage" style="padding:14px 16px;">
+                <div class="club-schedule">
                   <div class="prose" set:html={renderMarkdown(c.schedule_desc)} />
                 </div>
               )}

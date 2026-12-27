@@ -7,8 +7,8 @@ blocks:
   - type: text_image_block
     title: Сторінка директора
     image: /assets/img/admin-director.jpg
-    image_caption: ""
-    image_subcaption: Любі друзі!
+    image_caption: Аліна Юрченко
+    image_subcaption: Директор гімназії
     align_right: false
     content: |
       <h2 class="director-title">Любі друзі!</h2>
@@ -24,5 +24,5 @@ blocks:
                               <br>
                               <p><strong>Завжди раді вас бачити!</strong></p>
                               <br>
-                              <p class="director-signature">З повагою — директор гімназії <strong>Юрченко Аліна Сергіївна</strong></p>
+                              <p><a href="/management/#reception">Години особистого прийому →</a></p>
 ---

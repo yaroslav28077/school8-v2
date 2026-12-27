@@ -1,0 +1,39 @@
+---
+import { stripEmoji } from '../../lib/markdown';
+import DocsAndTabsBlocks from './DocsAndTabsBlocks.astro';
+interface Props { block: Record<string, any> }
+const { block } = Astro.props;
+const groups = new Map<string, { days: string[], time: string, person: string }>();
+const standard = block.rows?.length && block.rows.every((row: Record<string, any>) =>
+  !row.is_header_row && row.cells_csv?.split(',').length === 3
+);
+if (standard) {
+  for (const row of block.rows) {
+    const [day, time, person] = String(row.cells_csv).split(',').map(s => s.trim());
+    const key = JSON.stringify([time, person]);
+    const group = groups.get(key) ?? { days: [], time, person };
+    group.days.push(day);
+    groups.set(key, group);
+  }
+}
+function daysLabel(days: string[]) {
+  if (!days.every(day => /^[1-5] четвер місяця$/.test(day))) return days.join(' · ');
+  return new Intl.ListFormat('uk').format(days.map(day => day[0] + '-й')) + ' четвер місяця';
+}
+---
+{standard ? (
+  <section class="blk-section" id="reception">
+    <div class="container">
+      <div class="reception">
+        <h2>{stripEmoji(block.title)}</h2>
+        {Array.from(groups.values()).map(group => (
+          <div>
+            <h3>{daysLabel(group.days)}</h3>
+            <strong class="tabular">{group.time.replace(/(\d)\.(\d)/g, '$1:$2')}</strong>
+            {group.person.split(' / ').map(person => <p>{person}</p>)}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+) : <DocsAndTabsBlocks block={block} blockIndex={0} />}

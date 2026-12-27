@@ -4,14 +4,19 @@ import CardAndPeopleBlocks from './CardAndPeopleBlocks.astro';
 import DocsAndTabsBlocks from './DocsAndTabsBlocks.astro';
 import ProcessAndInfoBlocks from './ProcessAndInfoBlocks.astro';
 import MemoryBlock from './MemoryBlock.astro';
+import Reception from './Reception.astro';
 
 interface Props {
   blocks: Record<string, any>[];
   pageTitle?: string;
+  permalink?: string;
   theme?: 'default' | 'memorial';
 }
 
-const { blocks = [], pageTitle, theme = 'default' } = Astro.props;
+const { blocks = [], pageTitle, theme = 'default', permalink } = Astro.props;
+const leadership = blocks.filter(b => b.type === 'card_list' && ['admin_director', 'admin_deputies'].includes(b.card_style));
+const reception = permalink === '/management/' && blocks.find(b => b.type === 'table_block');
+const rules = blocks.filter(b => b.type === 'rules_list_block' && b.title);
 
 const TEXT_TYPES = new Set([
   'text_block',
@@ -54,9 +59,20 @@ const PROCESS_TYPES = new Set([
 ]);
 ---
 
-<div class:list={['page-blocks', { 'page-blocks--memorial': theme === 'memorial' }]}>
+<div data-page={permalink} class:list={['page-blocks', { 'page-blocks--memorial': theme === 'memorial' }]}>
+  {reception && <Reception block={reception} />}
+  {rules.length > 1 && <nav class="container rule-links" aria-label="Розділи правил">
+    {rules.map((rule, i) => <a href={`#rule-${i}`}>{rule.title}</a>)}
+  </nav>}
   {
     blocks.map((block, idx) => {
+      if (block === reception) return null;
+      if (leadership.includes(block)) {
+        if (block !== leadership[0]) return null;
+        return <CardAndPeopleBlocks pageTitle={pageTitle} block={{
+          ...block, cards: leadership.flatMap(group => group.cards ?? [])
+        }} />;
+      }
       const type = String(block?.type || '');
       if (TEXT_TYPES.has(type)) {
         return <TextContentBlocks block={block} pageTitle={pageTitle} />;
@@ -68,6 +84,9 @@ const PROCESS_TYPES = new Set([
         return <DocsAndTabsBlocks block={block} pageTitle={pageTitle} blockIndex={idx} />;
       }
       if (PROCESS_TYPES.has(type)) {
+        if (rules.length > 1 && rules.includes(block)) {
+          return <div id={`rule-${rules.indexOf(block)}`}><ProcessAndInfoBlocks block={block} pageTitle={pageTitle} /></div>;
+        }
         return <ProcessAndInfoBlocks block={block} pageTitle={pageTitle} />;
       }
       if (type === 'memory_block') {
@@ -80,6 +99,12 @@ const PROCESS_TYPES = new Set([
 
 <script>
   (function () {
+    document.querySelectorAll<HTMLIFrameElement>('iframe[data-map]').forEach(frame => {
+      const details = frame.closest('details');
+      details?.addEventListener('toggle', () => {
+        if (details.open && !frame.hasAttribute('src') && frame.dataset.map) frame.src = frame.dataset.map;
+      });
+    });
     // 1. Tab switching for tabs_docs_block, finance_block, programs_block
     document.querySelectorAll('.js-tabs-scope').forEach((scope) => {
       const tabBtns = scope.querySelectorAll<HTMLButtonElement>('.js-tab-btn');
@@ -134,6 +159,8 @@ const PROCESS_TYPES = new Set([
         if (!body) return;
         const open = body.classList.toggle('is-open');
         btn.setAttribute('aria-expanded', String(open));
+        const hint = btn.querySelector('small');
+        if (hint) hint.hidden = open;
       });
     });
   })();
