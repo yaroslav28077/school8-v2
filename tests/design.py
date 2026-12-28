@@ -101,6 +101,7 @@ def hero(page):
     page.mouse.move(x - 84, y, steps=6)
     page.mouse.up()
     expect(image).to_have_attribute("src", BASE + "/assets/campus/front.webp")
+    page.wait_for_function("document.querySelector('.campus-model img').currentSrc.endsWith('/front.webp')")
     next_view.click()
     expect(image).to_have_attribute("src", BASE + "/assets/campus/west.webp")
     expect(model.locator('[role="status"]')).to_contain_text("подвір’я")
@@ -117,16 +118,19 @@ def hero(page):
     expect(image).to_have_attribute("src", BASE + initial)
     page.emulate_media(reduced_motion="reduce")
     page.reload()
+    mobile_initial = image.evaluate("(i) => i.currentSrc")
+    assert mobile_initial == BASE + "/assets/campus/entrance-768.webp"
     next_view.click()
     expect(image).to_have_attribute("src", BASE + "/assets/campus/front.webp")
     assert page.evaluate("""() => !performance.getEntriesByType('resource')
         .some(r => r.name.includes('/assets/campus/frame-'))""")
     assert image.evaluate("(i) => i.getAnimations().length") == 0
-    page.route("**/campus/*", lambda r: r.continue_() if r.request.url.endswith(initial) else r.abort())
+    page.route("**/campus/*", lambda r: r.continue_() if r.request.url == mobile_initial else r.abort())
     page.reload()
     next_view.click()
     expect(model.locator('[role="status"]')).to_contain_text("Не вдалося")
     assert image.evaluate("(i) => i.naturalWidth > 0")
+    assert image.evaluate("(i) => i.currentSrc") == mobile_initial
     page.unroute("**/campus/*")
     page.reload()
     for width in [320, 390, 768, 1440]:

@@ -13,6 +13,16 @@ interface SearchItem {
   keywords: string;
 }
 
+// CMS blocks can nest document categories and cards under tabs.
+function collectLabels(value: unknown): string[] {
+  if (Array.isArray(value)) return value.flatMap(collectLabels);
+  if (!value || typeof value !== 'object') return [];
+  return Object.entries(value).flatMap(([key, child]) => {
+    if (typeof child === 'string' && ['title', 'subtitle', 'name'].includes(key)) return [child];
+    return collectLabels(child);
+  });
+}
+
 export const GET: APIRoute = async () => {
   const map = new Map<string, SearchItem>();
 
@@ -29,20 +39,26 @@ export const GET: APIRoute = async () => {
 
   const pages = await getCollection('pages');
   for (const page of pages) {
-    const blockTitles = page.data.blocks
-      .map((b) => stripEmoji(typeof b.title === 'string' ? b.title : typeof b.subtitle === 'string' ? b.subtitle : ''))
-      .filter(Boolean)
-      .join(' ');
     const existing = map.get(page.data.permalink);
-    const keywords = [page.data.title, page.data.description || '', blockTitles]
-      .join(' ')
-      .toLowerCase();
+    const keywords = [existing?.title, page.data.title, page.data.description, ...collectLabels(page.data.blocks)]
+      .filter((value): value is string => typeof value === 'string')
+      .map((value) => stripEmoji(value).replace(/\s+/g, ' '))
+      .map((value) => value.toLowerCase());
 
     map.set(page.data.permalink, {
       title: page.data.title,
       url: page.data.permalink,
       section: existing?.section || 'Сторінка гімназії',
-      keywords,
+      keywords: [...new Set(keywords)].join(' '),
+    });
+  }
+
+  if (!map.has('/news/')) {
+    map.set('/news/', {
+      title: 'Новини гімназії',
+      url: '/news/',
+      section: 'Новини',
+      keywords: 'архів новин усі новини',
     });
   }
 

@@ -17,5 +17,9 @@
     "astro": "^7.4.14",
     "marked": "^18.4.0",
     "typescript": "^6.0.3"
+  },
+  "devDependencies": {
+    "parse5": "^7.3.0",
+    "sharp": "^0.35.6"
   }
 }

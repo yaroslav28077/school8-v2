@@ -981,6 +981,11 @@ dialog::backdrop {
   transition: background-color 0.15s ease;
 }
 
+.mnav-sub-chip:focus-visible {
+  outline-offset: -4px;
+  outline-color: currentColor;
+}
+
 .mnav-sub-chip.is-active {
   background: var(--pine-900);
   border-color: var(--pine-900);
@@ -1078,7 +1083,7 @@ dialog::backdrop {
   gap: 32px;
 }
 
-.footer-grid h3 {
+.footer-grid h2 {
   font-family: var(--font);
   color: #ffffff;
   font-size: 1rem;
@@ -1155,7 +1160,6 @@ dialog::backdrop {
   min-width: 0;
   flex: 1;
   border: 0;
-  outline: none;
   font-size: 1rem;
   font-family: inherit;
   color: var(--ink-900);

@@ -21,32 +21,32 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
   <section class="page-blocks">
     <div class="blk-section">
       <div class="container appeal-grid-v2">
-        <aside style="display:flex;flex-direction:column;gap:16px;">
+        <div style="display:flex;flex-direction:column;gap:16px;">
           <div class="info-card-v2">
-            <h3 style="display:flex;align-items:center;gap:8px;">
+            <h2 style="display:flex;align-items:center;gap:8px;">
               <Icon hint="clock" size={18} />
               <span>Час відповіді</span>
-            </h3>
+            </h2>
             <p class="prose">Зазвичай відповідаємо впродовж 1–3 робочих днів на вказану електронну пошту.</p>
           </div>
           <div class="info-card-v2">
-            <h3 style="display:flex;align-items:center;gap:8px;">
+            <h2 style="display:flex;align-items:center;gap:8px;">
               <Icon hint="shield" size={18} />
               <span>Конфіденційність</span>
-            </h3>
+            </h2>
             <p class="prose">Ваші персональні дані захищені та використовуються виключно для зворотного зв'язку.</p>
           </div>
           <div class="info-card-v2">
-            <h3 style="display:flex;align-items:center;gap:8px;">
+            <h2 style="display:flex;align-items:center;gap:8px;">
               <Icon hint="mail" size={18} />
               <span>Прямі контакти</span>
-            </h3>
+            </h2>
             <p class="prose">
               Пошта: <a href={`mailto:${site.email}`}>{site.email}</a><br />
               Телефон: <a href={site.phoneHref} class="tabular">{site.phoneDisplay}</a>
             </p>
           </div>
-        </aside>
+        </div>
 
         <div class="appeal-form-v2">
           <h2 class="blk-heading" style="margin-bottom:6px;">Напишіть нам</h2>
@@ -68,17 +68,17 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
             <div class="form-grid-2">
               <div class="v2-field">
                 <label for="name">Ім'я та прізвище *</label>
-                <input id="name" name="name" type="text" autocomplete="name" required placeholder="Іван Іваненко" />
+                <input id="name" name="name" maxlength="160" type="text" autocomplete="name" required placeholder="Іван Іваненко" />
               </div>
               <div class="v2-field">
                 <label for="phone">Телефон</label>
-                <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+38 (0__) ___-__-__" />
+                <input id="phone" name="phone" maxlength="40" type="tel" autocomplete="tel" placeholder="+38 (0__) ___-__-__" />
               </div>
             </div>
 
             <div class="v2-field">
               <label for="email">Електронна пошта для відповіді *</label>
-              <input id="email" name="email" type="email" autocomplete="email" required placeholder="example@email.com" />
+              <input id="email" name="email" maxlength="160" type="email" autocomplete="email" required placeholder="example@email.com" />
             </div>
 
             <div class="v2-field">
@@ -97,12 +97,12 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
 
             <div class="v2-field">
               <label for="subject">Тема звернення *</label>
-              <input id="subject" name="subject" type="text" required placeholder="Коротко опишіть тему" />
+              <input id="subject" name="subject" maxlength="240" type="text" required placeholder="Коротко опишіть тему" />
             </div>
 
             <div class="v2-field">
               <label for="message">Текст звернення *</label>
-              <textarea id="message" name="message" required placeholder="Детально опишіть ваше запитання або пропозицію..."></textarea>
+              <textarea id="message" name="message" maxlength="5000" required placeholder="Детально опишіть ваше запитання або пропозицію..."></textarea>
             </div>
 
             <label class="v2-consent">
@@ -127,7 +127,8 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
               role="alert"
               style="display:none;margin-top:14px;padding:12px 16px;border-radius:10px;background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA;font-size:0.9rem;"
             >
-              Не вдалося надіслати звернення. Спробуйте ще раз або напишіть напряму на{' '}
+              <span id="appeal-error-reason">Не вдалося надіслати звернення.</span>{' '}
+              Спробуйте ще раз або напишіть напряму на{' '}
               <a href={`mailto:${site.email}`} style="font-weight:700;text-decoration:underline;">
                 {site.email}
               </a>.
@@ -151,7 +152,10 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
 
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (btn.disabled) return;
         if (errBox) errBox.style.display = 'none';
+        const reason = document.getElementById('appeal-error-reason');
+        if (reason) reason.textContent = 'Не вдалося надіслати звернення.';
         const originalText = btn.textContent || 'Відправити звернення';
         btn.disabled = true;
         btn.textContent = 'Відправляємо...';
@@ -161,12 +165,21 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
             method: 'POST',
             body: new FormData(form),
           });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const result = await res.json();
+          if (!res.ok || result?.ok !== true) {
+            if (reason && typeof result?.error === 'string') reason.textContent = result.error;
+            throw new Error(`HTTP ${res.status}`);
+          }
           window.location.href = '/appeal-success/';
         } catch {
           btn.disabled = false;
           btn.textContent = originalText;
           if (errBox) errBox.style.display = 'block';
+          // Turnstile tokens are single-use, including after failed mail delivery.
+          if (form.dataset.hasTurnstile === '1') {
+            const { turnstile } = window as Window & { turnstile?: { reset: () => void } };
+            turnstile?.reset();
+          }
         }
       });
     })();

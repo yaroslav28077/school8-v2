@@ -9,13 +9,13 @@ import '../../styles/sections.css';
 export const prerender = true;
 const posts = (await getCollection('news')).sort((a,b) => +b.data.date - +a.data.date);
 ---
-<BaseLayout title="Новини гімназії" canonicalPath="/news/">
+<BaseLayout title="Новини гімназії" description="Новини Української класичної гімназії в Лубнах, шкільні події та оголошення для учнів, батьків і педагогів." canonicalPath="/news/">
   <PageHero title="Новини гімназії" />
   <section class="container archive">
     {!posts.length && <p>Публікацій поки немає.</p>}
-    {posts.map(post => (
+    {posts.map((post, index) => (
       <a href={newsUrl(post)}>
-        <img src={post.data.image} alt="" loading="lazy" />
+        <img data-sizes="(max-width: 600px) 90vw, 290px" src={post.data.image} alt="" loading={index === 0 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : undefined} />
         <div>
           <div class="meta"><strong>{post.data.categoryLabel}</strong><time datetime={post.data.date.toISOString()}>{newsDate(post.data.date)}</time></div>
           <h2>{post.data.title}</h2>

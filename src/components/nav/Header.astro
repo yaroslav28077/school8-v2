@@ -17,11 +17,12 @@ const navItems = menuItems.filter((item) => item.id !== 'appeal' && item.id !== 
   class:list={['site-header', { 'is-overlay': overlayHeader }]}
 >
   <div class="header-inner">
-    <a href="/" class="brand" aria-label={site.name + " — головна"}>
-      <img src="/assets/img/logo.png" alt={`Герб ${site.name}`} width="40" height="40" />
+    <a href="/" class="brand" title="Головна сторінка">
+      <img data-sizes="40px" src="/assets/img/logo.png" alt="" width="40" height="40" />
       <span>
         <span class="brand-name">УКГ</span>
         <span class="brand-region">м. Лубни</span>
+        <span class="sr-only"> — {site.name}, головна</span>
       </span>
     </a>
 

@@ -258,7 +258,7 @@ const formatUkDate = (d: Date) =>
         {leadNews && (
           <article class="news-lead-card js-news-card" data-cat={leadNews.data.category}>
             <div class="news-lead-media">
-              <img src={leadNews.data.image} alt="" width="720" height="480" loading="lazy" />
+              <img data-sizes="(max-width: 980px) 90vw, 46vw" src={leadNews.data.image} alt="" width="720" height="480" loading="lazy" />
             </div>
             <div class="news-lead-body">
               <div>
@@ -270,8 +270,8 @@ const formatUkDate = (d: Date) =>
                 <p>{leadNews.data.excerpt}</p>
               </div>
               <div class="news-meta tabular">
-                <a href={newsUrl(leadNews)} class="link-inline" aria-label={leadNews.data.title}>
-                  {(!leadNews.body?.trim() && leadNews.data.linkLabel) || 'Читати детальніше'} <span aria-hidden="true">→</span>
+                <a href={newsUrl(leadNews)} class="link-inline">
+                  {(!leadNews.body?.trim() && leadNews.data.linkLabel) || 'Читати детальніше'}<span class="sr-only"> — {leadNews.data.title}</span> <span aria-hidden="true">→</span>
                 </a>
               </div>
             </div>
@@ -280,7 +280,7 @@ const formatUkDate = (d: Date) =>
         <div class="news-editorial-col">
           {sideNews.map((item) => (
             <a href={newsUrl(item)} class="news-mini-card js-news-card" data-cat={item.data.category}>
-              <img src={item.data.image} alt="" width="240" height="180" loading="lazy" />
+              <img data-sizes="(max-width: 740px) 100px, 165px" src={item.data.image} alt="" width="240" height="180" loading="lazy" />
               <div>
                 <div class="story-date">
                   <span>{item.data.categoryLabel}</span>
@@ -325,7 +325,7 @@ const formatUkDate = (d: Date) =>
         <div class="director-card">
           <div>
             <div class="director-top">
-              <img src={home.directorPhoto} width="106" height="126" alt={`Директор — ${site.name}`} loading="lazy" />
+              <img data-sizes="110px" src={home.directorPhoto} width="106" height="126" alt={`Директор — ${site.name}`} loading="lazy" />
               <div>
                 <h3><a href={home.directorUrl}>{home.directorTitle}</a></h3>
                 <span>{home.directorRole}</span>

@@ -4,8 +4,8 @@ const { cover, caption, photos } = Astro.props;
 const slides = [{ image: cover, caption }, ...photos];
 ---
 <school-gallery data-slides={JSON.stringify(slides)}>
-  <a class="cover" href={cover} aria-label={`Відкрити галерею. ${caption}`}>
-    <img src={cover} alt={caption} />
+  <a class="cover" href={cover}>
+    <img data-sizes="(max-width: 740px) 90vw, 510px" src={cover} alt={caption} />
     <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>Переглянути фото ({slides.length})</span>
   </a>
   <dialog aria-label="Фотогалерея">

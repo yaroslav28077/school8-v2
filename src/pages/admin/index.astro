@@ -31,7 +31,7 @@ const shortcuts = [
       if (location.hash.startsWith('#/')) location.replace('/admin/editor/' + location.hash);
     </script>
     <header>
-      <img src="/assets/img/logo.png" width="46" height="46" alt="" />
+      <img data-sizes="46px" src="/assets/img/logo.png" width="46" height="46" alt="" />
       <strong>{site.name}</strong>
       <a href="/">На сайт <span aria-hidden="true">↗</span></a>
     </header>
@@ -78,7 +78,7 @@ const shortcuts = [
           <ul>
             {news.slice(0,4).map(({id,data}) => (
               <li><a href={editor+'news/entries/'+encodeURIComponent(id)}>
-                <img src={data.image} alt="" width="84" height="68" loading="lazy" />
+                <img data-sizes="84px" src={data.image} alt="" width="84" height="68" loading="lazy" />
                 <span><time datetime={data.date.toISOString()}>{newsDate(data.date)}</time>{data.title}</span>
               </a></li>
             ))}

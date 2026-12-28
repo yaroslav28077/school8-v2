@@ -16,11 +16,11 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 const { title, excerpt, categoryLabel, date, image, linkUrl, linkLabel } = post.data;
 ---
-<BaseLayout title={title} description={excerpt} canonicalPath={newsUrl(post)}>
+<BaseLayout title={title} description={excerpt} canonicalPath={newsUrl(post)} article={{ date, image }}>
   <PageHero title={title} parentSection="Новини" parentUrl="/news/" />
   <article class="container">
     <div class="meta"><strong>{categoryLabel}</strong><time datetime={date.toISOString()}>{newsDate(date)}</time></div>
-    <img class="cover" src={image} alt="" />
+    <img data-sizes="(max-width: 880px) 90vw, 800px" class="cover" src={image} alt="" />
     <p><strong>{excerpt}</strong></p>
     <Content />
     {linkUrl && <a class="link-inline" href={linkUrl}>{linkLabel || 'Детальніше'} →</a>}

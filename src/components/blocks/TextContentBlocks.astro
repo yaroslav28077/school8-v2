@@ -34,7 +34,7 @@ function shouldShowHeading(title?: string) {
         <figure class="split-media-figure">
           {block.photos?.length ? (
             <PhotoGallery cover={block.image} caption={block.image_caption || pageTitle} photos={block.photos} />
-          ) : <img
+          ) : <img data-sizes="(max-width: 740px) 90vw, 380px"
             src={block.image || '/assets/img/logo.png'}
             alt={block.image_alt || stripEmoji(block.image_caption) || pageTitle || 'Фото'}
             loading="lazy"
@@ -63,7 +63,7 @@ function shouldShowHeading(title?: string) {
         {block.title && (
           <div class="callout-head">
             <Icon hint={block.is_danger ? 'alert' : 'info'} size={20} />
-            <h3>{stripEmoji(block.title)}</h3>
+            <h2>{stripEmoji(block.title)}</h2>
           </div>
         )}
         <div class="prose" set:html={renderMarkdown(block.content)} />
@@ -132,7 +132,7 @@ function shouldShowHeading(title?: string) {
       <div class="callout-card callout-card--sage">
         <div class="callout-head">
           <Icon hint={block.icon || 'book'} size={22} />
-          <h3>{stripEmoji(block.subtitle) || stripEmoji(block.title)}</h3>
+          <h2>{stripEmoji(block.subtitle) || stripEmoji(block.title)}</h2>
         </div>
         {block.text && <p class="prose">{stripEmoji(block.text)}</p>}
         {block.btn_text && block.btn_url && (
@@ -161,7 +161,7 @@ function shouldShowHeading(title?: string) {
         {block.title && (
           <div class="callout-head">
             <Icon hint={block.nz_style === 'steps' ? 'check' : 'info'} size={20} />
-            <h3>{stripEmoji(block.title)}</h3>
+            <h2>{stripEmoji(block.title)}</h2>
           </div>
         )}
         {block.content && <div class="prose" set:html={renderMarkdown(block.content)} />}
@@ -174,7 +174,7 @@ function shouldShowHeading(title?: string) {
         )}
         {block.image && (
           <div style="margin-top:16px;">
-            <img
+            <img data-sizes="(max-width: 740px) 90vw, 680px"
               src={block.image}
               alt="Ілюстрація"
               style="border-radius:12px;border:1px solid var(--border-soft);max-width:680px;width:100%;"

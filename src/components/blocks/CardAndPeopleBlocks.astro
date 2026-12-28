@@ -14,6 +14,8 @@ function shouldShowHeading(title?: string) {
   if (!title) return false;
   return stripEmoji(title).toLowerCase() !== stripEmoji(pageTitle).toLowerCase();
 }
+
+const ItemHeading = shouldShowHeading(block.title) ? 'h3' : 'h2';
 ---
 
 {type === 'card_list' && (
@@ -31,7 +33,7 @@ function shouldShowHeading(title?: string) {
                 <span class="v2-card-icon">
                   <Icon hint={card.icon || card.title || 'doc'} size={20} />
                 </span>
-                <h3>{stripEmoji(card.title)}</h3>
+                <ItemHeading>{stripEmoji(card.title)}</ItemHeading>
                 {card.desc && <p>{stripEmoji(card.desc)}</p>}
               </>
             );
@@ -50,7 +52,7 @@ function shouldShowHeading(title?: string) {
             const isAlert = card.card_color_class === 'alert' || card.card_color_class === 'red';
             return (
               <article class:list={['info-card-v2', { 'info-card-v2--alert': isAlert }]}>
-                <h3>{stripEmoji(card.title)}</h3>
+                <ItemHeading>{stripEmoji(card.title)}</ItemHeading>
                 {card.desc && <p class="prose" set:html={renderInline(card.desc)} />}
                 {Array.isArray(card.bullets) && card.bullets.length > 0 && (
                   <ul style="margin-top:10px;">
@@ -77,14 +79,14 @@ function shouldShowHeading(title?: string) {
               <article class:list={['teacher-card-v2', { 'teacher-card-v2--highlight': isHighlight }]}>
                 {isClassTeacher && card.class_name && <strong class="class-label">{card.class_name}</strong>}
                 <a class="teacher-photo-wrap" href={card.photo || '/assets/img/logo.png'} aria-label={`Відкрити фото — ${displayName}`}>
-                  <img
+                  <img data-sizes="(max-width: 740px) 28vw, 420px"
                     src={card.photo || '/assets/img/logo.png'}
                     alt={displayName}
                     loading="lazy"
                   />
                 </a>
                 <div class="teacher-body">
-                  <h3 class="teacher-name">{displayName}</h3>
+                  <ItemHeading class="teacher-name">{displayName}</ItemHeading>
                   {roleText && !(isClassTeacher && roleText === 'Класний керівник') && <div class="teacher-role">{roleText}</div>}
                   {((!isClassTeacher && card.class_name) || card.category || card.title_badge) && (
                     <div class="teacher-badges">
@@ -111,20 +113,20 @@ function shouldShowHeading(title?: string) {
     <div class="container">
       {shouldShowHeading(block.title) && <h2 class="blk-heading">{stripEmoji(block.title)}</h2>}
       <div class="staff-hero-v2">
-        <img
+        <img data-sizes="320px"
           src={block.photo || '/assets/img/logo.png'}
           alt={block.name || 'Фахівець гімназії'}
           loading="lazy"
         />
         <div>
-          <h3 class="blk-heading" style="margin-bottom:4px;">{block.name}</h3>
+          <ItemHeading class="blk-heading" style="margin-bottom:4px;">{block.name}</ItemHeading>
           {block.role && <span class="staff-role-pill">{block.role}</span>}
           <div class="prose" set:html={renderMarkdown(block.content)} />
           {block.contact_box_title && Array.isArray(block.contact_box_bullets) && (
             <div class="callout-card callout-card--sage" style="margin-top:20px;">
               <div class="callout-head">
                 <Icon hint="info" size={18} />
-                <h3>{stripEmoji(block.contact_box_title)}</h3>
+                <ItemHeading>{stripEmoji(block.contact_box_title)}</ItemHeading>
               </div>
               <ul class="prose" style="padding-left:20px;">
                 {block.contact_box_bullets.map((b: string) => (
@@ -161,7 +163,7 @@ function shouldShowHeading(title?: string) {
           <strong>{block.total_count}</strong>
           <span>{block.total_label}</span>
         </div>
-        {block.subtitle && <h3 class="blk-heading" style="font-size:1.12rem;">{block.subtitle}</h3>}
+        {block.subtitle && <ItemHeading class="blk-heading" style="font-size:1.12rem;">{block.subtitle}</ItemHeading>}
         {Array.isArray(block.stats) && (
           <ul class="stats-rows">
             {block.stats.map((item: any) => (
@@ -201,14 +203,14 @@ function shouldShowHeading(title?: string) {
     <div class="container">
       {shouldShowHeading(block.title) && <h2 class="blk-heading">{stripEmoji(block.title)}</h2>}
       <div class="staff-hero-v2" style="margin-bottom:28px;">
-        <img
+        <img data-sizes="320px"
           src={block.president_photo || '/assets/img/logo.png'}
           alt={block.president_name || 'Президент учнівського самоврядування'}
           loading="lazy"
         />
         <div>
           <span class="staff-role-pill">Президент учнівського самоврядування</span>
-          <h3 class="blk-heading">{block.president_name}</h3>
+          <ItemHeading class="blk-heading">{block.president_name}</ItemHeading>
           {block.president_quote && (
             <blockquote style="font-family:Georgia,serif;font-style:italic;font-size:1.12rem;color:var(--pine-900);border-left:3px solid var(--brass-500);padding-left:16px;">
               «{block.president_quote}»
@@ -221,10 +223,10 @@ function shouldShowHeading(title?: string) {
       <div class="card-grid-v2">
         {(block.ministries || []).map((min: any) => (
           <article class="info-card-v2">
-            <h3 style="display:flex;align-items:center;gap:8px;">
+            <ItemHeading style="display:flex;align-items:center;gap:8px;">
               <Icon hint={min.icon || min.name || 'users'} size={18} />
               <span>{stripEmoji(min.name)}</span>
-            </h3>
+            </ItemHeading>
             <ul>
               {(min.members || []).map((m: string) => (
                 <li>{m}</li>
@@ -236,7 +238,7 @@ function shouldShowHeading(title?: string) {
 
       {block.group_photo && (
         <div style="margin-top:24px;">
-          <img
+          <img data-sizes="(max-width: 840px) 90vw, 780px"
             src={block.group_photo}
             alt="Учнівське самоврядування"
             style="width:100%;max-width:780px;border-radius:16px;border:1px solid var(--border-soft);"
@@ -261,9 +263,9 @@ function shouldShowHeading(title?: string) {
                   {stripEmoji(c.badge_text)}
                 </span>
               )}
-              <h3 style="font-family:var(--font);font-weight:800;font-size:1.18rem;">
+              <ItemHeading style="font-family:var(--font);font-weight:800;font-size:1.18rem;">
                 {stripEmoji(c.title)}
-              </h3>
+              </ItemHeading>
               {c.subtitle && <p>{stripEmoji(c.subtitle)}</p>}
             </div>
             <div class="teacher-body" style="gap:12px;">
@@ -306,7 +308,7 @@ function shouldShowHeading(title?: string) {
       <div class="callout-card callout-card--sage">
         <div class="callout-head">
           <Icon hint="users" size={22} />
-          <h3>{stripEmoji(block.status_title)}</h3>
+          <ItemHeading>{stripEmoji(block.status_title)}</ItemHeading>
         </div>
         <div class="prose" set:html={renderMarkdown(block.text)} />
         {block.note && <p class="callout-note" style="margin-top:12px;">{stripEmoji(block.note)}</p>}

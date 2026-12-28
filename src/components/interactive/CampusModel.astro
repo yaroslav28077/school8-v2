@@ -1,6 +1,8 @@
 <figure class="campus-model" aria-label="Мініатюра гімназії">
   <img
     src="/assets/campus/entrance.webp"
+    srcset="/assets/campus/entrance-768.webp 768w, /assets/campus/entrance.webp 1536w"
+    sizes="(max-width: 760px) 100vw, 760px"
     width="1536" height="960" fetchpriority="high" draggable="false"
     alt="Мініатюра гімназії з березами біля головного входу та довгим крилом актової зали"
   />
@@ -47,6 +49,13 @@
     let request = 0;
     const frames = new Map<number, HTMLImageElement>([[0, picture.cloneNode() as HTMLImageElement]]);
 
+    // Copy the responsive candidates only when displaying the opening view.
+    function display(image: HTMLImageElement) {
+      picture.src = image.src;
+      if (image.srcset) picture.srcset = image.srcset;
+      else picture.removeAttribute('srcset');
+    }
+
     function load(step: number) {
       let img = frames.get(step);
       if (!img) {
@@ -79,7 +88,7 @@
         controls.removeAttribute('aria-busy');
         indicate(settled);
         frame = views[settled].frame;
-        picture.src = load(frame).src;
+        display(load(frame));
         status.textContent = 'Не вдалося завантажити ракурс. Спробуйте ще раз.';
         status.classList.remove('sr-only');
         return;
@@ -94,7 +103,7 @@
         const step = Math.round(start + (end - start) * (1 - Math.cos(Math.PI * t)) / 2);
         const next = frames.get(step);
         if (step !== frame && next?.naturalWidth) {
-          picture.src = next.src;
+          display(next);
           frame = step;
         }
         if (t < 1) {
@@ -143,7 +152,7 @@
         return; // Keep the previous frame if an intermediate image is missing.
       }
       if (id !== request || !drag || reduced.matches) return;
-      picture.src = preview.src;
+      display(preview);
       frame = step;
     });
     picture.addEventListener('pointerup', event => {

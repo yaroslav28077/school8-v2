@@ -15,6 +15,8 @@ function shouldShowHeading(title?: string) {
   if (!title) return false;
   return stripEmoji(title).toLowerCase() !== stripEmoji(pageTitle).toLowerCase();
 }
+
+const ItemHeading = shouldShowHeading(block.title) ? 'h3' : 'h2';
 ---
 
 {type === 'docs_block' && (
@@ -98,6 +100,7 @@ function shouldShowHeading(title?: string) {
       {(block.tabs || []).map((tab: any, idx: number) => (
         <div
           role="tabpanel"
+          tabindex="0"
           aria-labelledby={`tab-tabs-docs-${blockIndex}-${idx}`}
           id={`tabs-docs-${blockIndex}-${idx}`}
           class:list={['tab-panel', 'js-tab-panel', { 'is-active': idx === 0 }]}
@@ -166,6 +169,7 @@ function shouldShowHeading(title?: string) {
       {(block.tabs || []).map((tab: any, idx: number) => (
         <div
           role="tabpanel"
+          tabindex="0"
           aria-labelledby={`tab-finance-${blockIndex}-${idx}`}
           id={`finance-${blockIndex}-${idx}`}
           class:list={['tab-panel', 'js-tab-panel', { 'is-active': idx === 0 }]}
@@ -178,7 +182,7 @@ function shouldShowHeading(title?: string) {
                   class="finance-cat-card js-filter-item"
                   data-filter-text={`${catTitle} ${(cat.documents || []).map((d: any) => d.name).join(' ')}`.toLowerCase()}
                 >
-                  <h3>{catTitle}</h3>
+                  <ItemHeading>{catTitle}</ItemHeading>
                   <div>
                     {(cat.documents || []).map((doc: any) =>
                       doc.available && doc.url ? (
@@ -249,7 +253,7 @@ function shouldShowHeading(title?: string) {
 
       {Array.isArray(block.reports) && block.reports.length > 0 && (
         <div>
-          <h3 class="blk-heading" style="font-size:1.18rem;">Звіти директора гімназії за роками</h3>
+          <ItemHeading class="blk-heading" style="font-size:1.18rem;">Звіти директора гімназії за роками</ItemHeading>
           <div class="doc-list-v2 tabular">
             {block.reports.map((rep: any) => (
               <a
@@ -303,6 +307,7 @@ function shouldShowHeading(title?: string) {
       {(block.tabs || []).map((tab: any, idx: number) => (
         <div
           role="tabpanel"
+          tabindex="0"
           aria-labelledby={`tab-programs-${blockIndex}-${idx}`}
           id={`programs-${blockIndex}-${idx}`}
           class:list={['tab-panel', 'js-tab-panel', { 'is-active': idx === 0 }]}
@@ -312,7 +317,7 @@ function shouldShowHeading(title?: string) {
               const searchKey = `${prog.subject || ''} ${prog.title || ''} ${prog.authors || ''} ${prog.order || ''}`.toLowerCase();
               return (
                 <article class="info-card-v2 js-filter-item" data-filter-text={searchKey}>
-                  <h3>{stripEmoji(prog.subject)}</h3>
+                  <ItemHeading>{stripEmoji(prog.subject)}</ItemHeading>
                   <p style="font-size:0.94rem;color:var(--ink-900);font-weight:500;margin-bottom:10px;">
                     {stripEmoji(prog.title)}
                   </p>

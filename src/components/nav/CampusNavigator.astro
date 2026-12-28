@@ -21,15 +21,14 @@ const initialBell = computeBellStatus(bellSchedule);
 >
   <div id="mobile-nav-sheet" class="mnav-sheet">
     <!-- Level 1: Dark Pine Directory -->
-    <div class="mnav-layer mnav-layer-root" aria-label="Головні розділи меню">
+    <div class="mnav-layer mnav-layer-root" role="group" aria-label="Головні розділи меню">
       <div class="mnav-root-head">
         <div class="mnav-head-left">
-          <img src="/assets/img/logo.png" alt={`Герб ${site.name}`} class="mnav-head-logo" width="32" height="32" />
+          <img data-sizes="32px" src="/assets/img/logo.png" alt={`Герб ${site.name}`} class="mnav-head-logo" width="32" height="32" />
           <button
             type="button"
             id="mnav-bell-trigger"
             class="mnav-bell-pill tabular"
-            aria-label="Перейти до розкладу дзвінків"
           >
             <span
               id="mnav-bell-dot"
@@ -37,6 +36,7 @@ const initialBell = computeBellStatus(bellSchedule);
               aria-hidden="true"
             />
             <span id="mnav-bell-text">{initialBell.pillText}</span>
+            <span class="sr-only"> — перейти до розкладу дзвінків</span>
           </button>
         </div>
         <button type="button" id="mnav-close-root" class="mnav-close-btn" aria-label="Закрити меню">
@@ -143,7 +143,7 @@ const initialBell = computeBellStatus(bellSchedule);
           <button
             type="button"
             class="mnav-tool-btn js-a11y-toggle"
-            aria-label="Збільшити текст"
+            aria-label="Аа — збільшити текст"
             title="Збільшити текст"
             aria-pressed="false"
           >
@@ -164,7 +164,7 @@ const initialBell = computeBellStatus(bellSchedule);
     </div>
 
     <!-- Level 2: High-Contrast Light Submenu Panel -->
-    <div id="mnav-sub-layer" class="mnav-layer mnav-layer-sub" aria-label="Підрозділи меню" aria-hidden="true">
+    <div id="mnav-sub-layer" class="mnav-layer mnav-layer-sub" role="group" aria-labelledby="mnav-sub-title" aria-hidden="true">
       <div class="mnav-sub-head">
         <button type="button" id="mnav-back-btn" class="mnav-back-btn">
           <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -182,7 +182,7 @@ const initialBell = computeBellStatus(bellSchedule);
       <div class="mnav-sub-banner">
         <div id="mnav-sub-kicker" class="mnav-sub-kicker tabular">Розділ 01</div>
         <h2 id="mnav-sub-title" class="mnav-sub-title">Про гімназію</h2>
-        <div id="mnav-sub-chips" class="mnav-sub-chips" role="tablist" aria-label="Фільтр підгруп"></div>
+        <div id="mnav-sub-chips" class="mnav-sub-chips" role="group" aria-label="Фільтр підгруп"></div>
       </div>
 
       <div id="mnav-sub-scroll" class="mnav-sub-scroll"></div>
@@ -395,29 +395,25 @@ const initialBell = computeBellStatus(bellSchedule);
 
       subChips.classList.add('is-visible');
 
-      const allChip = document.createElement('button');
-      allChip.type = 'button';
-      allChip.className = 'mnav-sub-chip' + (activeGroupFilter === 'all' ? ' is-active' : '');
-      allChip.textContent = 'Усі';
-      allChip.addEventListener('click', () => {
-        activeGroupFilter = 'all';
-        renderSubmenuChips();
-        renderSubmenuGroups();
-      });
-      subChips.appendChild(allChip);
-
-      activeSection.groups.forEach((group) => {
+      const filters = [{ id: 'all', chip: 'Усі' }, ...activeSection.groups];
+      for (const group of filters) {
         const chip = document.createElement('button');
         chip.type = 'button';
-        chip.className = 'mnav-sub-chip' + (activeGroupFilter === group.id ? ' is-active' : '');
+        chip.className = 'mnav-sub-chip';
+        chip.classList.toggle('is-active', group.id === activeGroupFilter);
+        chip.setAttribute('aria-pressed', String(group.id === activeGroupFilter));
         chip.textContent = group.chip;
         chip.addEventListener('click', () => {
           activeGroupFilter = group.id;
-          renderSubmenuChips();
+          subChips.querySelectorAll('button').forEach(button => {
+            button.classList.toggle('is-active', button === chip);
+            button.setAttribute('aria-pressed', String(button === chip));
+          });
           renderSubmenuGroups();
+          subScroll.scrollTop = 0;
         });
         subChips.appendChild(chip);
-      });
+      }
     }
 
     function drillToSection(sectionId: string) {

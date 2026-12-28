@@ -1,3 +1,4 @@
+import responsiveImages from './scripts/responsive-images.mjs';
 import { defineConfig } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
 import sitemap from '@astrojs/sitemap';
@@ -8,7 +9,9 @@ export default defineConfig({
   devToolbar: { enabled: false },
   trailingSlash: 'ignore',
   session: false,
-  integrations: [sitemap({ filter: url => !new URL(url).pathname.startsWith('/admin/') })],
+  integrations: [responsiveImages(), sitemap({
+    filter: url => !/^\/(?:admin|api|appeal-success|yaroslav|404)(?:\/|$)/.test(new URL(url).pathname),
+  })],
   adapter: cloudflare({
     imageService: 'compile',
     prerenderEnvironment: 'node',

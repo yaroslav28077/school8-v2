@@ -127,23 +127,14 @@ export const POST: APIRoute = async ({ request }) => {
     return jsonResponse({ ok: false, error: 'Серверна перевірка Turnstile не налаштована.' }, 503);
   }
 
-  const categoryLabel = CATEGORY_LABELS[category] || 'Не вказано';
+  const categoryLabel = Object.hasOwn(CATEGORY_LABELS, category) ? CATEGORY_LABELS[category] : 'Не вказано';
   const toEmail = getRuntimeEnv('APPEAL_TO_EMAIL') || 'school8lub_@ukr.net';
   const resendApiKey = getRuntimeEnv('RESEND_API_KEY');
   const fromEmail = getRuntimeEnv('RESEND_FROM_EMAIL') || 'Сайт гімназії <noreply@lubny-ukg.co.ua>';
 
   if (!resendApiKey) {
     if (isLocalhost) {
-      console.info(
-        JSON.stringify({
-          event: 'appeal_dev_submission',
-          toEmail,
-          name,
-          email,
-          category: categoryLabel,
-          subject,
-        })
-      );
+      console.info('appeal_dev_submission');
       return jsonResponse({ ok: true, mode: 'dev-log' });
     }
     return jsonResponse({ ok: false, error: 'Поштовий сервіс не налаштовано.' }, 503);

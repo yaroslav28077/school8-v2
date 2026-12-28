@@ -30,7 +30,7 @@ const links = (block.heroes || []).map((hero: { name: string }, i: number) => ({
       {(block.heroes || []).map((hero: any, i: number) => (
         <article id={links[i].id} tabindex="-1" class="hero-tribute-card">
           <div class="hero-tribute-media">
-            <img
+            <img data-sizes="(max-width: 740px) 90vw, 410px"
               src={hero.image || '/assets/img/logo.png'}
               alt={hero.name || 'Герой'}
               loading="lazy"
@@ -38,7 +38,7 @@ const links = (block.heroes || []).map((hero: { name: string }, i: number) => ({
           </div>
           <div class="hero-tribute-body">
             <div>
-              <h3>{hero.name}</h3>
+              <h2>{hero.name}</h2>
               <div class="hero-tribute-meta tabular">
                 {hero.rank ? `${hero.rank}` : ''}
                 {hero.rank && hero.dates ? ' · ' : ''}

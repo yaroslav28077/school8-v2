@@ -258,14 +258,14 @@
   margin-bottom: 10px;
 }
 
-.callout-head h3 {
+.callout-head :is(h2, h3) {
   font-family: var(--font);
   font-weight: 680;
   font-size: 1.16rem;
   color: var(--pine-900);
 }
 
-.callout-card--danger .callout-head h3 {
+.callout-card--danger .callout-head :is(h2, h3) {
   color: var(--rose-600);
 }
 
@@ -376,7 +376,7 @@
   color: var(--pine-800);
 }
 
-.v2-link-card h3 {
+.v2-link-card :is(h2, h3) {
   font-size: 1.32rem;
   line-height: 1.19;
   letter-spacing: -0.03em;
@@ -475,7 +475,7 @@
   background: #fff9f9;
 }
 
-.info-card-v2 h3 {
+.info-card-v2 :is(h2, h3) {
   font-family: var(--font);
   font-weight: 680;
   font-size: 1.08rem;
@@ -483,7 +483,7 @@
   margin-bottom: 10px;
 }
 
-.info-card-v2--alert h3 {
+.info-card-v2--alert :is(h2, h3) {
   color: var(--rose-600);
 }
 
@@ -690,7 +690,7 @@
   padding: 18px 20px;
 }
 
-.finance-cat-card h3 {
+.finance-cat-card :is(h2, h3) {
   font-family: var(--font);
   font-weight: 680;
   font-size: 1rem;
@@ -928,7 +928,7 @@
   padding: 16px 18px 18px;
 }
 
-.day-card-body h4 {
+.day-card-body h2 {
   font-family: var(--font);
   color: var(--pine-900);
   margin-bottom: 6px;
@@ -1003,7 +1003,7 @@
   flex: 1;
 }
 
-.hero-tribute-body h3 {
+.hero-tribute-body :is(h2, h3) {
   font-family: var(--font);
   font-weight: 680;
   font-size: 1.18rem;
@@ -1377,7 +1377,7 @@
   background: var(--surface-sage);
 }
 .doc-item-v2:hover .doc-item-title,
-a.v2-link-card:hover h3 {
+a.v2-link-card:hover :is(h2, h3) {
   text-decoration: underline;
   text-underline-offset: 4px;
 }

@@ -15,6 +15,8 @@ function shouldShowHeading(title?: string) {
   if (!title) return false;
   return stripEmoji(title).toLowerCase() !== stripEmoji(pageTitle).toLowerCase();
 }
+
+const ItemHeading = shouldShowHeading(block.title) ? 'h3' : 'h2';
 ---
 
 {type === 'rules_list_block' && (
@@ -71,9 +73,9 @@ function shouldShowHeading(title?: string) {
         {(block.steps || []).map((step: any) => (
           <article class="algo-step-v2">
             <span class="algo-step-num tabular">{step.number || step.label}</span>
-            <h3 style="font-family:var(--font);font-weight:800;font-size:1.04rem;color:var(--pine-900);margin-bottom:8px;">
+            {stripEmoji(step.title) && <ItemHeading style="font-family:var(--font);font-weight:800;font-size:1.04rem;color:var(--pine-900);margin-bottom:8px;">
               {stripEmoji(step.title)}
-            </h3>
+            </ItemHeading>}
             <div class="prose" set:html={renderMarkdown(step.content)} />
           </article>
         ))}
@@ -111,9 +113,9 @@ function shouldShowHeading(title?: string) {
       {shouldShowHeading(block.title) && <h2 class="blk-heading">{stripEmoji(block.title)}</h2>}
       <div class="contacts-grid-v2">
         <div class="contact-box-v2">
-          <h3 style="font-family:var(--font);font-weight:800;font-size:1.15rem;color:var(--pine-900);">
+          <ItemHeading style="font-family:var(--font);font-weight:800;font-size:1.15rem;color:var(--pine-900);">
             {site.fullName}
-          </h3>
+          </ItemHeading>
           <div style="display:flex;gap:10px;align-items:flex-start;">
             <Icon hint="map" size={18} />
             <div>
@@ -155,7 +157,7 @@ function shouldShowHeading(title?: string) {
           </div>
         </div>
         <div class="location-view">
-          <img src="/assets/img/hero-slide-8.jpg" alt="Головний вхід до гімназії" />
+          <img data-sizes="(max-width: 740px) 90vw, 650px" src="/assets/img/hero-slide-8.jpg" alt="Головний вхід до гімназії" />
           {block.map_url && (
             <details>
               <summary><span>Показати карту</span><strong>Повернутися до фото</strong></summary>
@@ -183,7 +185,7 @@ function shouldShowHeading(title?: string) {
       <div style="display:flex;flex-direction:column;gap:20px;">
         {(block.cases || []).map((c: any) => (
           <article class="admission-case">
-            <h3 class="blk-heading" style="font-size:1.14rem;" set:html={renderInline(c.label)} />
+            <ItemHeading class="blk-heading" style="font-size:1.14rem;" set:html={renderInline(c.label)} />
             {c.subtitle && <p class="callout-sub">{c.subtitle}</p>}
             <div style="display:flex;flex-direction:column;gap:14px;">
               {(c.groups || []).map((grp: any) => (
@@ -213,13 +215,13 @@ function shouldShowHeading(title?: string) {
       {shouldShowHeading(block.title) && <h2 class="blk-heading">{stripEmoji(block.title)}</h2>}
       <div style="display:flex;flex-direction:column;gap:20px;">
         <div class="callout-card">
-          <h3 class="blk-heading" style="font-size:1.15rem;">Тривалість навчального року</h3>
+          <ItemHeading class="blk-heading" style="font-size:1.15rem;">Тривалість навчального року</ItemHeading>
           <div class="prose" set:html={renderMarkdown(block.intro)} />
         </div>
 
         <div class="card-grid-v2 card-grid-v2--wide">
           <div class="info-card-v2">
-            <h3>Структура {block.year_title} навчального року</h3>
+            <ItemHeading>Структура {block.year_title} навчального року</ItemHeading>
             <ul class="tabular">
               {(block.semesters || []).map((s: any) => (
                 <li>
@@ -229,7 +231,7 @@ function shouldShowHeading(title?: string) {
             </ul>
           </div>
           <div class="info-card-v2">
-            <h3>Канікули</h3>
+            <ItemHeading>Канікули</ItemHeading>
             <ul class="tabular">
               {(block.holidays || []).map((h: any) => (
                 <li>
@@ -242,7 +244,7 @@ function shouldShowHeading(title?: string) {
 
         {block.format_text && (
           <div class="callout-card callout-card--sage">
-            <h3 class="blk-heading" style="font-size:1.15rem;">Форма організації освітнього процесу</h3>
+            <ItemHeading class="blk-heading" style="font-size:1.15rem;">Форма організації освітнього процесу</ItemHeading>
             <div class="prose" set:html={renderMarkdown(block.format_text)} />
           </div>
         )}
@@ -251,7 +253,7 @@ function shouldShowHeading(title?: string) {
           <div class="callout-card callout-card--danger">
             <div class="callout-head">
               <Icon hint="alert" size={20} />
-              <h3>У разі виникнення надзвичайних ситуацій</h3>
+              <ItemHeading>У разі виникнення надзвичайних ситуацій</ItemHeading>
             </div>
             <ul class="prose tabular" style="padding-left:20px;">
               {block.emergency_contacts.map((ec: any) => (
@@ -265,7 +267,7 @@ function shouldShowHeading(title?: string) {
           <div class="callout-card">
             <div class="callout-head">
               <Icon hint="clock" size={20} />
-              <h3>Час роботи адміністрації</h3>
+              <ItemHeading>Час роботи адміністрації</ItemHeading>
             </div>
             <ul class="prose tabular" style="padding-left:20px;">
               {block.admin_hours.map((hr: any) => (
@@ -301,7 +303,7 @@ function shouldShowHeading(title?: string) {
                 {day.day_date && <span class="tabular" style="font-size:0.84rem;opacity:0.85;">{day.day_date}</span>}
               </div>
               <div class="day-card-body">
-                {day.title && <h4>{stripEmoji(day.title)}</h4>}
+                {day.title && <h2>{stripEmoji(day.title)}</h2>}
                 {day.desc && <p>{stripEmoji(day.desc)}</p>}
                 {Array.isArray(day.activities) && day.activities.length > 0 && (
                   <ul>
@@ -318,7 +320,7 @@ function shouldShowHeading(title?: string) {
 
       {Array.isArray(block.details) && block.details.length > 0 && (
         <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:24px;">
-          {block.details_title && <h3 class="blk-heading">{stripEmoji(block.details_title)}</h3>}
+          {block.details_title && <ItemHeading class="blk-heading">{stripEmoji(block.details_title)}</ItemHeading>}
           {block.details.map((item: any) => (
             <div class="callout-card">
               <div class="prose" set:html={renderMarkdown(item.content)} />
@@ -329,7 +331,7 @@ function shouldShowHeading(title?: string) {
 
       {(block.cta_title || block.cta_content) && (
         <div class="callout-card callout-card--brass">
-          {block.cta_title && <h3 class="blk-heading" style="font-size:1.18rem;">{stripEmoji(block.cta_title)}</h3>}
+          {block.cta_title && <ItemHeading class="blk-heading" style="font-size:1.18rem;">{stripEmoji(block.cta_title)}</ItemHeading>}
           {block.cta_content && <div class="prose" set:html={renderMarkdown(block.cta_content)} />}
         </div>
       )}
@@ -348,7 +350,7 @@ function shouldShowHeading(title?: string) {
               {day.day_date && <span class="tabular" style="font-size:0.84rem;opacity:0.85;">{day.day_date}</span>}
             </div>
             <div class="day-card-body">
-              {day.title && <h4>{stripEmoji(day.title)}</h4>}
+              {day.title && <h2>{stripEmoji(day.title)}</h2>}
               {day.desc && <p>{stripEmoji(day.desc)}</p>}
               {day.activities_csv && (
                 <ul>
